@@ -1,0 +1,7 @@
+{
+ "kind": "lemma",
+ "statement": "(n d : ℕ) (hd : d ∈ properUnitaryDivisors n) : 0 < d",
+ "open": ["Erdos1052"],
+ "proof": ":= by\n  simp only [properUnitaryDivisors, Finset.mem_filter, Finset.mem_Ico] at hd\n  omega",
+ "note": "A proper unitary divisor is positive."
+}
