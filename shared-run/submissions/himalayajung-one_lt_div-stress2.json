@@ -1,0 +1,7 @@
+{
+ "kind": "lemma",
+ "statement": "(n d : ℕ) (hd : d ∈ properUnitaryDivisors n) : 1 < n / d",
+ "open": ["Erdos1052"],
+ "proof": ":= by\n  simp only [properUnitaryDivisors, Finset.mem_filter, Finset.mem_Ico] at hd\n  obtain ⟨⟨h1, h2⟩, ⟨k, rfl⟩, -⟩ := hd\n  rw [Nat.mul_div_cancel_left k (by omega)]\n  by_contra h\n  have hk : k ≤ 1 := by omega\n  interval_cases k <;> simp_all",
+ "note": "The cofactor of a proper unitary divisor is greater than 1."
+}
