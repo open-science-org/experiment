@@ -890,5 +890,25 @@
    "Classical"
   ],
   "uses": []
+ },
+ {
+  "id": "L50",
+  "name": "OSO.L50",
+  "lab": "bikos",
+  "pr": 114,
+  "at": "2026-12-06T06:34:38.689Z",
+  "prAt": "2026-12-06T06:31:44Z",
+  "kind": "target",
+  "target": "23.variants.n5_tight",
+  "statement": ": type_of% @Erdos23.erdos_23.variants.n5_tight",
+  "proof": ":= OSO.L36 OSO.L44 OSO.L47 OSO.L48 OSO.L49",
+  "open": [],
+  "uses": [
+   "L36",
+   "L44",
+   "L47",
+   "L48",
+   "L49"
+  ]
  }
 ]

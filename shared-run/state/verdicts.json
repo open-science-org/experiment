@@ -536,5 +536,15 @@
   "target": null,
   "id": "L49",
   "errors": []
+ },
+ {
+  "at": "2026-12-06T06:34:38.689Z",
+  "lab": "bikos",
+  "pr": 114,
+  "ok": true,
+  "kind": "target",
+  "target": "23.variants.n5_tight",
+  "id": "L50",
+  "errors": []
  }
 ]
