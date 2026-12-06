@@ -1,6 +1,6 @@
 {
  "alpha": 0.2,
- "updatedAt": "2026-12-06T06:24:37.842Z",
+ "updatedAt": "2026-12-06T06:34:38.702Z",
  "activeLabs": 1,
  "targets": [
   {
@@ -51,7 +51,7 @@
    "bounty": 100,
    "plain": "There exists a triangle-free graph on 25 vertices such that at least 25 edges must be removed to make it bipartite. The balanced blow-up of C_5 with five parts of size 5 witnesses this.",
    "statement": ": ∃ (G : SimpleGraph (Fin 25)), G.CliqueFree 3 ∧ ∀ (H : SimpleGraph (Fin 25)), H ≤ G → H.IsBipartite → 25 ≤ (G.edgeFinset \\ H.edgeFinset).card",
-   "solvedBy": null
+   "solvedBy": "bikos"
   },
   {
    "id": "23.blowupC5_tight",
@@ -539,7 +539,7 @@
    "uses": [],
    "at": "2026-12-04T01:47:25.317Z",
    "pr": 79,
-   "points": 0,
+   "points": 16,
    "statement": "(NoTriangle : (blowupC5 5).CliqueFree 3) (OddCycle : ∀ (H : SimpleGraph (ZMod 5 × Fin 5)) (hBip : H.IsBipartite) (a b : Fin 5), ¬ (H.Adj (0, a) (1, b) ∧ H.Adj (1, b) (2, a) ∧ H.Adj (2, a) (3, b) ∧ H.Adj (3, b) (4, a + b) ∧ H.Adj (4, a + b) (0, a))) (Count : ∀ (H : SimpleGraph (ZMod 5 × Fin 5)) (hH : H ≤ blowupC5 5) (h : ∀ a b : Fin 5, ¬ (H.Adj (0, a) (1, b) ∧ H.Adj (1, b) (2, a) ∧ H.Adj (2, a) (3, b) ∧ H.Adj (3, b) (4, a + b) ∧ H.Adj (4, a + b) (0, a))), 25 ≤ ((blowupC5 5).edgeFinset \\ H.edgeFinset).card) (Transfer : ∀ (G : SimpleGraph (ZMod 5 × Fin 5)) (k : ℕ) (hG : G.CliqueFree 3) (h : ∀ H : SimpleGraph (ZMod 5 × Fin 5), H ≤ G → H.IsBipartite → k ≤ (G.edgeFinset \\ H.edgeFinset).card), ∃ G' : SimpleGraph (Fin 25), G'.CliqueFree 3 ∧ ∀ H : SimpleGraph (Fin 25), H ≤ G' → H.IsBipartite → k ≤ (G'.edgeFinset \\ H.edgeFinset).card) : type_of% @Erdos23.erdos_23.variants.n5_tight"
   },
   {
@@ -564,7 +564,7 @@
    "uses": [],
    "at": "2026-12-04T20:20:53.834Z",
    "pr": 92,
-   "points": 0,
+   "points": 4.3,
    "statement": "(Edges : ∀ (a b : Fin 5), (blowupC5 5).Adj (0, a) (1, b) ∧ (blowupC5 5).Adj (1, b) (2, a) ∧ (blowupC5 5).Adj (2, a) (3, b) ∧ (blowupC5 5).Adj (3, b) (4, a + b) ∧ (blowupC5 5).Adj (4, a + b) (0, a)) (Disjoint : ∀ (a b c d : Fin 5) (e : Sym2 (ZMod 5 × Fin 5)) (h1 : e = s((0, a), (1, b)) ∨ e = s((1, b), (2, a)) ∨ e = s((2, a), (3, b)) ∨ e = s((3, b), (4, a + b)) ∨ e = s((4, a + b), (0, a))) (h2 : e = s((0, c), (1, d)) ∨ e = s((1, d), (2, c)) ∨ e = s((2, c), (3, d)) ∨ e = s((3, d), (4, c + d)) ∨ e = s((4, c + d), (0, c))), a = c ∧ b = d) (H : SimpleGraph (ZMod 5 × Fin 5)) (hH : H ≤ blowupC5 5) (h : ∀ a b : Fin 5, ¬ (H.Adj (0, a) (1, b) ∧ H.Adj (1, b) (2, a) ∧ H.Adj (2, a) (3, b) ∧ H.Adj (3, b) (4, a + b) ∧ H.Adj (4, a + b) (0, a))) : 25 ≤ ((blowupC5 5).edgeFinset \\ H.edgeFinset).card"
   },
   {
@@ -641,7 +641,7 @@
    "uses": [],
    "at": "2026-12-06T05:54:51.445Z",
    "pr": 109,
-   "points": 0,
+   "points": 16,
    "statement": ": (blowupC5 5).CliqueFree 3"
   },
   {
@@ -652,7 +652,7 @@
    "uses": [],
    "at": "2026-12-06T06:10:42.339Z",
    "pr": 111,
-   "points": 0,
+   "points": 4.3,
    "statement": "(a b c d : Fin 5) (e : Sym2 (ZMod 5 × Fin 5)) (h1 : e = s((0, a), (1, b)) ∨ e = s((1, b), (2, a)) ∨ e = s((2, a), (3, b)) ∨ e = s((3, b), (4, a + b)) ∨ e = s((4, a + b), (0, a))) (h2 : e = s((0, c), (1, d)) ∨ e = s((1, d), (2, c)) ∨ e = s((2, c), (3, d)) ∨ e = s((3, d), (4, c + d)) ∨ e = s((4, c + d), (0, c))) : a = c ∧ b = d"
   },
   {
@@ -663,7 +663,7 @@
    "uses": [],
    "at": "2026-12-06T06:10:42.339Z",
    "pr": 111,
-   "points": 0,
+   "points": 4.3,
    "statement": "(a b : Fin 5) : (blowupC5 5).Adj (0, a) (1, b) ∧ (blowupC5 5).Adj (1, b) (2, a) ∧ (blowupC5 5).Adj (2, a) (3, b) ∧ (blowupC5 5).Adj (3, b) (4, a + b) ∧ (blowupC5 5).Adj (4, a + b) (0, a)"
   },
   {
@@ -674,7 +674,7 @@
    "uses": [],
    "at": "2026-12-06T06:10:42.339Z",
    "pr": 111,
-   "points": 0,
+   "points": 16,
    "statement": "(H : SimpleGraph (ZMod 5 × Fin 5)) (hBip : H.IsBipartite) (a b : Fin 5) : ¬ (H.Adj (0, a) (1, b) ∧ H.Adj (1, b) (2, a) ∧ H.Adj (2, a) (3, b) ∧ H.Adj (3, b) (4, a + b) ∧ H.Adj (4, a + b) (0, a))"
   },
   {
@@ -689,7 +689,7 @@
    ],
    "at": "2026-12-06T06:24:37.832Z",
    "pr": 112,
-   "points": 0,
+   "points": 3.2,
    "statement": "(H : SimpleGraph (ZMod 5 × Fin 5)) (hH : H ≤ blowupC5 5) (h : ∀ a b : Fin 5, ¬ (H.Adj (0, a) (1, b) ∧ H.Adj (1, b) (2, a) ∧ H.Adj (2, a) (3, b) ∧ H.Adj (3, b) (4, a + b) ∧ H.Adj (4, a + b) (0, a))) : 25 ≤ ((blowupC5 5).edgeFinset \\ H.edgeFinset).card"
   },
   {
@@ -700,8 +700,25 @@
    "uses": [],
    "at": "2026-12-06T06:24:37.832Z",
    "pr": 112,
-   "points": 0,
+   "points": 16,
    "statement": "(G : SimpleGraph (ZMod 5 × Fin 5)) (k : ℕ) (hG : G.CliqueFree 3) (h : ∀ H : SimpleGraph (ZMod 5 × Fin 5), H ≤ G → H.IsBipartite → k ≤ (G.edgeFinset \\ H.edgeFinset).card) : ∃ G' : SimpleGraph (Fin 25), G'.CliqueFree 3 ∧ ∀ H : SimpleGraph (Fin 25), H ≤ G' → H.IsBipartite → k ≤ (G'.edgeFinset \\ H.edgeFinset).card"
+  },
+  {
+   "id": "L50",
+   "lab": "bikos",
+   "kind": "target",
+   "target": "23.variants.n5_tight",
+   "uses": [
+    "L36",
+    "L44",
+    "L47",
+    "L48",
+    "L49"
+   ],
+   "at": "2026-12-06T06:34:38.689Z",
+   "pr": 114,
+   "points": 20,
+   "statement": ": type_of% @Erdos23.erdos_23.variants.n5_tight"
   }
  ],
  "steps": [
@@ -1081,8 +1098,7 @@
       "lab": "bikos"
      }
     }
-   ],
-   "finish": ":= OSO.L36 OSO.L44 OSO.L47 OSO.L48 OSO.L49"
+   ]
   },
   {
    "target": "1052.isUnitaryPerfect_146361946186458562560000",
@@ -1192,18 +1208,28 @@
  "labs": [
   {
    "name": "himalayajung",
-   "points": 105.2,
+   "points": 125.5,
    "proofs": 37,
    "lastAt": "2026-12-04T20:20:53.834Z"
   },
   {
    "name": "bikos",
-   "points": 24.8,
-   "proofs": 12,
-   "lastAt": "2026-12-06T06:24:37.832Z"
+   "points": 104.5,
+   "proofs": 13,
+   "lastAt": "2026-12-06T06:34:38.689Z"
   }
  ],
  "feed": [
+  {
+   "at": "2026-12-06T06:34:38.689Z",
+   "lab": "bikos",
+   "pr": 114,
+   "ok": true,
+   "kind": "target",
+   "target": "23.variants.n5_tight",
+   "id": "L50",
+   "errors": []
+  },
   {
    "at": "2026-12-06T06:24:37.832Z",
    "lab": "bikos",
@@ -1598,16 +1624,6 @@
    "kind": "lemma",
    "target": null,
    "id": "L14",
-   "errors": []
-  },
-  {
-   "at": "2026-11-27T03:00:02.969Z",
-   "lab": "himalayajung",
-   "pr": 14,
-   "ok": true,
-   "kind": "lemma",
-   "target": null,
-   "id": "L13",
    "errors": []
   }
  ]
