@@ -48,5 +48,6 @@ One word for each idea, used everywhere in this repository.
 - [Code guide](simulator.md): where the model lives in the code, configuration, plugins and tests.
 - [The default settings](../config/scenarios/default.yaml), each with a comment.
 - [The Lean experiment](lean-experiment.md): the AI-model tests: the problems and how they were chosen, the agents, setups, prompts and measures. Results: [AI agents on the Lean problems](ai-agent-results.md).
+- [How a lab finds what is already proved](library-lookup.md): the harness looks the library up for the labs with no model call; why, how it is tested, and what a replay of real turns showed.
 - [The Lean problems](../lean/README.md): the problem set itself.
 - [The repository](../README.md): commands, layout and the app.

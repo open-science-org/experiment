@@ -193,6 +193,7 @@ ${o.conjectureBounty !== undefined ? `- To solve a posted conjecture, start your
     // Not screened yet: any helper whose examples hold counts as new.
     trivial: async () => false,
     restates: async () => false,
+    sameAs: async () => false,
 
     referenceWork: (task, names) => {
       let source = whole(task.short, { signature: task.signature, proof: task.reference });

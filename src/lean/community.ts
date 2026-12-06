@@ -20,7 +20,8 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } fr
 import { join } from 'node:path';
 import { type CheckOptions } from './checker.ts';
 import { domainFor, type Domain, type Written } from '../domain.ts';
-import { search } from './search.ts';
+import { search, statementKey } from './search.ts';
+import { candidates as nameCandidates, libraryIndex, resolutions, tokenEstimate, unknownNames, type Known } from './lookup.ts';
 import { LEAN_DIR, PROBLEM_SETS, type Problems, type Task } from './tasks.ts';
 import { OPENROUTER_API, type Chat, type Usage } from './agent.ts';
 import { referenceCost } from './prices.ts';
@@ -151,6 +152,15 @@ export interface CommunityOptions {
   /** A lemma already in the library the lab can cite does not end the turn: the lab is told its name and tries again
    *  (up to 2 times a turn, no repair used). Unset: the turn ends, as before 2026-11-27. */
   retryDuplicates?: boolean;
+  /**
+   * The harness looks the library up for the labs, with no model call (src/lean/lookup.ts; runs from 2026-12-06):
+   * every prompt lists the whole library a lab can cite by name, its own results marked, and the harness pays for
+   * those tokens; a proposal already in the library (the same statement, also with other variable names, or a
+   * library result with its variables filled in, by the checker) is settled at once, with no further model call that turn, and the lab
+   * is reminded at its next turn; a proof that cites a result by another name for it is matched to the library and
+   * checked again. Replaces retryDuplicates. Unset: labs see the shown part of the library and search for the rest.
+   */
+  lookup?: boolean;
   /** Coordination is free to the lab: a reply that only searched the library does not count against its budget. The
    *  harness pays; recorded as the action's coordCost (and its tokens as coordUsage). Labs pay for every reply that
    *  tries a proof, including the one after being told a lemma is already there: that is work, the same in every setup
@@ -181,6 +191,7 @@ export function checkOptions(o: CommunityOptions): string[] {
   num('rounds', o.rounds, (v) => Number.isInteger(v) && v >= 1, 'a whole number, at least 1');
   num('repairs', o.repairs, (v) => Number.isInteger(v) && v >= 0, 'a whole number, at least 0');
   num('alpha', o.alpha, (v) => v >= 0 && v <= 1, 'between 0 and 1');
+  if (o.lookup && o.retryDuplicates) bad.push('lookup replaces retryDuplicates: set one of them');
   if (o.follow !== undefined) num('follow', o.follow, (v) => v >= 0 && v <= 1, 'between 0 and 1');
   if (o.conjectureBounty !== undefined) num('conjectureBounty', o.conjectureBounty, (v) => v >= 0, 'at least 0');
   oneOf('rules', o.rules, ['traditional', 'oso', 'shared', 'independent', 'planner']);
@@ -244,7 +255,7 @@ export interface Action {
   servedBy?: string[];
   /** Each reply: the model's thinking (saved since 2026-11-07, where the provider returns it), why it ended and its output
    *  tokens (since 2026-11-24; 'length' is cut off), its answer, the proof and Lean's errors. */
-  transcript: { reasoning?: string; stop?: string; output?: number; text: string; proof: string | null; errors: string[]; /** A library search (librarySearch) and how many it found. */ search?: string; found?: number }[];
+  transcript: { reasoning?: string; stop?: string; output?: number; text: string; proof: string | null; errors: string[]; /** A library search (librarySearch) and how many it found. */ search?: string; found?: number; /** Lookup: names the harness matched to the library before the checker accepted. */ resolved?: string[] }[];
   t: number;
 }
 
@@ -306,6 +317,9 @@ export class Community {
   ledger: Payout[] = [];
   /** Planner rules: this round's assignment for each lab. */
   plans: string[] = [];
+  /** Lookup: what the harness found out for each lab since its last prompt (a proposal that was already there, a
+   *  name it matched), shown once at the lab's next turn. */
+  notes: string[][] = [];
 
   constructor(opts: CommunityOptions) {
     this.opts = opts;
@@ -323,6 +337,7 @@ export class Community {
     this.spent = opts.agents.map(() => 0);
     this.coord = opts.agents.map(() => 0);
     this.released = opts.agents.map(() => 0);
+    this.notes = opts.agents.map(() => []);
     this.recent = opts.agents.map(() => 0);
     this.reserved = this.domain.reserved;
     this.free = this.domain.free;
@@ -433,7 +448,7 @@ ${this.domain.definitions}
 ${this.domain.rules(M)}
 
 ${this.domain.replyFormat({ ...(this.conjectures.length ? { conjectureBounty: o.conjectureBounty ?? 1 } : {}), smallSteps: o.smallSteps })}
-${o.librarySearch ? `- To find library results not shown, reply with only the line ACTION: search <words> (words from a name or statement, e.g. ${this.domain.searchExample}). You get up to 15 matches, then take your action. Up to 3 searches a turn; each costs a reply.\n` : ''}${o.mayStop === false ? '- You keep working until your budget or the rounds run out: you cannot stop early. Use every turn to prove something useful.' : '- If nothing seems worth your budget, reply ACTION: pass. You stop for the rest of the run and keep what you have not spent.'}${persona ? `\n\n${persona}` : ''}`;
+${o.lookup ? '- Every turn lists all the results you can cite, by name. A name on that list exists: cite it, never prove it again. If you cite a result by its usual name and the library has it under a slightly different one, it is matched for you.\n' : ''}${o.librarySearch ? `- To find library results not shown, reply with only the line ACTION: search <words> (words from a name or statement, e.g. ${this.domain.searchExample}). You get up to 15 matches, then take your action. Up to 3 searches a turn; each costs a reply.\n` : ''}${o.mayStop === false ? '- You keep working until your budget or the rounds run out: you cannot stop early. Use every turn to prove something useful.' : '- If nothing seems worth your budget, reply ACTION: pass. You stop for the rest of the run and keep what you have not spent.'}${persona ? `\n\n${persona}` : ''}`;
   }
 
   /** The most recent failed tries lab i can see, one line each (opts.showFailures): under rules that share at once every
@@ -470,6 +485,18 @@ ${o.librarySearch ? `- To find library results not shown, reply with only the li
     return `Stuck:\n${notes.join('\n')}\nAnother try of the same kind is likely to end the same way. Work out what is missing, and prove that as a lemma first, or take a different route.\n\n`;
   }
 
+  /** Lookup: the library lab i can cite, as names and statements (full names, its own results marked). */
+  known(i: number): Known[] {
+    return this.visible(i).map((e) => ({ name: `${e.ns}.${e.name}`, statement: e.signature, own: e.author === i }));
+  }
+  /** Lookup: the part of a turn's prompt that lists every result lab i can cite, and what the harness found for it
+   *  since its last turn. Empty without the option. Its tokens are the harness's to pay (act). */
+  lookupBlock(i: number): string {
+    if (!this.opts.lookup) return '';
+    const idx = libraryIndex(this.known(i));
+    const notes = this.notes[i] ?? [];
+    return `${idx.names ? `All ${idx.names} results you can cite, by name${idx.shown < idx.names ? ` (${idx.shown} listed)` : ''}; yours are marked *. A name here exists already: cite it, do not prove it again.\n${idx.text}\n` : ''}${notes.length ? `\nFound for you since your last turn:\n${notes.map((n) => `- ${n}`).join('\n')}\n` : ''}`;
+  }
   /** The part of the library a turn's prompt shows (librarySearch): the newest n, or with relatedLemmas the newest n/2
    *  and the n/2 most related to the lab's last 3 tries (by the same word search as ACTION: search), in library order. */
   shownLibrary(i: number, lib: Entry[], n: number) {
@@ -507,7 +534,7 @@ ${targets.join('\n')}
 
 ${conj.length ? `Posted conjectures:\n${conj.join('\n')}\n\n` : ''}${this.stuckFor(i)}${this.failuresFor(i)}Library you can cite:
 ${lib.length ? '```' + this.domain.fence + '\n' + shown.map(fmt).join('\n') + '\n```' : '(empty)'}${shown.length < lib.length ? `\n${shown.length} of ${lib.length} shown (${this.opts.relatedLemmas ? 'the newest, and those related to your recent tries' : 'the newest'}). You can cite any library result by name; to find others, reply ACTION: search <words>.` : ''}
-${this.plans[i] ? `\nYour assignment from the planner this round:\n${this.plans[i]}\n` : ''}
+${this.lookupBlock(i)}${this.plans[i] ? `\nYour assignment from the planner this round:\n${this.plans[i]}\n` : ''}
 Take one action.`;
   }
 
@@ -566,7 +593,10 @@ ${last.length && !this.opts.plainPlanner ? `Last round:\n${last.join('\n')}\n\n`
   async act(i: number, round: number, chat: Chat, price: (u: Usage) => number, log: (a: Action) => void): Promise<Action> {
     const model = this.opts.agents[i];
     const system = this.systemPrompt(i);
+    // Lookup: the index of the library is the harness's to pay for; its notes for this lab are shown once.
+    const indexTokens = tokenEstimate(this.lookupBlock(i));
     const messages: { role: 'user' | 'assistant'; content: unknown }[] = [{ role: 'user', content: this.turnPrompt(i, round) }];
+    if (this.opts.lookup) this.notes[i] = [];
     const usage: Usage = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, cost: 0 };
     // What this turn counted against the budget, reply by reply (the same as pricing the summed tokens when prices are per token).
     let counted = 0;
@@ -579,6 +609,22 @@ ${last.length && !this.opts.plainPlanner ? `Last round:\n${last.join('\n')}\n\n`
     const finishTurn = this.opts.follow !== undefined;
     let searches = 0, dupRetries = 0, coordCost = 0;
     const coordUsage: Usage = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, cost: 0 };
+    // Lookup: a proof the checker refused for a name it does not know is tried again with the library's result of the
+    // same usual name, by the checker alone (no model call). The first version the checker accepts stands.
+    const known = this.opts.lookup ? this.known(i) : [];
+    const resolved: string[] = [];
+    const withNames = async <R extends { ok: boolean; errors: string[] }>(code: string, run: (code: string) => Promise<R>): Promise<{ r: R; code: string }> => {
+      const r = await run(code);
+      if (r.ok || !this.opts.lookup) return { r, code };
+      for (const alt of resolutions(code, r.errors, known)) {
+        const again = await run(alt.code);
+        if (again.ok) { resolved.push(`${alt.from} is ${alt.to} in the library: your proof was checked with that name.`); return { r: again, code: alt.code }; }
+      }
+      // Not matched: at least say which names come close, for the lab's next try.
+      const near = unknownNames(r.errors).map((u) => ({ u, c: [...nameCandidates(u, known, 3), ...search(u, known, (e) => ({ name: e.name, statement: e.statement }), 3)] })).filter((x) => x.c.length);
+      if (near.length) r.errors = [...r.errors, ...near.map(({ u, c }) => `The library has no ${u}. Close names: ${[...new Set(c.map((e) => e.name))].slice(0, 4).join(', ')}.`)];
+      return { r, code };
+    };
     for (let k = 0; k <= repairs; k++) {
       const reply = await chat(system, messages);
       for (const key of ['input', 'output', 'cacheRead', 'cacheWrite'] as const) usage[key] += reply.usage[key];
@@ -615,6 +661,19 @@ ${last.length && !this.opts.plainPlanner ? `Last round:\n${last.join('\n')}\n\n`
         messages.push({ role: 'user', content: `${found.length ? '```' + this.domain.fence + '\n' + found.map((e) => this.libLine(e, i)).join('\n') + '\n```' : 'No matches.'}\n\n${searches < 3 ? 'Search again, or take' : 'No more searches this turn. Take'} your action in the same format.` });
         continue;
       }
+      // Lookup: the library index in the prompt is the harness's doing, so the harness pays for it: the index's share
+      // of this reply's prompt tokens, taken from what the prompt (not the answer) cost. A lab's budget then buys the
+      // same work whether its library is 40 results or 400. Needs freeCoordination, like the free searches.
+      if (indexTokens && this.opts.freeCoordination) {
+        const inTokens = reply.usage.input + reply.usage.cacheRead + reply.usage.cacheWrite;
+        const share = inTokens > 0 ? Math.min(1, indexTokens / inTokens) : 0;
+        const whole = price({ input: reply.usage.input, output: reply.usage.output, cacheRead: reply.usage.cacheRead, cacheWrite: reply.usage.cacheWrite });
+        const answer = whole > 0 ? c * price({ input: 0, output: reply.usage.output, cacheRead: 0, cacheWrite: 0 }) / whole : 0;
+        const paid = Math.max(0, Math.min(c, (c - Math.min(c, answer)) * share));
+        this.spent[i] -= paid; counted -= paid; coordCost += paid; this.coord[i] += paid;
+        for (const key of ['input', 'cacheRead', 'cacheWrite'] as const) coordUsage[key] += reply.usage[key] * share;
+        coordUsage.cost = (coordUsage.cost ?? 0) + (reply.usage.cost ?? 0) * (c ? paid / c : 0);
+      }
       if (/ACTION:\s*pass\b/i.test(text)) {
         // Labs that may not stop lose only this turn.
         if (this.opts.mayStop === false) { reason = 'tried to pass, which is not allowed: turn skipped'; transcript.push({ ...(reply.reasoning ? { reasoning: reply.reasoning } : {}), stop: reply.stop, output: reply.usage.output, text, proof: null, errors: [] }); break; }
@@ -634,13 +693,13 @@ ${last.length && !this.opts.plainPlanner ? `Last round:\n${last.join('\n')}\n\n`
           const visibleDone = this.provedConjecture(k.cid);
           if (visibleDone && (visibleDone.public || visibleDone.author === i)) errors = [`${k.cid} is already proved: cite it as ${visibleDone.name}.`];
           else {
-            const r = await d.checkAnswer(k, code, this.checkLibrary(i), this.opts.allowGrind);
+            const { r, code: checked } = await withNames(code, (c2) => d.checkAnswer(k, c2, this.checkLibrary(i), this.opts.allowGrind));
             errors = r.errors;
             if (r.ok) {
               ok = true;
               const hidden = this.library.find((e) => e.conjecture === k.cid && e.author !== i);
               if (hidden) reason = `duplicate of lab ${hidden.author + 1}'s private result`;
-              const e: Entry = { name: this.uniqueName(`conj_${k.cid}`), ns: k.ns, signature: k.signature, author: i, conjecture: k.cid, public: false, round, uses: r.uses.filter((u) => !d.isFree(u)), size: d.size(code), ...(r.keep ? { work: r.keep } : {}) };
+              const e: Entry = { name: this.uniqueName(`conj_${k.cid}`), ns: k.ns, signature: k.signature, author: i, conjecture: k.cid, public: false, round, uses: r.uses.filter((u) => !d.isFree(u)), size: d.size(checked), ...(r.keep ? { work: r.keep } : {}) };
               this.library.push(e);
               if (atOnce(this.opts.rules)) this.publish(e, round);
             }
@@ -651,13 +710,13 @@ ${last.length && !this.opts.plainPlanner ? `Last round:\n${last.join('\n')}\n\n`
         const t = this.targets.find((x) => x.publicId === target);
         if (!t) errors = [`There is no target ${target}.`];
         else {
-          const r = await d.checkAnswer(t, code, this.checkLibrary(i), this.opts.allowGrind);
+          const { r, code: checked } = await withNames(code, (c2) => d.checkAnswer(t, c2, this.checkLibrary(i), this.opts.allowGrind));
           errors = r.errors;
           if (r.ok) {
             ok = true;
             const e: Entry = { name: this.uniqueName(`target_${t.publicId}`), ns: t.ns, signature: t.signature, author: i, target: t.publicId, public: false, round, uses: r.uses.filter((u) => !d.isFree(u)), ...(r.keep ? { work: r.keep } : {}) };
             const already = this.solved(t.publicId);
-            e.size = d.size(d.answerBody(code));
+            e.size = d.size(d.answerBody(checked));
             this.library.push(e);
             if (already) { e.known = true; reason = 'already solved by another lab: duplicate'; }
             else if (this.opts.rules === 'traditional' || this.opts.publishing === 'choose') this.publishBundle(e, round);
@@ -670,7 +729,8 @@ ${last.length && !this.opts.plainPlanner ? `Last round:\n${last.join('\n')}\n\n`
         if (!lemma) errors = [d.writtenError(code)];
         else if (this.targets.some((t) => norm(t.signature) === norm(lemma!.signature))) errors = ['That is a posted target: use ACTION: target <ID> instead.'];
         else {
-          const r = await d.checkWritten(lemma, this.checkLibrary(i), this.opts.allowGrind);
+          const { r, code: proofChecked } = await withNames(lemma.proof, (c2) => d.checkWritten({ ...lemma!, proof: c2 }, this.checkLibrary(i), this.opts.allowGrind));
+          lemma = { ...lemma, proof: proofChecked };
           errors = r.errors;
           if (r.ok) {
             // The trivial-result screen: a statement one basic tactic proves earns nothing.
@@ -682,8 +742,23 @@ ${last.length && !this.opts.plainPlanner ? `Last round:\n${last.join('\n')}\n\n`
               const pub = this.library.filter((x) => x.public && !x.trivial).map((x) => `${x.ns}.${x.name}`);
               if (pub.length) known = await d.restates(lemma.signature, pub, this.checkLibrary(i));
             }
-            const dup = this.visible(i).find((e) => norm(e.signature) === norm(lemma!.signature));
-            if (dup && this.opts.retryDuplicates && dupRetries < 2) { dupRetries++; k--; errors = [`Already in the library as ${dup.name}: cite it by that name. Prove something that is not there yet.`]; }
+            let dup = this.visible(i).find((e) => norm(e.signature) === norm(lemma!.signature));
+            if (!dup && this.opts.lookup) {
+              // The same statement with other variable names; or, by the checker, a result already there as it stands or
+              // with its variables filled in, no definition unfolded (looked for among the results closest to it in words:
+              // a few checks, no model call). What needs a definition unfolded (a ^ 1 = a from 1 * a = a) is a new result.
+              const key = statementKey(lemma.signature);
+              dup = this.visible(i).find((e) => !e.target && statementKey(e.signature) === key);
+              if (!dup && !trivial) {
+                const close = search(`${lemma.name} ${lemma.signature}`, this.visible(i).filter((e) => !e.target && !e.conjecture), (e) => ({ name: e.name, statement: e.signature }), 6);
+                if (close.length && await d.sameAs(lemma.signature, close.map((e) => `${e.ns}.${e.name}`), this.checkLibrary(i))) {
+                  for (const e of close) if (await d.sameAs(lemma.signature, [`${e.ns}.${e.name}`], this.checkLibrary(i))) { dup = e; break; }
+                }
+              }
+            }
+            // Lookup: the harness has found it; the turn ends here, with no further model call, and the lab is told at its next turn.
+            if (dup && this.opts.lookup) { reason = `duplicate of ${dup.name}, which you can already cite`; this.notes[i].push(`You proposed ${lemma.name}; it is already in the library as ${dup.name}${dup.author === i ? ' (your own result)' : ''}: ${dup.signature}`); }
+            else if (dup && this.opts.retryDuplicates && dupRetries < 2) { dupRetries++; k--; errors = [`Already in the library as ${dup.name}: cite it by that name. Prove something that is not there yet.`]; }
             else if (dup) { reason = `duplicate of ${dup.name}, which you can already cite`; }
             else {
               ok = true;
@@ -705,7 +780,8 @@ ${last.length && !this.opts.plainPlanner ? `Last round:\n${last.join('\n')}\n\n`
           }
         }
       }
-      transcript.push({ ...(reply.reasoning ? { reasoning: reply.reasoning } : {}), stop: reply.stop, output: reply.usage.output, text, proof: code, errors });
+      transcript.push({ ...(reply.reasoning ? { reasoning: reply.reasoning } : {}), stop: reply.stop, output: reply.usage.output, text, proof: code, errors, ...(resolved.length ? { resolved: [...resolved] } : {}) });
+      if (resolved.length) { this.notes[i].push(...resolved); resolved.length = 0; }
       if (ok || reason) break;
       if (!finishTurn && this.spent[i] >= this.budgetOf(i)) { reason = 'budget spent'; break; }
       messages.push({ role: 'assistant', content: reply.content });

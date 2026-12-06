@@ -22,6 +22,9 @@
 //     --societies choose-off-1,choose-off-0.8,choose-off-0.2: the same with the knowledge reward off (these setups set it; --knowledge does not change a choose setup)
 //     --agents A,B,...            one model per lab: an OpenRouter id, code:haiku (Claude Code login), codex:gpt-6.2-sol (Codex login), local:<ollama model>
 //     --codex-price IN,CACHED,OUT list prices, dollars per million tokens, for a codex: model without one in src/lean/agent.ts
+//     --lookup yes|no (yes)       the harness looks the library up for the labs, with no model call: every turn lists all results by name
+//                                 (paid by the harness), a proposal already there ends the try at once, a result cited by another name
+//                                 for it is matched. no: as before 2026-12-06 (60 results shown, search, retry after a duplicate)
 //     --follow F                  money follows earnings: released round by round, a share F of it by recent earnings (0: equal); unset: a fixed budget per lab
 //     --pricing reference|charged (reference): budgets count tokens at the model's fixed reference price (src/lean/prices.ts), or what the provider charged
 //     --providers TAG,...         OpenRouter companies allowed to serve the calls (e.g. deepinfra/fp8); default: any within the price cap
@@ -136,7 +139,8 @@ if (cmd === 'community') {
     ...(pick('small-steps', 'no') === 'yes' ? { smallSteps: true } : {}),
     ...(Number(pick('show-failures', '0')) > 0 ? { showFailures: Number(pick('show-failures', '0')) } : {}),
     ...(Number(pick('library-search', '60')) > 0 ? { librarySearch: Number(pick('library-search', '60')), ...(pick('related', 'yes') === 'yes' ? { relatedLemmas: true } : {}) } : {}),
-    ...(pick('retry-duplicates', 'yes') === 'yes' ? { retryDuplicates: true } : {}),
+    // The harness looks the library up for the labs (--lookup, on): it replaces the retry after a duplicate.
+    ...(pick('lookup', 'yes') === 'yes' ? { lookup: true } : pick('retry-duplicates', 'yes') === 'yes' ? { retryDuplicates: true } : {}),
     ...(Number(pick('stuck-note', '4')) > 0 ? { stuckNote: Number(pick('stuck-note', '4')) } : {}),
     ...(pick('max-size', '') ? { maxSize: Number(pick('max-size', '')) } : {}),
     ...(pick('free-coordination', 'yes') === 'yes' ? { freeCoordination: true, ...(pick('free-search-tokens', '100') !== 'all' ? { freeSearchTokens: Number(pick('free-search-tokens', '100')) } : {}) } : {}),
@@ -152,7 +156,7 @@ if (cmd === 'community') {
   const societies = pick('societies', '').split(',').filter(Boolean);
   if (societies.length) rules.splice(0, rules.length, ...(societies as never[]));
   // Stop a bad run before it spends: an unknown flag (a typo runs with the default), or a setting out of range.
-  const KNOWN = ['codex-price', 'stuck-note', 'max-size', 'domain', 'problems', 'config', 'agents', 'budget', 'rounds', 'repairs', 'knowledge', 'pricing', 'providers', 'follow', 'effort', 'conjectures', 'conjectureBounty', 'may-stop', 'counted', 'only', 'rules', 'societies', 'dry-run', 'stub', 'run', 'repeats', 'from-rep', 'k', 'parallel', 'max-tokens', 'think', 'design', 'small-steps', 'show-failures', 'continue', 'free-search-tokens', 'library-search', 'related', 'retry-duplicates', 'free-coordination'];
+  const KNOWN = ['lookup', 'codex-price', 'stuck-note', 'max-size', 'domain', 'problems', 'config', 'agents', 'budget', 'rounds', 'repairs', 'knowledge', 'pricing', 'providers', 'follow', 'effort', 'conjectures', 'conjectureBounty', 'may-stop', 'counted', 'only', 'rules', 'societies', 'dry-run', 'stub', 'run', 'repeats', 'from-rep', 'k', 'parallel', 'max-tokens', 'think', 'design', 'small-steps', 'show-failures', 'continue', 'free-search-tokens', 'library-search', 'related', 'retry-duplicates', 'free-coordination'];
   const unknown = args.filter((a) => a.startsWith('--') && !KNOWN.includes(a.slice(2)));
   const { checkOptions } = await import('./community.ts');
   const { societyOptions } = await import('./societies.ts');

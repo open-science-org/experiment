@@ -62,6 +62,8 @@ ${o.conjectureBounty !== undefined ? `- To prove a posted conjecture, start your
     },
     restates: async (signature, published, library) =>
       (await check({ ns: 'OSO', signature }, `:= by first ${published.map((n) => `| (apply ${n} <;> assumption) | (apply ${n}; done)`).join(' ')}`, { library, problems })).ok,
+    sameAs: async (signature, existing, library) =>
+      (await check({ ns: 'OSO', signature }, `:= by first ${existing.map((n) => `| (with_reducible exact ${n}) | (with_reducible (apply ${n} <;> assumption))`).join(' ')}`, { library, problems })).ok,
 
     referenceWork: (task, names) => {
       let proof = referenceProof(task);
