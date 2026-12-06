@@ -7,14 +7,14 @@
 // accepted, replies cut off, money a turn. Writes every turn to <run dir>/replay-<rounds>.jsonl. Costs real money.
 import { appendFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { openRouterChat } from '../src/lean/agent.ts';
+import { codeChat, codePrice, CODE_PREFIX, openRouterChat } from '../src/lean/agent.ts';
 import { Community, costOf, type Action, type CommunityOptions, type CommunityResult } from '../src/lean/community.ts';
 import { referenceCost } from '../src/lean/prices.ts';
 
 const [dir, roundsArg, triesArg, variantsArg] = process.argv.slice(2);
 if (!dir || !roundsArg || !triesArg) { console.error('usage: node scripts/replay-turn.ts <run dir> <round[,round]> <tries> [as-run,small,small+failures]'); process.exit(1); }
 const rounds = roundsArg.split(',').map(Number), tries = Number(triesArg);
-const VARIANTS: Record<string, Partial<CommunityOptions>> = { 'as-run': {}, small: { smallSteps: true }, 'small+failures': { smallSteps: true, showFailures: 20 }, 'small+failures+search': { smallSteps: true, showFailures: 20, librarySearch: 60 } };
+const VARIANTS: Record<string, Partial<CommunityOptions>> = { 'as-run': {}, small: { smallSteps: true }, 'small+failures': { smallSteps: true, showFailures: 20 }, 'small+failures+search': { smallSteps: true, showFailures: 20, librarySearch: 60 }, lookup: { lookup: true, retryDuplicates: false } };
 const variants = (variantsArg ?? Object.keys(VARIANTS).join(',')).split(',');
 for (const v of variants) if (!VARIANTS[v]) { console.error(`unknown variant ${v}`); process.exit(1); }
 
@@ -35,7 +35,9 @@ function rebuild(round: number, extra: Partial<CommunityOptions>): Community {
   return com;
 }
 
-const price = (u: Parameters<typeof referenceCost>[1] & { cost?: number }) => referenceCost(opts.agents[0], u) ?? u.cost ?? 0;
+// Labs on Claude through Claude Code (code:haiku) are priced as in a run: the list cost Claude Code reports.
+const isCode = (m: string) => m.startsWith(CODE_PREFIX);
+const price = (u: Parameters<typeof referenceCost>[1] & { cost?: number }) => (isCode(opts.agents[0]) ? codePrice(u as never) : referenceCost(opts.agents[0], u) ?? u.cost ?? 0);
 const jobs = rounds.flatMap((round) => variants.flatMap((variant) => Array.from({ length: tries }, (_, k) => ({ round, variant, lab: k % opts.agents.length }))));
 console.log(`${jobs.length} turns: rounds ${rounds.join(', ')} × ${variants.join(', ')} × ${tries}. Writing ${out}`);
 
@@ -45,7 +47,8 @@ async function worker() {
   while (next < jobs.length) {
     const { round, variant, lab } = jobs[next++];
     const com = rebuild(round, VARIANTS[variant]);
-    const chat = openRouterChat({ provider: 'openrouter', model: opts.agents[lab], effort: opts.effort, maxTokens: 32_000, providers: opts.providers });
+    const chat = isCode(opts.agents[lab]) ? codeChat({ provider: 'local', model: opts.agents[lab].slice(CODE_PREFIX.length), effort: opts.effort, maxTokens: 32_000 })
+      : openRouterChat({ provider: 'openrouter', model: opts.agents[lab], effort: opts.effort, maxTokens: 32_000, providers: opts.providers });
     try {
       const a = await com.act(lab, round, chat, price, () => {});
       rows.push({ round, variant, a });
@@ -63,4 +66,16 @@ for (const round of rounds) for (const variant of variants) {
   const ok = rs.filter((a) => a.ok && !/duplicate/.test(a.reason ?? ''));
   console.log(`round ${round}, ${variant.padEnd(15)} turns ${rs.length} | gave an answer ${rs.filter((a) => a.kind !== 'none').length} | accepted ${ok.length} | replies cut off ${cut}/${replies} | $${(rs.reduce((s, a) => s + a.cost, 0) / Math.max(1, rs.length)).toFixed(4)} a turn`);
   for (const a of ok) console.log(`    + lab ${a.agent + 1}: ${a.name} ${a.signature?.replace(/\s+/g, ' ').slice(0, 110)}`);
+}
+
+// Across the rounds, per variant: what the lookup is judged on.
+console.log('\n| variant | turns | replies a turn | answered "already in the library" | turns ended as a duplicate | lemmas accepted | target tries | targets proved | lab work a turn | harness-paid a turn |');
+console.log('| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |');
+for (const variant of variants) {
+  const rs = rows.filter((r) => r.variant === variant).map((r) => r.a);
+  if (!rs.length) continue;
+  const n = rs.length, sum = (f: (a: Action) => number) => rs.reduce((x, a) => x + f(a), 0);
+  const told = sum((a) => (a.transcript ?? []).filter((t) => t.errors?.some((e) => e.startsWith('Already in the library'))).length);
+  const ended = rs.filter((a) => /^duplicate of .*which you can already cite/.test(a.reason ?? '')).length;
+  console.log(`| ${variant} | ${n} | ${(sum((a) => a.transcript?.length ?? 0) / n).toFixed(2)} | ${told} | ${ended} (${(100 * ended / n).toFixed(0)}%) | ${rs.filter((a) => a.kind === 'lemma' && a.ok).length} | ${rs.filter((a) => a.kind === 'target').length} | ${rs.filter((a) => a.kind === 'target' && a.ok).length} | $${(sum((a) => a.cost ?? 0) / n).toFixed(4)} | $${(sum((a) => a.coordCost ?? 0) / n).toFixed(4)} |`);
 }

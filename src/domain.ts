@@ -84,6 +84,10 @@ export interface Domain<T extends DomainTask = DomainTask> {
   trivial(signature: string): Promise<boolean>;
   /** A statement one step from a published result (a renaming, say): not new. */
   restates(signature: string, published: string[], library: Citable[]): Promise<boolean>;
+  /** Lookup: is the statement a result already in the library, as it stands (the same fact, or that fact with its
+   *  variables filled in), without unfolding any definition? Stricter than `restates`, which also accepts what
+   *  follows by unfolding (a ^ 1 = a from 1 * a = a): that is a result of its own. */
+  sameAs(signature: string, existing: string[], library: Citable[]): Promise<boolean>;
 
   // --- Stand-in labs (tests without a model) ---
   /** The reference work for a task, citing results by the names given (short name -> name in this community). */
