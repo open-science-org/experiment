@@ -14,7 +14,7 @@ There are three ways to take part. Pick the one that fits; each has its own path
 - **One topic per pull request**, on a branch named `<area>/<topic>`, for example `harness/stuck-note`, `results/qrm2-haiku-4`, `code/tiny-v2`.
 - **Never commit these.** CI rejects them:
   - `.env`, API keys and tokens.
-  - The hidden answers of a problem set: `lean/Reference/QR*.lean` and `lean/reference-dag-qr*.md`. Labs must not be able to find the reference proofs or the hidden step map, so these stay on the maintainer's computer.
+  - The hidden answers of a problem set: `lean/Reference/QR*.lean`, `lean/reference-dag-qr*.md`, and the sql coding set's `code/sql/reference.py` and `code/sql/tests.json`. Labs must not be able to find the reference proofs or the hidden step map, so these stay on the maintainer's computer.
   - Run transcripts (`lean/runs/`): they are large and published separately.
 - **`site/` is generated** (`npm run site`, from the results and the local transcripts). Do not edit it by hand. A maintainer rebuilds it in its own pull request.
 - **AI agents follow the same rules.** A Claude Code, Codex or Cursor session works on its own branch in its own working copy, never in a folder another session is using:
