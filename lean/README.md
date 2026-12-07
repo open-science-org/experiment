@@ -32,3 +32,18 @@ npm run pilot -- calibrate                      # the real run; needs an API key
 - **An attempt** is a first proof plus up to three repairs, each sent back with Lean's errors. Each theorem is tried with its lemmas given as a library, and each target also alone, to test whether it really needs them.
 - **The checker** ([src/lean/checker.ts](../src/lean/checker.ts)) imports only the public definitions and states the agent's library as axioms. `#print axioms` then lists exactly which library theorems a proof used: the soundness check and the attribution in one. A check takes about 0.3 seconds. All 42 reference proofs pass, using exactly the theorems the reference tree says.
 - **Transcripts** are large, so they stay out of this repository (`lean/runs/`).
+
+## The number theory set (`nt3`, 2026-12-06)
+
+Elementary number theory from the same numbers as the deep and QR sets, chapter by chapter. `nt3` is chapters 1 to 3: arithmetic (order, division with remainder), the gcd (Euclid's algorithm, Bézout) and primes (Euclid's lemma, unique factorization, infinitely many primes). 23 targets, N1 to N23.
+
+- **Public:** the gcd's definition ([Problems/NtDefs.lean](Problems/NtDefs.lean)) and the targets ([Problems/NtTargets.lean](Problems/NtTargets.lean)).
+- **Private, like QR's:** the reference proofs (`Reference/NT.lean`, which reuse the deep and QR proofs) and the map (`reference-dag-nt3.md`).
+- **Hubs:** two hidden lemmas that many targets rest on. Bézout feeds 6 targets, unique factorization 5.
+- **Later chapters** go below the first three, under the same names, so `nt5` and `nt8` will hold all of `nt3`.
+
+```sh
+lake build Reference.NTCheck                # Lean checks every reference proof and target
+python3 levels.py nt3                       # writes reference-dag-nt3.md, with the hubs
+npm run pilot -- selftest --problems nt3    # every reference proof through the harness's checker
+```
