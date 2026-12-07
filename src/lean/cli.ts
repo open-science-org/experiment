@@ -27,6 +27,8 @@
 //                                 (paid by the harness), a proposal already there ends the try at once, a result cited by another name
 //                                 for it is matched. no: as before 2026-12-06 (60 results shown, search, retry after a duplicate)
 //     --follow F                  money follows earnings: released round by round, a share F of it by recent earnings (0: equal); unset: a fixed budget per lab
+//     --epoch N                   with --follow: the same total money released in N epochs (equal blocks of the rounds; N divides --rounds),
+//                                 epoch 1 split equally, each later one (1 − F) equally and F by earnings in the epoch before
 //     --pricing reference|charged (reference): budgets count tokens at the model's fixed reference price (src/lean/prices.ts), or what the provider charged
 //     --providers TAG,...         OpenRouter companies allowed to serve the calls (e.g. deepinfra/fp8); default: any within the price cap
 //     --may-stop yes|no (yes): may a lab pass and stop early? no: every lab works until its money or the rounds run out
@@ -131,7 +133,7 @@ if (cmd === 'community') {
   const codexGiven = pick('codex-price', '') ? pick('codex-price', '').split(',').map((x) => (x.trim() === '' ? NaN : Number(x))) as [number, number, number] : undefined;
   const base = {
     agents, budget: Number(pick('budget', '0.5')), rounds: Number(pick('rounds', '30')), repairs: Number(pick('repairs', '2')),
-    alpha: 0.8, mint: 1, knowledge: pick('knowledge', 'off') as 'off' | 'flat-mint' | 'proof-size', split: 'lines-saved' as const, pricing: pick('pricing', 'reference') as 'reference' | 'charged', ...(pick('providers', '') ? { providers: pick('providers', '').split(',') } : {}), ...(pick('follow', '') !== '' ? { follow: Number(pick('follow', '')) } : {}), effort: pick('effort', 'medium') as 'low' | 'medium' | 'high', allowGrind: stub,
+    alpha: 0.8, mint: 1, knowledge: pick('knowledge', 'off') as 'off' | 'flat-mint' | 'proof-size', split: 'lines-saved' as const, pricing: pick('pricing', 'reference') as 'reference' | 'charged', ...(pick('providers', '') ? { providers: pick('providers', '').split(',') } : {}), ...(pick('follow', '') !== '' ? { follow: Number(pick('follow', '')) } : {}), ...(pick('epoch', '') !== '' ? { epoch: Number(pick('epoch', '')) } : {}), effort: pick('effort', 'medium') as 'low' | 'medium' | 'high', allowGrind: stub,
     personas: (cfg.personas as string[] | undefined) ?? [],
     personaNames: (cfg.personaNames as string[] | undefined) ?? [],
     repairsByLab: cfg.repairsByLab as number[] | undefined,
@@ -155,14 +157,14 @@ if (cmd === 'community') {
     // --domain code: labs write Python functions checked by hidden tests (src/code/domain.ts); --problems then names a
     // set under code/ (tiny). Unset: Lean.
     ...(pick('domain', 'lean') !== 'lean' ? { domain: pick('domain', 'lean'), problems: pick('problems', 'tiny') as never } : {}),
-    ...(pick('domain', 'lean') === 'lean' && ['hard', 'big', 'deep', 'qr', 'qrm', 'qrm2', 'qrm3'].includes(pick('problems', process.env.OSO_PROBLEMS ?? 'main')) ? { problems: pick('problems', process.env.OSO_PROBLEMS ?? 'main') as 'qrm2' | 'qrm' | 'hard' | 'big' | 'deep' | 'qr' } : {}),
+    ...(pick('domain', 'lean') === 'lean' && ['hard', 'big', 'deep', 'qr', 'qrm', 'qrm2', 'qrm3', 'nt3'].includes(pick('problems', process.env.OSO_PROBLEMS ?? 'main')) ? { problems: pick('problems', process.env.OSO_PROBLEMS ?? 'main') as 'qrm2' | 'qrm' | 'hard' | 'big' | 'deep' | 'qr' | 'nt3' } : {}),
   };
   const rules = pick('rules', 'traditional,oso').split(',') as ('traditional' | 'oso')[];
   // The next experiment: several societies with the same agents and total money (src/lean/societies.ts).
   const societies = pick('societies', '').split(',').filter(Boolean);
   if (societies.length) rules.splice(0, rules.length, ...(societies as never[]));
   // Stop a bad run before it spends: an unknown flag (a typo runs with the default), or a setting out of range.
-  const KNOWN = ['live', 'budget-turns', 'lookup', 'codex-price', 'stuck-note', 'max-size', 'domain', 'problems', 'config', 'agents', 'budget', 'rounds', 'repairs', 'knowledge', 'pricing', 'providers', 'follow', 'effort', 'conjectures', 'conjectureBounty', 'may-stop', 'counted', 'only', 'rules', 'societies', 'dry-run', 'stub', 'run', 'repeats', 'from-rep', 'k', 'parallel', 'max-tokens', 'think', 'design', 'small-steps', 'show-failures', 'continue', 'free-search-tokens', 'library-search', 'related', 'retry-duplicates', 'free-coordination'];
+  const KNOWN = ['live', 'budget-turns', 'lookup', 'codex-price', 'stuck-note', 'max-size', 'domain', 'problems', 'config', 'agents', 'budget', 'rounds', 'repairs', 'knowledge', 'pricing', 'providers', 'follow', 'epoch', 'effort', 'conjectures', 'conjectureBounty', 'may-stop', 'counted', 'only', 'rules', 'societies', 'dry-run', 'stub', 'run', 'repeats', 'from-rep', 'k', 'parallel', 'max-tokens', 'think', 'design', 'small-steps', 'show-failures', 'continue', 'free-search-tokens', 'library-search', 'related', 'retry-duplicates', 'free-coordination'];
   const unknown = args.filter((a) => a.startsWith('--') && !KNOWN.includes(a.slice(2)));
   const { checkOptions } = await import('./community.ts');
   const { societyOptions } = await import('./societies.ts');

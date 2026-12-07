@@ -261,6 +261,12 @@ $E_i$ is what agent $i$ earned this round, plus a fading share of earlier rounds
 
 **Epochs** (optional, since 2026-11-08): the shares can be reset less often than every round. The run's rounds fall into $E$ equal blocks. At the start of each block, every agent's share is set from what it earned during the block before, smoothed across blocks the same way, and it stays fixed for the whole block. $E = 1$ sets the shares once, before anyone has earned, so the loop never turns. Not set: every round is an epoch, as above.
 
+**Money released in epochs** (optional, since 2026-12-06; the Lean runs' `--epoch`, the simulation's `release: 'epoch'`): the same total money comes in $E$ equal parts, $\text{Budget}/E$ each, at the start of each block of rounds, and nothing after the last. Epoch 1 is split equally. Each later epoch is split by what agents earned in the epoch before only (no smoothing):
+
+$$\text{money}_i(e) = \frac{\text{Budget}}{E}\left[\frac{1-f}{N} + f\,\frac{E_i(e-1)}{\sum_{i'} E_{i'}(e-1)}\right]$$
+
+If nobody earned in the epoch before, it is split equally. Unspent money carries over. One function computes the shares on both sides (`epochShares`, src/engine/rules.ts). In the simulation an agent spends what it has at once, so its attempts bunch at the start of each epoch; a Lean lab takes one turn a round.
+
 ## 6. The mint
 
 **Since model v5 the flat mint is off ($m = 0$) and the knowledge reward below replaces it.** The flat mint is kept as an option: every new idea mints $m$ tokens, which flow back like the knowledge reward below: its author keeps $m_x = \alpha_0\,m$ and the rest passes to its parents (section 7, with $\alpha_0$ in place of $\alpha$). A root keeps all of $m$. (Before 2026-11-07 the mint had its own cited share $c$, the part passed to the parents; one absorption rate now serves both of a new idea's own rewards.)
@@ -424,7 +430,7 @@ The AI-model tests use a third idea graph, **the Lean graph**, with the definiti
 - **An attempt** works when Lean accepts the proof. The work $W_x(K)$ is not set but measured: what models spend to prove $x$.
 - **Parents** are exactly the earlier ideas a proof uses; Lean records them.
 - **Bounties:** $B_x = B_0 \cdot 2^{\,\ell_x - 1}$ for the posted theorems, where $\ell_x$ is the theorem's level in the reference tree.
-- **Money** is dollars of work at a fixed reference price per token (list price for labs on a subscription). By default each agent gets the same fixed budget; with money following earnings (f, section 5) it is released round by round as in the simulation, except that the equal part goes to the labs that have not passed, and a lab finishes a turn it has started and waits until it has paid for it.
+- **Money** is dollars of work at a fixed reference price per token (list price for labs on a subscription). By default each agent gets the same fixed budget; with money following earnings (f, section 5) it is released round by round as in the simulation (or in a few big epochs, `--epoch`), except that the equal part goes to the labs that have not passed, and a lab finishes a turn it has started and waits until it has paid for it.
 - **The knowledge reward is off** (since 2026-11-06; a setting): a new result earns nothing for itself, and only bounties pay, flowing back by $\alpha$. Lean has no agreed measure of a result's new bits yet; see [the knowledge reward in Lean](design.md#the-knowledge-reward-in-lean).
 - **Contribution** uses the length of each parent's own proof in symbols, $\text{size}_y$, as the stand-in for the work it saves (runs before 2026-11-08 used the money spent to prove it):
 

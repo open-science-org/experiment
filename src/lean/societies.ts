@@ -48,7 +48,7 @@ export const SOCIETIES: Record<string, Society> = {
 /** A setup in OSO's parameters, from the options a run really used: when results go public, α, the flat mint m, the knowledge reward m_bit and f, the share of money that follows earnings. */
 export function osoParams(o: CommunityOptions) {
   const when = o.publishing === 'choose' ? 'labs choose when to publish' : o.rules === 'traditional' ? 'public when a target is proved' : o.rules === 'independent' ? 'never shared' : 'public at once';
-  const parts = [when, `α ${o.rules === 'oso' ? o.alpha : 1}`, `m ${mintOf(o)}`, `m_bit ${o.knowledge === 'proof-size' ? 'by proof size' : 0}`, `f ${o.follow ?? 0}`];
+  const parts = [when, `α ${o.rules === 'oso' ? o.alpha : 1}`, `m ${mintOf(o)}`, `m_bit ${o.knowledge === 'proof-size' ? 'by proof size' : 0}`, `f ${o.follow ?? 0}`, ...(o.follow !== undefined && o.epoch ? [`money in ${o.epoch} epochs`] : [])];
   if (o.rules === 'planner') parts.push(o.plainPlanner ? 'lab 1 plans, the others prove; same information as the labs' : 'lab 1 plans, the others prove; lab 1 also gets strategy advice and reports of what failed');
   if (o.agents.length === 1) parts.push('one lab, all the money');
   if (o.aim === 'prove') parts.push('told to prove targets; no rewards mentioned or shown');
@@ -62,6 +62,7 @@ export function osoLabel(name: string, o: CommunityOptions) {
   const parts = [when, `α=${o.rules === 'oso' ? o.alpha : 1}`, `m=${mintOf(o)}`];
   if (o.knowledge === 'proof-size') parts.push('m_bit=by size');
   if (o.follow) parts.push(`f=${o.follow}`);
+  if (o.follow !== undefined && o.epoch) parts.push(`${o.epoch} epochs`);
   if (o.aim === 'prove') parts.push('told to prove');
   if (o.earningsShown === false) parts.push('earnings hidden');
   return `${name.replace(/, α [\d.]+$/, '')} (${parts.join(', ')})`;
