@@ -50,6 +50,8 @@ npm run pilot -- community --problems deep --societies traditional,shared,oso-0.
 
 `npm run pilot -- community --help` lists every option. The quadratic-reciprocity sets (`qr`, `qrm`, `qrm2`, used in the latest runs) keep their reference proofs private, so only a maintainer can run them; `main`, `hard`, `big` and `deep` (Fermat's little theorem from scratch) work from a fresh clone. Keep the Mac plugged in: on battery it sleeps and the run stalls.
 
+A run streams itself to the [Live page](https://www.oso.network/live.html) every minute and once at the end (`--live no` turns this off; with no right to push to this repository it stops by itself, with one line in the log). It pushes only the `live` branch. A run carried on with `--continue` after a usage limit shows there as part of the run it carries on, marked paused while it waits. `sh scripts/live-push.sh <run id>` streams an older run by hand.
+
 The coding subject (`--domain code`, Python functions checked by hidden tests in a sandbox) runs on macOS only for now; see [code/README.md](code/README.md).
 
 ## Code

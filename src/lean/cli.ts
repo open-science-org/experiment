@@ -31,7 +31,10 @@
 //     --providers TAG,...         OpenRouter companies allowed to serve the calls (e.g. deepinfra/fp8); default: any within the price cap
 //     --may-stop yes|no (yes): may a lab pass and stop early? no: every lab works until its money or the rounds run out
 //     --only A5,...               post only these targets (the set's others are not shown to the labs)
-//     --continue ID               carry each run on from run ID's same setup and repeat (same options, more --rounds)
+//     --continue ID               carry each run on from run ID's same setup and repeat (same options, more --rounds);
+//                                 on the Live page it stays part of the experiment it carries on
+//     --live yes|no (yes)         stream the run to the Live page on oso.network (the `live` branch) every minute and
+//                                 at the end; off for --stub, in tests, and with no git remote (src/lean/live.ts)
 //     --small-steps yes|no (no)   ask labs for one small lemma a turn
 //     --max-size N                coding: the most code tokens a function's body may have (default: the set's own limit)
 //     --show-failures N (0)       show labs the last N failed tries they can see, and why (replay test 4o used 20)
@@ -159,12 +162,13 @@ if (cmd === 'community') {
   const societies = pick('societies', '').split(',').filter(Boolean);
   if (societies.length) rules.splice(0, rules.length, ...(societies as never[]));
   // Stop a bad run before it spends: an unknown flag (a typo runs with the default), or a setting out of range.
-  const KNOWN = ['budget-turns', 'lookup', 'codex-price', 'stuck-note', 'max-size', 'domain', 'problems', 'config', 'agents', 'budget', 'rounds', 'repairs', 'knowledge', 'pricing', 'providers', 'follow', 'effort', 'conjectures', 'conjectureBounty', 'may-stop', 'counted', 'only', 'rules', 'societies', 'dry-run', 'stub', 'run', 'repeats', 'from-rep', 'k', 'parallel', 'max-tokens', 'think', 'design', 'small-steps', 'show-failures', 'continue', 'free-search-tokens', 'library-search', 'related', 'retry-duplicates', 'free-coordination'];
+  const KNOWN = ['live', 'budget-turns', 'lookup', 'codex-price', 'stuck-note', 'max-size', 'domain', 'problems', 'config', 'agents', 'budget', 'rounds', 'repairs', 'knowledge', 'pricing', 'providers', 'follow', 'effort', 'conjectures', 'conjectureBounty', 'may-stop', 'counted', 'only', 'rules', 'societies', 'dry-run', 'stub', 'run', 'repeats', 'from-rep', 'k', 'parallel', 'max-tokens', 'think', 'design', 'small-steps', 'show-failures', 'continue', 'free-search-tokens', 'library-search', 'related', 'retry-duplicates', 'free-coordination'];
   const unknown = args.filter((a) => a.startsWith('--') && !KNOWN.includes(a.slice(2)));
   const { checkOptions } = await import('./community.ts');
   const { societyOptions } = await import('./societies.ts');
   const bad = [
     ...unknown.map((a) => `unknown option ${a}`),
+    ...(['yes', 'no'].includes(pick('live', 'yes')) ? [] : [`live must be yes or no (got ${pick('live', 'yes')})`]),
     ...(['yes', 'no'].includes(pick('may-stop', 'yes')) ? [] : [`may-stop must be yes or no (got ${pick('may-stop', 'yes')})`]),
     ...(['yes', 'no'].includes(pick('small-steps', 'no')) ? [] : [`small-steps must be yes or no (got ${pick('small-steps', 'no')})`]),
     ...(Number.isInteger(Number(pick('library-search', '60'))) && Number(pick('library-search', '60')) >= 0 ? [] : [`library-search must be a whole number (got ${pick('library-search', '60')})`]),
@@ -238,7 +242,14 @@ if (cmd === 'community') {
     const opts = { ...base, rules: 'oso' as const, allowGrind: stub };
     const done = [];
     // The plan, so the viewer's Progress page can show runs still waiting.
-    writeFileSync(join(LEAN_DIR, 'runs', `${id}.plan.json`), JSON.stringify({ id, societies, repeats, k, startedAt: Date.now(), ...(cfg.effects ? { effects: cfg.effects } : {}) }) + '\n');
+    // A piece carried on after a usage limit (--continue) names the run it carries on and the experiment it is part of.
+    const { experimentOf, startLiveStream } = await import('./live.ts');
+    const continues = pick('continue', '');
+    writeFileSync(join(LEAN_DIR, 'runs', `${id}.plan.json`), JSON.stringify({ id, societies, repeats, k, startedAt: Date.now(), ...(cfg.effects ? { effects: cfg.effects } : {}),
+      ...(continues ? { continues, partOf: experimentOf(continues) } : {}) }) + '\n');
+    // The Live page: on unless --live no; off for pipeline tests and in the test suite unless asked for.
+    if (pick('live', stub || process.env.NODE_TEST_CONTEXT ? 'no' : 'yes') === 'yes') startLiveStream(id);
+    else console.log(`Live page: not streaming (${flag('live') ? '--live no' : 'a test run'}).`);
     // The comparisons fixed in advance, if the plan names them (added to the plan file before results are read).
     const planEffects = () => (JSON.parse(readFileSync(join(LEAN_DIR, 'runs', `${id}.plan.json`), 'utf8')) as { effects?: import('./societies.ts').Effects }).effects;
     // --parallel: every run not yet done goes at once (a redo of an earlier run included), so they all meet
