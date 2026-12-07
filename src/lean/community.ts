@@ -161,6 +161,13 @@ export interface CommunityOptions {
    * checked again. Replaces retryDuplicates. Unset: labs see the shown part of the library and search for the rest.
    */
   lookup?: boolean;
+  /**
+   * A lab is told what its budget buys: beside the dollars left, about how many more turns that is at what its turns
+   * have cost so far (runs from 2026-12-06). Before, labs saw only dollars and took them for almost nothing: with
+   * more than half their money left they said the budget was nearly gone in 8 to 16% of turns, and most of those
+   * turns ended in a proof with `sorry` (docs/ai-agent-results.md, section 5). Unset: dollars only.
+   */
+  budgetTurns?: boolean;
   /** Coordination is free to the lab: a reply that only searched the library does not count against its budget. The
    *  harness pays; recorded as the action's coordCost (and its tokens as coordUsage). Labs pay for every reply that
    *  tries a proof, including the one after being told a lemma is already there: that is work, the same in every setup
@@ -485,6 +492,18 @@ ${o.lookup ? '- Every turn lists all the results you can cite, by name. A name o
     return `Stuck:\n${notes.join('\n')}\nAnother try of the same kind is likely to end the same way. Work out what is missing, and prove that as a lemma first, or take a different route.\n\n`;
   }
 
+  /** budgetTurns: what lab i's money left buys, said in turns: its own average cost of a turn so far (once it has
+   *  taken 3; before that the community's), and how many more turns of that kind the money left pays for. */
+  turnsLeft(i: number): string {
+    if (!this.opts.budgetTurns) return '';
+    const own = this.actions.filter((a) => a.agent === i && a.kind !== 'error'), all = this.actions.filter((a) => a.kind !== 'error');
+    const of = own.length >= 3 ? own : all;
+    if (of.length < 3) return ' A turn costs little: your budget pays for many turns.';
+    const each = of.reduce((x, a) => x + (a.cost ?? 0), 0) / of.length;
+    if (!(each > 0)) return '';
+    const left = Math.max(0, this.budgetOf(i) - this.spent[i]), n = Math.floor(left / each);
+    return ` ${own.length >= 3 ? 'Your turns' : 'Turns'} have cost about $${each.toFixed(4)} each, so that is about ${n} more turn${n === 1 ? '' : 's'}${this.opts.follow !== undefined ? ' with the money you have now' : ''}.`;
+  }
   /** Lookup: the library lab i can cite, as names and statements (full names, its own results marked). */
   known(i: number): Known[] {
     return this.visible(i).map((e) => ({ name: `${e.ns}.${e.name}`, statement: e.signature, own: e.author === i }));
@@ -527,7 +546,7 @@ ${o.lookup ? '- Every turn lists all the results you can cite, by name. A name o
       const status = e ? (e.public ? `proved by lab ${e.author + 1}: cite it as ${e.name}` : e.author === i ? `proved by you (private): cite it as ${e.name}` : 'open') : 'open';
       return `${k.cid} (${status}): ${this.domain.statementLine({ ns: '', signature: k.signature, short: k.short })}`;
     });
-    return `Round ${round}.${this.opts.aim === 'prove' || this.opts.earningsShown === false ? '' : ` Your earnings so far: ${this.earnings[i].toFixed(1)}.`} Budget left: $${Math.max(0, this.budgetOf(i) - this.spent[i]).toFixed(3)}.${this.opts.follow !== undefined ? ` Money you get next round: about $${this.nextFunding(i).toFixed(3)}.` : ''}
+    return `Round ${round}.${this.opts.aim === 'prove' || this.opts.earningsShown === false ? '' : ` Your earnings so far: ${this.earnings[i].toFixed(1)}.`} Budget left: $${Math.max(0, this.budgetOf(i) - this.spent[i]).toFixed(3)}.${this.turnsLeft(i)}${this.opts.follow !== undefined ? ` Money you get next round: about $${this.nextFunding(i).toFixed(3)}.` : ''}
 
 Posted targets:
 ${targets.join('\n')}

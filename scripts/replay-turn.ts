@@ -10,11 +10,12 @@ import { join } from 'node:path';
 import { codeChat, codePrice, CODE_PREFIX, openRouterChat } from '../src/lean/agent.ts';
 import { Community, costOf, type Action, type CommunityOptions, type CommunityResult } from '../src/lean/community.ts';
 import { referenceCost } from '../src/lean/prices.ts';
+import { hasSorry, saysBudgetIsLow } from '../src/lean/budget-talk.ts';
 
 const [dir, roundsArg, triesArg, variantsArg] = process.argv.slice(2);
 if (!dir || !roundsArg || !triesArg) { console.error('usage: node scripts/replay-turn.ts <run dir> <round[,round]> <tries> [as-run,small,small+failures]'); process.exit(1); }
 const rounds = roundsArg.split(',').map(Number), tries = Number(triesArg);
-const VARIANTS: Record<string, Partial<CommunityOptions>> = { 'as-run': {}, small: { smallSteps: true }, 'small+failures': { smallSteps: true, showFailures: 20 }, 'small+failures+search': { smallSteps: true, showFailures: 20, librarySearch: 60 }, lookup: { lookup: true, retryDuplicates: false } };
+const VARIANTS: Record<string, Partial<CommunityOptions>> = { 'as-run': {}, small: { smallSteps: true }, 'small+failures': { smallSteps: true, showFailures: 20 }, 'small+failures+search': { smallSteps: true, showFailures: 20, librarySearch: 60 }, lookup: { lookup: true, retryDuplicates: false }, 'budget-turns': { budgetTurns: true } };
 const variants = (variantsArg ?? Object.keys(VARIANTS).join(',')).split(',');
 for (const v of variants) if (!VARIANTS[v]) { console.error(`unknown variant ${v}`); process.exit(1); }
 
@@ -66,6 +67,18 @@ for (const round of rounds) for (const variant of variants) {
   const ok = rs.filter((a) => a.ok && !/duplicate/.test(a.reason ?? ''));
   console.log(`round ${round}, ${variant.padEnd(15)} turns ${rs.length} | gave an answer ${rs.filter((a) => a.kind !== 'none').length} | accepted ${ok.length} | replies cut off ${cut}/${replies} | $${(rs.reduce((s, a) => s + a.cost, 0) / Math.max(1, rs.length)).toFixed(4)} a turn`);
   for (const a of ok) console.log(`    + lab ${a.agent + 1}: ${a.name} ${a.signature?.replace(/\s+/g, ' ').slice(0, 110)}`);
+}
+
+// What labs say about their money, and proofs left unfinished on purpose: what budgetTurns is judged on.
+console.log('\n| variant | turns | says the budget is nearly gone | proof with sorry | output tokens a reply |');
+console.log('| --- | --- | --- | --- | --- |');
+for (const variant of variants) {
+  const rs = rows.filter((r) => r.variant === variant).map((r) => r.a);
+  if (!rs.length) continue;
+  const replies = rs.reduce((x, a) => x + (a.transcript?.length ?? 0), 0);
+  const low = rs.filter((a) => saysBudgetIsLow((a.transcript ?? []).map((t) => t.text ?? '').join(' '))).length;
+  const holes = rs.filter((a) => (a.transcript ?? []).some((t) => hasSorry(t.proof ?? ''))).length;
+  console.log(`| ${variant} | ${rs.length} | ${low} | ${holes} | ${(rs.reduce((x, a) => x + (a.transcript ?? []).reduce((y, t) => y + (t.output ?? 0), 0), 0) / Math.max(1, replies)).toFixed(0)} |`);
 }
 
 // Across the rounds, per variant: what the lookup is judged on.
