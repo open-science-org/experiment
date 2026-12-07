@@ -31,3 +31,6 @@ shared-run/.lab-jobs.json*
 lean/reference-dag-qrm.md
 lean/reference-dag-qrm2.md
 lean/reference-dag-qrm3.md
+# The sql set (big software test): reference and hidden tests stay private, like the QR proofs.
+code/sql/reference.py
+code/sql/tests.json
