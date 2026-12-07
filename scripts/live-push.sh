@@ -30,6 +30,8 @@ if [ ! -d "$live" ]; then
   if git ls-remote --exit-code --heads origin live >/dev/null 2>&1; then git fetch -q origin live && git worktree add -q "$live" live
   else git worktree add -q --orphan -b live "$live"; fi
 fi
+# A stream started with its run may come before the run has written its plan: wait for it (up to 10 minutes).
+for _ in $(seq 120); do [ -f "lean/runs/$id.plan.json" ] && break; sleep 5; done
 total=$(node -e "const p=require('./lean/runs/$id.plan.json');console.log(p.societies.length*p.repeats)")
 while :; do
   # Which hidden steps the labs have proved (new lemmas only; a failure leaves the graph as it was). In the background,
