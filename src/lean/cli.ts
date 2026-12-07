@@ -53,7 +53,7 @@ import { referenceCost } from './prices.ts';
 import { estimate, readRun, writeComparison, referenceChat, runPilot, writeMeasuredWorld, writeSummary, type Condition, type PilotOptions } from './pilot.ts';
 import { stayAwake } from './awake.ts';
 import { selftest } from './selftest.ts';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { LEAN_DIR, leanAvailable, loadTasks } from './tasks.ts';
 
@@ -245,6 +245,7 @@ if (cmd === 'community') {
     // A piece carried on after a usage limit (--continue) names the run it carries on and the experiment it is part of.
     const { experimentOf, startLiveStream } = await import('./live.ts');
     const continues = pick('continue', '');
+    mkdirSync(join(LEAN_DIR, 'runs'), { recursive: true });
     writeFileSync(join(LEAN_DIR, 'runs', `${id}.plan.json`), JSON.stringify({ id, societies, repeats, k, startedAt: Date.now(), ...(cfg.effects ? { effects: cfg.effects } : {}),
       ...(continues ? { continues, partOf: experimentOf(continues) } : {}) }) + '\n');
     // The Live page: on unless --live no; off for pipeline tests and in the test suite unless asked for.
