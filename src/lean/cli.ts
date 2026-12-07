@@ -25,6 +25,9 @@
 //     --lookup yes|no (yes)       the harness looks the library up for the labs, with no model call: every turn lists all results by name
 //                                 (paid by the harness), a proposal already there ends the try at once, a result cited by another name
 //                                 for it is matched. no: as before 2026-12-06 (60 results shown, search, retry after a duplicate)
+//     --notebook yes|no (no)      each lab keeps a notebook of its own: a reply may end with a NOTES: block, which replaces the
+//                                 lab's notebook; the lab gets it back every turn, no other lab sees it, and the lab pays for it
+//     --notebook-tokens N (600)   with --notebook yes: the most tokens a notebook may have; lines past that are dropped
 //     --follow F                  money follows earnings: released round by round, a share F of it by recent earnings (0: equal); unset: a fixed budget per lab
 //     --pricing reference|charged (reference): budgets count tokens at the model's fixed reference price (src/lean/prices.ts), or what the provider charged
 //     --providers TAG,...         OpenRouter companies allowed to serve the calls (e.g. deepinfra/fp8); default: any within the price cap
@@ -141,6 +144,8 @@ if (cmd === 'community') {
     ...(Number(pick('library-search', '60')) > 0 ? { librarySearch: Number(pick('library-search', '60')), ...(pick('related', 'yes') === 'yes' ? { relatedLemmas: true } : {}) } : {}),
     // The harness looks the library up for the labs (--lookup, on): it replaces the retry after a duplicate.
     ...(pick('lookup', 'yes') === 'yes' ? { lookup: true } : pick('retry-duplicates', 'yes') === 'yes' ? { retryDuplicates: true } : {}),
+    // Each lab keeps a notebook of its own (--notebook, off for now): docs/lab-notebook.md.
+    ...(pick('notebook', 'no') === 'yes' ? { notebook: true, ...(pick('notebook-tokens', '') ? { notebookTokens: Number(pick('notebook-tokens', '')) } : {}) } : {}),
     ...(Number(pick('stuck-note', '4')) > 0 ? { stuckNote: Number(pick('stuck-note', '4')) } : {}),
     ...(pick('max-size', '') ? { maxSize: Number(pick('max-size', '')) } : {}),
     ...(pick('free-coordination', 'yes') === 'yes' ? { freeCoordination: true, ...(pick('free-search-tokens', '100') !== 'all' ? { freeSearchTokens: Number(pick('free-search-tokens', '100')) } : {}) } : {}),
@@ -156,7 +161,7 @@ if (cmd === 'community') {
   const societies = pick('societies', '').split(',').filter(Boolean);
   if (societies.length) rules.splice(0, rules.length, ...(societies as never[]));
   // Stop a bad run before it spends: an unknown flag (a typo runs with the default), or a setting out of range.
-  const KNOWN = ['lookup', 'codex-price', 'stuck-note', 'max-size', 'domain', 'problems', 'config', 'agents', 'budget', 'rounds', 'repairs', 'knowledge', 'pricing', 'providers', 'follow', 'effort', 'conjectures', 'conjectureBounty', 'may-stop', 'counted', 'only', 'rules', 'societies', 'dry-run', 'stub', 'run', 'repeats', 'from-rep', 'k', 'parallel', 'max-tokens', 'think', 'design', 'small-steps', 'show-failures', 'continue', 'free-search-tokens', 'library-search', 'related', 'retry-duplicates', 'free-coordination'];
+  const KNOWN = ['lookup', 'notebook', 'notebook-tokens', 'codex-price', 'stuck-note', 'max-size', 'domain', 'problems', 'config', 'agents', 'budget', 'rounds', 'repairs', 'knowledge', 'pricing', 'providers', 'follow', 'effort', 'conjectures', 'conjectureBounty', 'may-stop', 'counted', 'only', 'rules', 'societies', 'dry-run', 'stub', 'run', 'repeats', 'from-rep', 'k', 'parallel', 'max-tokens', 'think', 'design', 'small-steps', 'show-failures', 'continue', 'free-search-tokens', 'library-search', 'related', 'retry-duplicates', 'free-coordination'];
   const unknown = args.filter((a) => a.startsWith('--') && !KNOWN.includes(a.slice(2)));
   const { checkOptions } = await import('./community.ts');
   const { societyOptions } = await import('./societies.ts');
@@ -166,6 +171,9 @@ if (cmd === 'community') {
     ...(['yes', 'no'].includes(pick('small-steps', 'no')) ? [] : [`small-steps must be yes or no (got ${pick('small-steps', 'no')})`]),
     ...(Number.isInteger(Number(pick('library-search', '60'))) && Number(pick('library-search', '60')) >= 0 ? [] : [`library-search must be a whole number (got ${pick('library-search', '60')})`]),
     ...(pick('free-search-tokens', '100') === 'all' || (/^\d+$/.test(pick('free-search-tokens', '100'))) ? [] : [`free-search-tokens must be a whole number or all (got ${pick('free-search-tokens', '100')})`]),
+    ...(['yes', 'no'].includes(pick('notebook', 'no')) ? [] : [`notebook must be yes or no (got ${pick('notebook', 'no')})`]),
+    ...(!pick('notebook-tokens', '') || /^[1-9]\d*$/.test(pick('notebook-tokens', '')) ? [] : [`notebook-tokens must be a whole number, at least 1 (got ${pick('notebook-tokens', '')})`]),
+    ...(pick('notebook-tokens', '') && pick('notebook', 'no') !== 'yes' ? ['notebook-tokens needs --notebook yes'] : []),
     ...(/^\d+$/.test(pick('stuck-note', '4')) ? [] : [`stuck-note must be a whole number (got ${pick('stuck-note', '4')})`]),
     ...(!pick('max-size', '') || /^[1-9]\d*$/.test(pick('max-size', '')) ? [] : [`max-size must be a whole number, at least 1 (got ${pick('max-size', '')})`]),
     ...(Number.isInteger(Number(pick('show-failures', '0'))) && Number(pick('show-failures', '0')) >= 0 ? [] : [`show-failures must be a whole number (got ${pick('show-failures', '0')})`]),
