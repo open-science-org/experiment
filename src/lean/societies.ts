@@ -4,6 +4,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { referenceCost } from './prices.ts';
+import { kindLines } from './labs.ts';
 import { LEAN_REWARDS, charged, countedOf, mintOf, progress, spendTo, stats, type CommunityOptions, type CommunityResult, type Rules } from './community.ts';
 import { effectChart, lineChart } from '../report/figures.ts';
 import { writeCard } from '../card.ts';
@@ -76,7 +77,7 @@ export function societyOptions(key: string, base: CommunityOptions): CommunityOp
   if (!s.single) return o;
   const one = <T>(xs?: T[]) => (xs ? xs.slice(0, 1) : undefined);
   // One action per round: the single agent gets as many rounds as all the labs' actions, so money is the only limit.
-  return { ...o, agents: base.agents.slice(0, 1), budget: base.budget * base.agents.length, rounds: base.rounds * base.agents.length, personas: one(base.personas), personaNames: one(base.personaNames), repairsByLab: one(base.repairsByLab), effortByLab: one(base.effortByLab), reuseByLab: one(base.reuseByLab) };
+  return { ...o, agents: base.agents.slice(0, 1), budget: base.budget * base.agents.length, rounds: base.rounds * base.agents.length, personas: one(base.personas), personaNames: one(base.personaNames), repairsByLab: one(base.repairsByLab), effortByLab: one(base.effortByLab), reuseByLab: one(base.reuseByLab), ...(base.labKinds ? { labKinds: one(base.labKinds) } : {}) };
 }
 
 export interface SocietyRun { key: string; rep: number; runId: string; result: CommunityResult }
@@ -149,6 +150,27 @@ export interface Effects { measure: string; name: string; contrasts: { label: st
 export function diffRange(a: number[], b: number[]): { est: number; lo: number; hi: number } {
   const d = mean(a) - mean(b), h = t95(Math.min(a.length, b.length) - 1) * Math.sqrt(sd(a) ** 2 / a.length + sd(b) ** 2 / b.length);
   return { est: d, lo: Number.isFinite(h) ? d - h : d, hi: Number.isFinite(h) ? d + h : d };
+}
+
+/** Labs of different strength: each setup's results per kind of lab, as a Markdown table ('' without kinds). */
+export function byKindTable(setups: { name: string; results: CommunityResult[] }[]): string {
+  const rows = setups.flatMap(({ name, results }) => {
+    const per = results.map((r) => stats(r).byKind);
+    const kinds = [...new Set(per.flatMap((ks) => ks.map((x) => x.kind)))];
+    return kinds.map((kind) => {
+      const xs = per.map((ks) => ks.find((x) => x.kind === kind)).filter((x): x is NonNullable<typeof x> => !!x);
+      const m = (f: (x: (typeof xs)[number]) => number) => mean(xs.map(f));
+      // The kind's share of each release (an epoch's money; round by round, too many to list: first and last).
+      const n = Math.max(0, ...xs.map((x) => x.moneyShare?.length ?? 0));
+      const shares = Array.from({ length: n }, (_, e) => mean(xs.flatMap((x) => (x.moneyShare?.[e] !== undefined ? [x.moneyShare[e]] : []))));
+      const shown = shares.length > 8 ? [shares[0], shares.at(-1)!] : shares;
+      return { setup: name, kind, labs: xs[0].labs, 'targets first proved': f2(m((x) => x.targets)), 'lemmas or helpers': f2(m((x) => x.lemmas)), earnings: f2(m((x) => x.earnings)), spent: `$${f2(m((x) => x.spent))}`, 'money given': `$${f2(m((x) => x.money))}`,
+        [shares.length > 8 ? 'share of money, first and last round' : 'share of money by epoch']: shown.length ? shown.map(pct).join(' → ') : '—' };
+    });
+  });
+  if (!rows.length) return '';
+  const cols = [...new Set(rows.flatMap((r) => Object.keys(r)))];
+  return [`| ${cols.join(' | ')} |`, `| ${cols.map(() => '---').join(' | ')} |`, ...rows.map((r) => `| ${cols.map((c) => (r as Record<string, unknown>)[c] ?? '—').join(' | ')} |`)].join('\n');
 }
 
 export function writeSocieties(id: string, runs: SocietyRun[], k: number, note = '', stub = false, effects?: Effects): string {
@@ -254,6 +276,7 @@ export function writeSocieties(id: string, runs: SocietyRun[], k: number, note =
     }) + '\n');
   }
   const o = [...runs].sort((a, b) => b.result.opts.agents.length - a.result.opts.agents.length)[0].result.opts;
+  const kindTable = byKindTable(keys.map((key) => ({ name: SOCIETIES[key].name, results: runs.filter((r) => r.key === key).map((r) => r.result) })));
   writeCard(dir, {
     id, kind: 'race', date: new Date().toISOString().slice(0, 10), title: experimentName(id) === id ? `Societies compared: targets proved for the money (${id})` : experimentName(id),
     ranAt: new Date(Math.min(Date.now(), ...runs.flatMap((r) => r.result.actions.map((a) => a.t)).filter(Boolean))).toISOString(),
@@ -284,8 +307,8 @@ ${contrasts.length ? `\n![The comparisons fixed in advance](figures/effects.svg)
 ![Verified targets for the money](figures/progress.svg)
 
 - **Societies:** single agent (one lab, everyone's money); independent labs (nothing shared, a target counts when any lab proves it); shared library (everything public at once, no value flows back); planner (lab 1 assigns work to the others each round, results shared, nothing flows back); traditional (private until a target is proved); OSO (public at once, value flows back to what a result used; α is the share an author keeps).
-- **Agents:** ${o.agents.map((m) => `\`${m}\``).join(', ')}; up to ${o.rounds} rounds; up to ${o.repairs} repairs on Lean's errors per action.
-
+- **Agents:** ${kindLines(o).length ? `labs of different strength. ${kindLines(o).join('; ')}` : `${o.agents.map((m) => `\`${m}\``).join(', ')}`}; up to ${o.rounds} rounds; ${kindLines(o).length ? 'repairs per action as each kind says' : `up to ${o.repairs} repairs on Lean's errors per action`}.
+${kindTable ? `\n## By kind of lab\n\nMeans a run, all labs of the kind together. Targets: first proofs. Money: what the kind's labs were given${o.follow !== undefined ? '; its share of each release shows whether money moves to a kind' : ' (fixed budgets)'}.\n\n${kindTable}\n` : ''}
 Transcripts are not in this repository.`);
   writeFileSync(join(dir, 'data.json'), JSON.stringify({ id, k: K, counted, runs: runs.map((r) => ({ society: r.key, rep: r.rep, runId: r.runId, stats: stats(r.result) })) }, null, 1) + '\n');
   return dir;

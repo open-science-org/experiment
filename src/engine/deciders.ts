@@ -59,7 +59,7 @@ deciders.register('formula', {
     const score = (i: number, r: number) => {
       const { alpha } = sc.rules;
       const t = s.agents[i].traits;
-      const pi = Math.min(1, skillIn(s.agents[i], world.area[r], sc.agents.specialist) * chanceOf(s, i, r));
+      const pi = Math.min(1, skillIn(s.agents[i], world.area[r], sc.agents.specialist, !world.isTarget[r]) * chanceOf(s, i, r));
       const win = 1 / (1 + Math.max(0, s.rivalsAt[r] - 1));
       const later = t.horizon ** delay(s, r);
       const bounty = world.isTarget[r] ? alpha * world.bounty[r] * win : 0;

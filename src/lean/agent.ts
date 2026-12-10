@@ -176,13 +176,16 @@ export const codePrice = (u: Usage) => u.cost ?? (u.input + 0.1 * u.cacheRead + 
 /** One reply from `claude -p`: no tools, nothing saved, our system prompt in place of Claude Code's, run from an empty
  *  folder so no project instructions are added. Headless mode takes one prompt, so the conversation so far (the lab's
  *  earlier replies and Lean's answers this turn) is written out in it. */
-export function codeChat(settings: ModelSettings): Chat {
+/** The arguments of one `claude -p` call. `effort` (labs of different strength) is passed as --effort; unset, Claude
+ *  Code's own default, as in every run before 2026-12-10. */
+export const codeArgs = (model: string, system: string, effort?: string) => ['-p', '--model', model, ...(effort ? ['--effort', effort] : []), '--system-prompt', system, '--tools', '', '--strict-mcp-config', '--no-session-persistence', '--output-format', 'json'];
+export function codeChat(settings: ModelSettings, effort?: 'low' | 'medium' | 'high'): Chat {
   const cwd = mkdtempSync(join(tmpdir(), 'oso-code-'));
   return (system, messages) => new Promise((resolve, reject) => {
     const text = (c: unknown) => (c && typeof c === 'object' ? (c as { text: string }).text : String(c));
     const prompt = messages.length === 1 ? text(messages[0].content)
       : messages.map((m, k) => (m.role === 'assistant' ? `--- Your earlier reply ---\n${text(m.content)}` : `--- ${k ? 'Answer to it' : 'The task'} ---\n${text(m.content)}`)).join('\n\n') + '\n\nReply to the last answer now.';
-    const p = spawn('claude', ['-p', '--model', settings.model, '--system-prompt', system, '--tools', '', '--strict-mcp-config', '--no-session-persistence', '--output-format', 'json'], { cwd, stdio: ['pipe', 'pipe', 'pipe'] });
+    const p = spawn('claude', codeArgs(settings.model, system, effort), { cwd, stdio: ['pipe', 'pipe', 'pipe'] });
     let out = '', err = '';
     p.stdout.on('data', (d) => { out += d; }); p.stderr.on('data', (d) => { err += d; });
     const timer = setTimeout(() => p.kill(), 20 * 60_000);

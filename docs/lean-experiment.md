@@ -161,6 +161,24 @@ Until 2026-11-08 Spend all was called "part B" and May quit "part A".
 
 f = 0 gives equal money each round, which is the control. f = 0.5 is the simulation's default. With 4 labs at $0.15 each and 20 rounds, the funder releases $0.03 a round, about one turn per lab. Not yet run with real models.
 
+## Strong and weak labs (a setting, from 2026-12-10)
+
+`--labs strong,strong,weak,weak`: one run with labs of different strength, for Lean and code runs alike. Each lab is of a named kind; a kind is a model, a reasoning effort and a number of repairs.
+
+| Kind | Effort | Repairs | Model |
+| --- | --- | --- | --- |
+| `strong` | high | 2 | the lab's entry of `--agents`, unless the kind names one |
+| `weak` | low | 0 | the same |
+
+- **Change a kind** with `--strong` or `--weak`: `model=NAME,effort=low|medium|high,repairs=N`, any part. A stronger model for the strong labs: `--labs strong,strong,weak,weak --strong model=code:sonnet --weak model=code:haiku`. More kinds: `"kinds": { "name": { "model", "effort", "repairs" } }` in a `--config` file.
+- **Models:** `--agents` gives one model for all labs, or one per lab; a kind's own model replaces it. Each lab's money is counted at its own model's price, as before (a reference price where the model has one).
+- **Effort** reaches OpenRouter, Codex and Claude Code labs (`--effort` of `claude -p`, only in runs with `--labs`); models on this machine ignore it.
+- **Saved and shown:** `options.json` has each lab's kind (`labKinds`) and what each kind means (`kinds`). The summary lists the kinds and has a table by kind of lab for each setup: targets first proved, lemmas (helpers in code runs), earnings, money spent, money given and, with `--follow`, the kind's share of each epoch's money. `data.json` has the same per run (`stats.byKind`), and the Live snapshot has `about.labKinds`, `about.kinds` and each run's `byKind`.
+- Works with `--follow` and `--epoch`: money and rewards follow the same rules for every lab, so this shows whether money moves to the labs that do the hard steps.
+- **In the simulation** a weak lab is one number: its success chance on hidden lemmas is multiplied by `lemmaSkill` ([equations, section 4](equations.md)). The nt3 tree with 2 strong and 2 weak labs: `node scripts/sim-nt3.ts --labs 2s2w --gap 0.1`.
+
+Not yet run with real models.
+
 ## Run settings
 
 What a round, a try and an epoch are, with figures: [Round, try and epoch](rounds-and-epochs.md).

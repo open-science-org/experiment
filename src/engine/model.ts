@@ -232,7 +232,7 @@ function attempt(s: State, i: number, decider: Decider) {
   s.spendOn.set(key, (s.spendOn.get(key) ?? 0) + k);
   // Repeated work: someone else had already proved this idea, whether or not they published it.
   if (!world.deadEnd[r] && s.firstProver[r] >= 0 && s.firstProver[r] !== i) s.spendRepeated += k;
-  const p = Math.min(1, skillIn(agent, world.area[r], s.sc.agents.specialist) * chanceOf(s, i, r));
+  const p = Math.min(1, skillIn(agent, world.area[r], s.sc.agents.specialist, !world.isTarget[r]) * chanceOf(s, i, r));
   const failures = s.failures.get(key) ?? 0;
   const othersFailures = s.publicFailures[r] - (s.sc.rules.publishFailures ? failures : 0);
   if (!s.oracle.succeeds({ agent: i, result: r, p, failures, othersFailures, rng: s.rng, payload: choice.payload })) {

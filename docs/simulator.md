@@ -16,7 +16,7 @@ npm test                                        # the tests
 | Equations page | Setting (scenario) | Code (`src/engine/`) |
 | --- | --- | --- |
 | Idea graph and generator (1–3) | `world` (`ideas`, `chain`, `file`) | `world.ts` |
-| An attempt (4) | `success.oracle` (`chance`, `learning`), agent `skill` | `difficulty.ts`, `oracles.ts`, `model.ts` |
+| An attempt (4) | `success.oracle` (`chance`, `learning`), agent `skill`, `lemmaSkill` (weak labs) | `difficulty.ts`, `oracles.ts`, `model.ts` |
 | Money each round (5) | `budget` (allocation `earnings-share` with `rho` = f, or `equal`) | `rules.ts`, `model.ts` |
 | Mint and knowledge reward (6) | `rules.mint`, `rules.c`, `rules.mintPerBit`, `rules.alpha0`, `rules.screen` | `model.ts` (`publishOne`, `payInto`) |
 | Value flow (7) | `rules.alpha` | `world.ts` (`shares`) |
