@@ -1,12 +1,13 @@
 # AI agents on the Lean problems: results so far
 
-Last updated: 2026-12-09. Every result here has its own page under `results/` (the links), with its design, caveats and logs. This page only gathers them. Setup names are short labels for their [OSO parameters](lean-experiment.md#the-setups): when results go public, α, the flat mint m, the knowledge reward m_bit, and f.
+Last updated: 2026-12-10. Every result here has its own page under `results/` (the links), with its design, caveats and logs. This page only gathers them. Setup names are short labels for their [OSO parameters](lean-experiment.md#the-setups): when results go public, α, the flat mint m, the knowledge reward m_bit, and f.
 
 ## TL;DR
 
-Checked after every run; last checked 2026-12-09, after the first sql coding runs (4af); before that 2026-12-03, after the first coding run (4w), the Claude Haiku runs on QR with milestones (4x) the lang coding run (4y), the first db coding run (4z), QR with money following earnings (4aa) and the checks of its fix; before that 2026-11-29, after E1 (4k), the Fermat runs (4l, 4m), the QR test run (4n), the replay test of the prompt fix (4o), the first QR comparison (4p), labs choose on QR (4q) and the stopped fair QR run qr-4 (4v).
+Checked after every run; last checked 2026-12-10, after QR with the library lookup (4ag); before that 2026-12-09, after the first sql coding runs (4af); before that 2026-12-03, after the first coding run (4w), the Claude Haiku runs on QR with milestones (4x) the lang coding run (4y), the first db coding run (4z), QR with money following earnings (4aa) and the checks of its fix; before that 2026-11-29, after E1 (4k), the Fermat runs (4l, 4m), the QR test run (4n), the replay test of the prompt fix (4o), the first QR comparison (4p), labs choose on QR (4q) and the stopped fair QR run qr-4 (4v).
 
 - **Fix after 4aa, checked (2026-12-03):** with money released round by round, a lab now finishes a turn it has started, retries included, and waits until what it owes is paid. Four Claude Haiku labs, four setups, one run each: no turn cut short (54 to 60% were in 4aa), all 283 refused first tries got another try, labs that owed waited, payout audits balance, no lab more than $0.011 over. The same check with GPT-6 Luna labs through Codex also had no cutoffs, but Luna proved no target. The repeat of 4aa can now run.
+- **Finding, QR with fixed budgets and the library lookup on (section 4ag, 5 runs per setup, 2026-12-10):** the comparison of 4ae holds with the library fault removed. Targets of 14: traditional 11.4, shared library 13.0, OSO α 0.2 12.6; shared minus traditional +1.6 (95% range +0.9 to +2.3), OSO minus shared −0.4 (−1.1 to +0.3). The lookup made turns about 30% cheaper but did not get labs to the 12th target for less work, and labs still proposed lemmas already in the library in 13 to 15% of turns with every name in front of them.
 - **Lead, coding with shared building blocks (sql set, section 4af, one run each, 2026-12-09):** four Claude Haiku labs at $0.50 each solved 14 of 20 targets under traditional and 20 of 20 under sharing only and under OSO α 0.2: sharing beat working alone, OSO added nothing on top (ceiling). At $0.30 each every lab quit after the easy layer in every setup, rather than start the parser 15 targets need.
 - **Lemmas help weak models.** DeepSeek proves 4 of 16 targets alone, 12 of 16 with the lemmas they need.
 - **Sharing lets labs build on each other** (Spend all: 2.2 results a run in the shared library, 0.4 under traditional), but it has not raised targets proved. A plain shared library gets this too, so it is not unique to OSO. **Repeated work is not a general result:** traditional labs proved the same lemma about 20 times a run in the small cheap race (5 runs), but only 0.4 times in Spend all (20 runs per setup; shared library 0.2).
@@ -705,6 +706,25 @@ Summaries: [calibration](../results/community/code-sql-haiku-cal/summary.md), [f
 - **Reading:** sharing at once beat working alone here (20 against 14, for less work); OSO added nothing over sharing on targets, both at the ceiling. At $0.50 a lab the set is too small to separate sharing from OSO: the measure for the next run should be work to finish, or the medium size.
 - **Looks wrong, to fix before more runs:** a target's size counts its docstring (259 to 420 for bodies under 200), which tilts the split when a target is used by another; with budgets told in turns, labs quit rather than start a hub.
 
+## 4ag. QR with 13 milestones, fixed budgets, with the harness looking the library up (five runs each, 2026-12-06 to 10)
+
+The same comparison as 4ae with one change: the library lookup is on (`--lookup yes`: every name a lab may cite is in its prompt, and a duplicate is settled without a further model call). Four Claude Haiku labs, $1 a lab, traditional, shared library and OSO α 0.2. Budget shown in turns was off. The run was carried through three usage limits; each repeat went on from where it stopped. [Run page](../results/community/qrm3-lookup-1f/summary.md).
+
+| | Traditional | Shared library | OSO α 0.2 |
+| --- | --- | --- | --- |
+| Work to the 12th target (a run that does not get there counts $4) | $3.35 (2.22 to 4.47), 2 of 5 got there | $1.48 (1.12 to 1.85) | $1.99 (1.53 to 2.45) |
+| Targets proved of 14 | 11.4 (runs 11, 12, 11, 11, 12) | 13.0 (13 in all five) | 12.6 (13, 13, 12, 13, 12) |
+| The same without lookup (4ae): work to the 12th target | $3.52 | $1.35 | $1.89 |
+| The same without lookup (4ae): targets | 11.4 | 12.8 | 12.2 |
+
+- **Measure fixed in advance, work to the 12th target:** shared minus traditional −$1.86 (95% range −3.05 to −0.68); OSO minus shared +$0.50 (−0.09 to +1.09).
+- **Targets:** shared minus traditional +1.6 (+0.9 to +2.3); OSO minus shared −0.4 (−1.1 to +0.3); OSO minus traditional +1.2 (+0.2 to +2.2).
+- **The lookup did not change the comparison.** Against 4ae, work to the 12th target moved by +$0.13 for the shared library (−0.29 to +0.55) and +$0.10 for OSO (−0.47 to +0.67): no gain. Targets rose by 0.2 and 0.4, with the shared library at 13 of 14 in every run (no run proved the law itself).
+- **What the lookup did do:** a turn that ends as a duplicate now takes 1.9 model calls, not 4.6, and an average turn costs $0.0061, not $0.0088 (shared library). So $4 bought about 3,290 turns in place of 2,285, and about half again as many lemmas.
+- **What it did not do:** labs still propose lemmas that are already in the library as often as before: 15% of turns in the shared library (13% in 4ae) and 13% under OSO (9%), with every citable name in the prompt. So "the lab cannot see the original" was not the main cause (section 5 said it was); labs propose a basic lemma without checking the list. The money in such turns fell from 15% to 11% (shared) and from 12% to 11% (OSO).
+- **Reading:** the result of 4ae stands with the fault removed. Sharing at once beats working alone; flow-back adds nothing on top and is, if anything, a little slower to the 12th target. The cheaper turns went into more lemmas, not into targets.
+- **Caveats:** 5 runs a setup; the runs paused at usage limits (hours apart), which does not change what a lab sees; targets are near a ceiling for the sharing setups.
+
 ## 5. Is the test setup sound? (harness checks)
 
 | Check | Result |
@@ -717,6 +737,8 @@ Summaries: [calibration](../results/community/code-sql-haiku-cal/summary.md), [f
 Faults found and fixed on the way: wrong error labels, proofs without a code block, planner lines dropped, dotted lemma names, replies cut off partway, and runs spoiled by the laptop sleeping. Budgets count the actual charge since 2026-10-21.
 
 ### Turns lost to lemmas already in the library (looked at 2026-12-06)
+
+**Correction, 2026-12-10 (4ag):** with every citable name shown in the prompt, labs still ended 13 to 15% of turns this way. So not seeing the original was not the main cause, as the text below says; the lookup only made such turns cheaper. The comparison of the setups did not change.
 
 **In the sharing setups, labs lose 9 to 29% of their turns proposing basic lemmas that are already in the public library and that they cannot see.** This is a fault of how the harness shows the library, and it handicaps the sharing setups against traditional.
 
