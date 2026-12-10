@@ -127,7 +127,15 @@ test('a push writes the live branch only, in the shared checkout, and lets go of
     assert.equal(git(remote, 'rev-list', '--count', 'live'), '1', 'one commit, replaced each time');
     assert.deepEqual(git(remote, 'ls-tree', '-r', '--name-only', 'live').split('\n').sort(), ['experiments/' + id + '.json', 'index.json', 'live.json']);
     assert.ok(existsSync(join(repo, '.live')) && !existsSync(join(repo, '.live.lock')));
-    // A stream tied to a run ends when the run does, after a last push.
+    // A second copy of the repo pushes another experiment from its own checkout: the next push here keeps it.
+    const other = join(tmp, 'other');
+    git(tmp, 'clone', '-q', '-b', 'live', remote, other);
+    writeFileSync(join(other, 'experiments', 'elsewhere.json'), JSON.stringify({ id: 'elsewhere', title: 'elsewhere', updatedAt: 5, startedAt: 1, setups: [], targets: [] }) + '\n');
+    git(other, 'add', '-A', '.'); git(other, 'commit', '-q', '--amend', '-m', 'live: elsewhere'); git(other, 'push', '-q', '-f', 'origin', 'live');
+    await pushLive(id, { repo });
+    assert.ok(git(remote, 'ls-tree', '-r', '--name-only', 'live').split('\n').includes('experiments/elsewhere.json'), 'the other copy\'s experiment is kept');
+    assert.equal(git(remote, 'rev-list', '--count', 'live'), '1');
+    rmSync(join(repo, '.live', 'experiments', 'elsewhere.json'));
     const run = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 1500)']);
     const lines: string[] = [];
     assert.equal(await streamLive(id, { every: 1, parent: run.pid, log: (l) => lines.push(l), repo }), 0);

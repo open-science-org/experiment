@@ -404,6 +404,15 @@ export async function pushLive(id: string, { repo = ROOT, runs = RUNS }: { repo?
       else await sh('git', ['worktree', 'add', '-q', '--orphan', '-b', 'live', live], main);
     }
     mkdirSync(join(live, 'experiments'), { recursive: true });
+    // Another copy of the repo (a second clone, another machine) pushes the same branch from its own checkout, and each
+    // push replaces the branch: take in the pages it pushed that this checkout lacks or holds an older copy of, so no
+    // stream wipes out another's experiments. Without the network the push below fails anyway.
+    await sh('git', [...NET, 'fetch', '-q', 'origin', '+live:refs/remotes/origin/live'], live).then(async () => {
+      for (const f of (await sh('git', ['ls-tree', '-r', '--name-only', 'origin/live', 'experiments/'], live)).split('\n').filter((f) => f.endsWith('.json') && f !== `experiments/${id}.json`)) {
+        const theirs = await sh('git', ['show', `origin/live:${f}`], live), at = (t: string) => { try { return Number(JSON.parse(t).updatedAt) || 0; } catch { return 0; } };
+        if (!existsSync(join(live, f)) || at(theirs) > at(readFileSync(join(live, f), 'utf8'))) writeFileSync(join(live, f), theirs);
+      }
+    }, () => { /* no such branch yet, or no network */ });
     writeFileSync(join(live, 'experiments', `${id}.json`), JSON.stringify(snap) + '\n');
     // Pieces streamed under their own ids before (runs before 2026-12-06) go: this file shows them.
     for (const p of snap.pieces) if (existsSync(join(live, 'experiments', `${p}.json`))) unlinkSync(join(live, 'experiments', `${p}.json`));
