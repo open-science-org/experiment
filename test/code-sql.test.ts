@@ -19,8 +19,12 @@ const meta = JSON.parse(readFileSync('code/sql/set.json', 'utf8')) as { maxSize:
 
 test('sql set: private files are git-ignored and named in the CI check', () => {
   const ignored = readFileSync('.gitignore', 'utf8');
-  for (const f of ['code/sql/reference.py', 'code/sql/tests.json']) assert.match(ignored, new RegExp(`^${f.replace('.', '\\.')}$`, 'm'), `${f} must be git-ignored`);
-  assert.match(readFileSync('.github/workflows/ci.yml', 'utf8'), /code\/sql\/reference\\\.py/);
+  const files = ['code/sql/reference.py', 'code/sql/tests.json', ...['sql40', 'sql70'].flatMap((x) => [`code/${x}/reference.py`, `code/${x}/tests.json`, `code/${x}/layers.py`])];
+  for (const f of files) assert.match(ignored, new RegExp(`^${f.replace('.', '\\.')}$`, 'm'), `${f} must be git-ignored`);
+  // The CI check's pattern catches every one of them.
+  const pattern = new RegExp(/grep -E '([^']+)'/.exec(readFileSync('.github/workflows/ci.yml', 'utf8'))![1]);
+  for (const f of files) assert.match(f, pattern, `${f} must be refused by CI`);
+  for (const f of ['code/sql40/set.json', 'code/sql70/make_tests.py', 'code/sql_sizes.py']) assert.doesNotMatch(f, pattern);
 });
 
 test('sql set (private files): 20 targets in three layers, on hubs that are not posted', { skip: !ready }, () => {
@@ -158,4 +162,96 @@ test('equal bounties: a set may pay every target the same (sql: 100); others pay
   const tiny = new Community({ ...opts, problems: 'tiny' as never });
   assert.deepEqual(tiny.targets.map((t) => tiny.bounty(t)), tiny.targets.map((t) => 4 * 2 ** (t.depth - 1)));
   assert.ok(new Set(tiny.targets.map((t) => tiny.bounty(t))).size > 1);
+});
+
+// --- The bigger sizes (2026-12-10): sql40 (layers 1-5) and sql70 (layers 1-8). Sizes nest, with the same target ids.
+
+const SIZES: [string, string, number, Record<string, number>][] = [
+  ['sql40', 'sql', 40, { tokenize: 39, parse_expr: 34, eval_expr: 22, render_expr: 22, parse_select: 15, run_query: 9, eval_group: 10, parse_grouped: 14, run_grouped: 9, parse_statement: 9, apply_statement: 6 }],
+  ['sql70', 'sql40', 70, { tokenize: 65, parse_expr: 59, eval_expr: 42, render_expr: 43, parse_select: 28, run_query: 21, eval_group: 25, parse_grouped: 25, run_grouped: 20, parse_statement: 20, apply_statement: 17, parse_join_select: 18, join_rows: 19, run_join_select: 15, expand_subqueries: 12, run_tokens: 11, run_session_state: 4 }],
+];
+for (const [set, below, count, hubCounts] of SIZES) {
+  const has = existsSync(`code/${set}/reference.py`) && existsSync(`code/${set}/tests.json`) && existsSync(`code/${below}/reference.py`);
+  const m = JSON.parse(readFileSync(`code/${set}/set.json`, 'utf8')) as typeof meta;
+
+  test(`${set}: the same reward rules as sql, and the size below is part of it with the same ids and text`, () => {
+    const lower = JSON.parse(readFileSync(`code/${below}/set.json`, 'utf8')) as typeof meta & { definitions: string[] };
+    assert.deepEqual([m.maxSize, m.bounty, m.foldUnder], [200, 100, 30]);
+    assert.equal(Object.keys(m.targets).length, count);
+    for (const [name, id] of Object.entries(lower.targets)) assert.equal(m.targets[name], id, `${name} keeps its id`);
+    assert.deepEqual((m as unknown as { definitions: string[] }).definitions.slice(0, lower.definitions.length), lower.definitions);
+    assert.deepEqual(m.hubs.slice(0, lower.hubs.length), lower.hubs);
+  });
+
+  test(`${set} (private files): the size below is in it unchanged, function for function and test for test`, { skip: !has }, () => {
+    const d = codeDomain(set), lower = codeDomain(below);
+    for (const t of lower.tasks) { const u = d.tasks.find((x) => x.short === t.short)!; assert.deepEqual([u.signature, u.reference, u.publicId.replace(/^H-.*/, 'H'), u.depth], [t.signature, t.reference, t.publicId.replace(/^H-.*/, 'H'), t.depth], t.short); }
+    const tests = JSON.parse(readFileSync(`code/${set}/tests.json`, 'utf8')), lowerTests = JSON.parse(readFileSync(`code/${below}/tests.json`, 'utf8'));
+    for (const name of Object.keys(lowerTests)) assert.deepEqual(tests[name], lowerTests[name], `${name}: same hidden tests`);
+  });
+
+  test(`${set} (private files): ${count} targets on hidden hubs; no posted text names a hidden helper`, { skip: !has }, () => {
+    const d = codeDomain(set);
+    const by = new Map(d.tasks.map((t) => [t.short, t]));
+    const posted = d.tasks.filter((t) => t.posted);
+    assert.deepEqual(posted.map((t) => Number(t.publicId.slice(1))).sort((a, b) => a - b), Array.from({ length: count }, (_, i) => i + 1));
+    assert.deepEqual(Object.values(m.layers).flat().sort(), Object.keys(m.targets).sort());
+    const hidden = d.tasks.filter((t) => !t.posted).map((t) => t.short);
+    for (const t of posted) {
+      const prose = t.signature.split('\n').filter((l) => !l.trim().startsWith(`${t.short}(`)).join('\n');
+      assert.deepEqual(hidden.filter((h) => new RegExp(`\\b${h}\\b`).test(prose)), [], `${t.short} names hidden helpers`);
+    }
+    for (const h of m.hubs) assert.ok(by.has(h) && !by.get(h)!.posted, `${h} is a hidden helper`);
+    assert.deepEqual(Object.fromEntries(m.hubs.map((h) => [h, posted.filter((t) => closure(by, t.short).has(h)).length])), hubCounts);
+    // Every new hub is big; all but a few side targets (CSV reading, an index) rest on several times the size limit.
+    const size = (s: string) => codeSize(by.get(s)!.reference);
+    const all = (s: string) => [...closure(by, s)].reduce((a, n) => a + size(n), size(s));
+    for (const h of m.hubs) assert.ok(all(h) > 600, `${h}: ${all(h)}`);
+    const small = posted.filter((t) => all(t.short) <= 3 * m.maxSize).map((t) => t.short).sort();
+    assert.deepEqual(small, set === 'sql40' ? ['dump_table'] : ['csv_rows', 'dump_table', 'index_find', 'load_csv', 'make_index']);
+  });
+
+  test(`${set} (private files): every reference function passes its hidden tests and its own examples`, { skip: !has || !sandbox, timeout: 900_000 }, async () => {
+    const d = codeDomain(set), lower = new Set(codeDomain(below).tasks.map((t) => t.short));
+    // The size below is checked by its own test: here the new layers.
+    for (const t of d.tasks.filter((x) => !lower.has(x.short))) {
+      const lib = library(d, [t.short]);
+      if (t.posted) { const a = await d.checkAnswer(t, source(d, t.short), lib); assert.ok(a.ok, `${t.short}: ${a.errors[0]}`); }
+      const w = await d.checkWritten(d.parseWritten(source(d, t.short))!, lib);
+      assert.ok(w.ok, `${t.short}: its docstring examples: ${w.errors[0]}`);
+    }
+  });
+
+  test(`${set} (private files): with any hub it rests on stubbed out, a new target fails its hidden tests`, { skip: !has || !sandbox, timeout: 1_800_000 }, async () => {
+    const d = codeDomain(set), lower = new Set(codeDomain(below).tasks.map((t) => t.short));
+    const by = new Map(d.tasks.map((t) => [t.short, t]));
+    const tests = JSON.parse(readFileSync(`code/${set}/tests.json`, 'utf8')) as Record<string, [unknown[], { ok?: unknown; error?: string }][]>;
+    const unused: string[] = [];
+    for (const t of d.tasks.filter((x) => x.posted && !lower.has(x.short))) {
+      const hubs = m.hubs.filter((h) => closure(by, t.short).has(h));
+      let failed = 0;
+      for (const h of hubs) {
+        const stub = `def ${h}${by.get(h)!.signature}\n    raise ValueError("stub")\n`;
+        const lib = library(d, [t.short]).map((c) => (c.short === h ? { ...c, work: stub } : c));
+        const r = await d.checkAnswer(t, source(d, t.short), lib);
+        if (r.ok) unused.push(`${t.short}/${h}`); else failed++;
+      }
+      // Every target that rests on hubs fails without at least one of them.
+      assert.ok(failed > 0 || !hubs.length, `${t.short} passes with each of its hubs stubbed`);
+      void tests;
+    }
+    // The map counts a hub for a target when any function on the way names it, also on a path the target's own
+    // inputs never take (the printer, which names select items, under a statement that is not a query). Those pairs:
+    console.log(`${set}: ${unused.length} target/hub pairs pass with the hub stubbed: ${unused.join(' ')}`);
+    assert.ok(unused.length <= (set === 'sql40' ? 12 : 60), `${unused.length} pairs`);
+  });
+}
+
+test('size for flow-back: a whole function is measured by its body, without its def line and docstring', () => {
+  const d = codeDomain('tiny');
+  const body = '    return a + b';
+  const whole = `def add(a: int, b: int) -> int:\n    """Adds two numbers, with a long text here that must not count: one two three four five six.\n\n    add(1, 2) == 3\n    """\n${body}\n`;
+  assert.equal(d.size(whole), codeSize(body));
+  assert.equal(d.size(body), codeSize(body));
+  assert.equal(d.size(whole), 4);
 });
