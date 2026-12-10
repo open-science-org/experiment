@@ -22,6 +22,7 @@ import { type CheckOptions } from './checker.ts';
 import { domainFor, type Domain, type Written } from '../domain.ts';
 import { search, statementKey } from './search.ts';
 import { candidates as nameCandidates, libraryIndex, resolutions, tokenEstimate, unknownNames, type Known } from './lookup.ts';
+import { fitNotes, NOTEBOOK_TOKENS, notebooksFrom, splitNotes } from './notebook.ts';
 import { LEAN_DIR, PROBLEM_SETS, type Problems, type Task } from './tasks.ts';
 import { OPENROUTER_API, type Chat, type Usage } from './agent.ts';
 import { referenceCost } from './prices.ts';
@@ -175,6 +176,19 @@ export interface CommunityOptions {
    */
   lookup?: boolean;
   /**
+   * Each lab keeps a notebook of its own (src/lean/notebook.ts, docs/lab-notebook.md): a reply may end, after its
+   * code block, with a line that starts with NOTES: and then the lab's notes, up to the end of the reply. The notes
+   * replace the lab's whole notebook; a reply without the block leaves it as it is. The harness shows a lab its
+   * notebook at the start of each of its turns, and to no other lab, under every rule. No extra model call. The lab
+   * pays for it like the rest of its prompt and reply: nothing of it is booked as coordination. Each reply that set
+   * the notebook records it in the transcript; the result holds the final notebooks. Unset: no notebook, and
+   * prompts exactly as before.
+   */
+  notebook?: boolean;
+  /** With notebook: the most tokens a notebook may have (600 when unset; counted as in src/lean/lookup.ts). Of longer
+   *  notes the first lines that fit are kept, and the lab is told at its next turn that the rest was dropped. */
+  notebookTokens?: number;
+  /**
    * A lab is told what its budget buys: beside the dollars left, about how many more turns that is at what its turns
    * have cost so far (runs from 2026-12-06). Before, labs saw only dollars and took them for almost nothing: with
    * more than half their money left they said the budget was nearly gone in 8 to 16% of turns, and most of those
@@ -216,6 +230,8 @@ export function checkOptions(o: CommunityOptions): string[] {
   num('repairs', o.repairs, (v) => Number.isInteger(v) && v >= 0, 'a whole number, at least 0');
   num('alpha', o.alpha, (v) => v >= 0 && v <= 1, 'between 0 and 1');
   if (o.lookup && o.retryDuplicates) bad.push('lookup replaces retryDuplicates: set one of them');
+  if (o.notebookTokens !== undefined) num('notebookTokens', o.notebookTokens, (v) => Number.isInteger(v) && v >= 1, 'a whole number, at least 1');
+  if (o.notebookTokens !== undefined && !o.notebook) bad.push('notebookTokens needs notebook');
   if (o.follow !== undefined) num('follow', o.follow, (v) => v >= 0 && v <= 1, 'between 0 and 1');
   if (o.epoch !== undefined) {
     num('epoch', o.epoch, (v) => Number.isInteger(v) && v >= 1 && Number.isInteger(o.rounds) && o.rounds % v === 0, `a whole number that divides the rounds (${o.rounds})`);
@@ -291,7 +307,7 @@ export interface Action {
   servedBy?: string[];
   /** Each reply: the model's thinking (saved since 2026-11-07, where the provider returns it), why it ended and its output
    *  tokens (since 2026-11-24; 'length' is cut off), its answer, the proof and Lean's errors. */
-  transcript: { reasoning?: string; stop?: string; output?: number; text: string; proof: string | null; errors: string[]; /** A library search (librarySearch) and how many it found. */ search?: string; found?: number; /** Lookup: names the harness matched to the library before the checker accepted. */ resolved?: string[] }[];
+  transcript: { reasoning?: string; stop?: string; output?: number; text: string; proof: string | null; errors: string[]; /** A library search (librarySearch) and how many it found. */ search?: string; found?: number; /** Lookup: names the harness matched to the library before the checker accepted. */ resolved?: string[]; /** Notebook: the lab's notebook as this reply set it (after the size limit), and how many of its lines were dropped. */ notebook?: string; notebookCut?: number }[];
   t: number;
 }
 
@@ -361,6 +377,10 @@ export class Community {
   /** Lookup: what the harness found out for each lab since its last prompt (a proposal that was already there, a
    *  name it matched), shown once at the lab's next turn. */
   notes: string[][] = [];
+  /** Notebook: each lab's own notes, as its last NOTES block left them ('' when it has written none). Shown to that
+   *  lab only. `notebookCut`: how many lines of that block were dropped for the size limit. */
+  notebooks: string[] = [];
+  notebookCut: number[] = [];
 
   constructor(opts: CommunityOptions) {
     this.opts = opts;
@@ -379,6 +399,8 @@ export class Community {
     this.coord = opts.agents.map(() => 0);
     this.released = opts.agents.map(() => 0);
     this.notes = opts.agents.map(() => []);
+    this.notebooks = opts.agents.map(() => '');
+    this.notebookCut = opts.agents.map(() => 0);
     this.recent = opts.agents.map(() => 0);
     this.epochStart = opts.agents.map(() => 0);
     this.reserved = this.domain.reserved;
@@ -490,7 +512,7 @@ ${this.domain.definitions}
 ${this.domain.rules(M)}
 
 ${this.domain.replyFormat({ ...(this.conjectures.length ? { conjectureBounty: o.conjectureBounty ?? 1 } : {}), smallSteps: o.smallSteps })}
-${o.lookup ? '- Every turn lists all the results you can cite, by name. A name on that list exists: cite it, never prove it again. If you cite a result by its usual name and the library has it under a slightly different one, it is matched for you.\n' : ''}${o.librarySearch ? `- To find library results not shown, reply with only the line ACTION: search <words> (words from a name or statement, e.g. ${this.domain.searchExample}). You get up to 15 matches, then take your action. Up to 3 searches a turn; each costs a reply.\n` : ''}${o.mayStop === false ? '- You keep working until your budget or the rounds run out: you cannot stop early. Use every turn to prove something useful.' : '- If nothing seems worth your budget, reply ACTION: pass. You stop for the rest of the run and keep what you have not spent.'}${persona ? `\n\n${persona}` : ''}`;
+${o.lookup ? '- Every turn lists all the results you can cite, by name. A name on that list exists: cite it, never prove it again. If you cite a result by its usual name and the library has it under a slightly different one, it is matched for you.\n' : ''}${o.notebook ? `- Your notebook: you remember nothing between turns; you know only what each turn's prompt shows. To keep something for your later turns, end your reply, after the code block${o.publishing === 'choose' ? ' and the PUBLISH line' : ''}, with a line that starts with NOTES: and then your notes, up to the end of the reply. You get them back at the start of every turn; no other lab ever sees them. Write what your next turns need: the names and statements of the results you use (and the other names you would have called them), what you have already proved or tried and why a try failed, and your plan. A NOTES block replaces your whole notebook, so repeat what you still need; a reply without one leaves the notebook as it is. Keep it under about ${this.notebookLimit()} tokens (some ${Math.round(this.notebookLimit() * 0.7 / 50) * 50} words): lines past that are dropped. Notes are part of your reply and cost budget like the rest of it. The notebook is only your memory: the checker, not the notebook, decides what is true.\n` : ''}${o.librarySearch ? `- To find library results not shown, reply with only the line ACTION: search <words> (words from a name or statement, e.g. ${this.domain.searchExample}). You get up to 15 matches, then take your action. Up to 3 searches a turn; each costs a reply.\n` : ''}${o.mayStop === false ? '- You keep working until your budget or the rounds run out: you cannot stop early. Use every turn to prove something useful.' : '- If nothing seems worth your budget, reply ACTION: pass. You stop for the rest of the run and keep what you have not spent.'}${persona ? `\n\n${persona}` : ''}`;
   }
 
   /** The most recent failed tries lab i can see, one line each (opts.showFailures): under rules that share at once every
@@ -551,6 +573,15 @@ ${o.lookup ? '- Every turn lists all the results you can cite, by name. A name o
     const notes = this.notes[i] ?? [];
     return `${idx.names ? `All ${idx.names} results you can cite, by name${idx.shown < idx.names ? ` (${idx.shown} listed)` : ''}; yours are marked *. A name here exists already: cite it, do not prove it again.\n${idx.text}\n` : ''}${notes.length ? `\nFound for you since your last turn:\n${notes.map((n) => `- ${n}`).join('\n')}\n` : ''}`;
   }
+  /** Notebook: the size limit, in tokens. */
+  notebookLimit() { return this.opts.notebookTokens ?? NOTEBOOK_TOKENS; }
+  /** Notebook: the part of a turn's prompt that gives lab i its own notes back. Empty without the option. Never
+   *  another lab's. The lab pays for these tokens like the rest of its prompt. */
+  notebookBlock(i: number): string {
+    if (!this.opts.notebook) return '';
+    const mine = this.notebooks[i] ?? '', cut = this.notebookCut[i] ?? 0;
+    return `\nYour notebook (only you see it; you wrote it):\n${mine || '(empty: to write it, end your reply with a NOTES: block)'}\n${cut ? `Your last NOTES block was over the limit of ${this.notebookLimit()} tokens: ${cut === 1 ? 'its last line was' : `its last ${cut} lines were`} dropped. Write a shorter one.\n` : ''}`;
+  }
   /** The part of the library a turn's prompt shows (librarySearch): the newest n, or with relatedLemmas the newest n/2
    *  and the n/2 most related to the lab's last 3 tries (by the same word search as ACTION: search), in library order. */
   shownLibrary(i: number, lib: Entry[], n: number) {
@@ -588,7 +619,7 @@ ${targets.join('\n')}
 
 ${conj.length ? `Posted conjectures:\n${conj.join('\n')}\n\n` : ''}${this.stuckFor(i)}${this.failuresFor(i)}Library you can cite:
 ${lib.length ? '```' + this.domain.fence + '\n' + shown.map(fmt).join('\n') + '\n```' : '(empty)'}${shown.length < lib.length ? `\n${shown.length} of ${lib.length} shown (${this.opts.relatedLemmas ? 'the newest, and those related to your recent tries' : 'the newest'}). You can cite any library result by name; to find others, reply ACTION: search <words>.` : ''}
-${this.lookupBlock(i)}${this.plans[i] ? `\nYour assignment from the planner this round:\n${this.plans[i]}\n` : ''}
+${this.lookupBlock(i)}${this.notebookBlock(i)}${this.plans[i] ? `\nYour assignment from the planner this round:\n${this.plans[i]}\n` : ''}
 Take one action.`;
   }
 
@@ -687,8 +718,14 @@ ${last.length && !this.opts.plainPlanner ? `Last round:\n${last.join('\n')}\n\n`
       const c = price(reply.usage);
       this.spent[i] += c; counted += c;
       const text = reply.text;
+      // Notebook: the NOTES block at the end of a reply is the lab's own notes, not part of its answer. `said` is the
+      // reply without it, which is what the harness reads for the action and the code (the whole reply when the
+      // option is off). The transcript keeps the whole reply.
+      const split = this.opts.notebook ? splitNotes(text) : null;
+      const said = split ? split.body : text;
+      const wrote: { notebook?: string; notebookCut?: number } = {};
       // A search is not an attempt: it does not use up a repair.
-      const query = this.opts.librarySearch ? /ACTION:\s*search\b[ \t]*(.*)/i.exec(text) : null;
+      const query = this.opts.librarySearch ? /ACTION:\s*search\b[ \t]*(.*)/i.exec(said) : null;
       // A reply that only searched is coordination: the harness's cost. Every reply that tries a proof is the lab's,
       // and so is the thinking in a search reply: its output beyond the search line (freeSearchTokens).
       // The thinking's share of the reply's cost is taken from token prices without the provider's charge, then
@@ -708,12 +745,21 @@ ${last.length && !this.opts.plainPlanner ? `Last round:\n${last.join('\n')}\n\n`
       if (searching) {
         searches++; k--;
         const found = search(query[1], this.visible(i), (e) => ({ name: e.name, statement: e.signature }));
-        transcript.push({ ...(reply.reasoning ? { reasoning: reply.reasoning } : {}), stop: reply.stop, output: reply.usage.output, text, proof: null, errors: [], search: query[1].trim(), found: found.length });
+        transcript.push({ ...(reply.reasoning ? { reasoning: reply.reasoning } : {}), stop: reply.stop, output: reply.usage.output, text, ...wrote, proof: null, errors: [], search: query[1].trim(), found: found.length });
         // On a fixed budget, charged search thinking can end the turn just like a proof attempt.
         if (!finishTurn && this.spent[i] >= this.budgetOf(i)) { reason = 'budget spent'; break; }
         messages.push({ role: 'assistant', content: reply.content });
         messages.push({ role: 'user', content: `${found.length ? '```' + this.domain.fence + '\n' + found.map((e) => this.libLine(e, i)).join('\n') + '\n```' : 'No matches.'}\n\n${searches < 3 ? 'Search again, or take' : 'No more searches this turn. Take'} your action in the same format.` });
         continue;
+      }
+      // Notebook: notes replace the lab's notebook, whatever becomes of the answer (a failed proof's notes say what
+      // was tried). Only here, after the search branch: a reply that only searched is paid by the harness, and no
+      // part of a notebook is the harness's to pay, so notes in a search reply are not taken.
+      if (split?.notes != null) {
+        const fit = fitNotes(split.notes, this.notebookLimit());
+        this.notebooks[i] = fit.text; this.notebookCut[i] = fit.dropped;
+        wrote.notebook = fit.text;
+        if (fit.dropped) wrote.notebookCut = fit.dropped;
       }
       // Lookup: the library index in the prompt is the harness's doing, so the harness pays for it: the index's share
       // of this reply's prompt tokens, taken from what the prompt (not the answer) cost. A lab's budget then buys the
@@ -728,17 +774,17 @@ ${last.length && !this.opts.plainPlanner ? `Last round:\n${last.join('\n')}\n\n`
         for (const key of ['input', 'cacheRead', 'cacheWrite'] as const) coordUsage[key] += reply.usage[key] * share;
         coordUsage.cost = (coordUsage.cost ?? 0) + (reply.usage.cost ?? 0) * (c ? paid / c : 0);
       }
-      if (/ACTION:\s*pass\b/i.test(text)) {
+      if (/ACTION:\s*pass\b/i.test(said)) {
         // Labs that may not stop lose only this turn.
-        if (this.opts.mayStop === false) { reason = 'tried to pass, which is not allowed: turn skipped'; transcript.push({ ...(reply.reasoning ? { reasoning: reply.reasoning } : {}), stop: reply.stop, output: reply.usage.output, text, proof: null, errors: [] }); break; }
-        kind = 'pass'; reason = 'passed'; this.passed.add(i); transcript.push({ ...(reply.reasoning ? { reasoning: reply.reasoning } : {}), stop: reply.stop, output: reply.usage.output, text, proof: null, errors: [] }); break;
+        if (this.opts.mayStop === false) { reason = 'tried to pass, which is not allowed: turn skipped'; transcript.push({ ...(reply.reasoning ? { reasoning: reply.reasoning } : {}), stop: reply.stop, output: reply.usage.output, text, ...wrote, proof: null, errors: [] }); break; }
+        kind = 'pass'; reason = 'passed'; this.passed.add(i); transcript.push({ ...(reply.reasoning ? { reasoning: reply.reasoning } : {}), stop: reply.stop, output: reply.usage.output, text, ...wrote, proof: null, errors: [] }); break;
       }
       const d = this.domain;
-      const { action, code } = d.parseReply(text);
+      const { action, code } = d.parseReply(said);
       let errors: string[] = [];
-      if (reply.stop === 'refusal') { reason = 'declined'; transcript.push({ ...(reply.reasoning ? { reasoning: reply.reasoning } : {}), stop: reply.stop, output: reply.usage.output, text, proof: null, errors: ['declined'] }); break; }
+      if (reply.stop === 'refusal') { reason = 'declined'; transcript.push({ ...(reply.reasoning ? { reasoning: reply.reasoning } : {}), stop: reply.stop, output: reply.usage.output, text, ...wrote, proof: null, errors: ['declined'] }); break; }
       if (!text.trim()) errors = ['Your reply ran out of length before it gave an answer. Think for less, then give the ACTION line and the code block.'];
-      else if (!action || !code) errors = [d.formatError];
+      else if (!action || !code) errors = [d.formatError + (split?.notes != null ? ' The NOTES: block comes last, after the code block.' : '')];
       else if (action[1].toLowerCase() === 'conjecture') {
         kind = 'conjecture'; target = action[2].toUpperCase();
         const k = this.conjectures.find((x) => x.cid === target);
@@ -834,7 +880,7 @@ ${last.length && !this.opts.plainPlanner ? `Last round:\n${last.join('\n')}\n\n`
           }
         }
       }
-      transcript.push({ ...(reply.reasoning ? { reasoning: reply.reasoning } : {}), stop: reply.stop, output: reply.usage.output, text, proof: code, errors, ...(resolved.length ? { resolved: [...resolved] } : {}) });
+      transcript.push({ ...(reply.reasoning ? { reasoning: reply.reasoning } : {}), stop: reply.stop, output: reply.usage.output, text, ...wrote, proof: code, errors, ...(resolved.length ? { resolved: [...resolved] } : {}) });
       if (resolved.length) { this.notes[i].push(...resolved); resolved.length = 0; }
       if (ok || reason) break;
       if (!finishTurn && this.spent[i] >= this.budgetOf(i)) { reason = 'budget spent'; break; }
@@ -950,6 +996,9 @@ export interface CommunityResult {
   /** Why the run ended early, if it did (for example, out of credit). */ stopped?: string;
   /** Runs from 2026-11-24: every amount earned, the money released to each lab (money follows earnings), and the audit. */
   ledger?: Payout[]; released?: number[]; audit?: Audit;
+  /** With the option `notebook` (runs from 2026-12-06): each lab's notebook at the end of the run, and how many lines
+   *  of its last NOTES block were dropped for the size limit. */
+  notebooks?: string[]; notebookCut?: number[];
   /** Runs from 2026-12-10, money follows earnings: each release (an epoch's, or a round's) and what each lab got. */
   releases?: { round: number; amounts: number[] }[];
 }
@@ -1053,6 +1102,12 @@ export async function runCommunity(opts: CommunityOptions, chatFor: (com: Commun
     com.spent.splice(0, com.spent.length, ...prev.spent);
     com.ledger.push(...(prev.ledger ?? []));
     for (const x of prev.actions) if (x.kind === 'pass') com.passed.add(x.agent);
+    if (opts.notebook) {
+      // Each lab's notebook as the earlier run left it: from its result, or (a run that stopped before writing them) from its turns.
+      const kept = prev.notebooks?.length === opts.agents.length ? { notebooks: prev.notebooks, cut: prev.notebookCut ?? [] } : notebooksFrom(prev.actions, opts.agents.length);
+      com.notebooks = opts.agents.map((_, i) => kept.notebooks[i] ?? '');
+      com.notebookCut = opts.agents.map((_, i) => kept.cut[i] ?? 0);
+    }
     firstRound = Math.max(0, ...prev.actions.map((x) => x.round)) + 1;
     log(`  continuing ${from} from round ${firstRound}: ${prev.library.length} results, $${prev.spent.reduce((s, x) => s + x, 0).toFixed(2)} spent`);
   }
@@ -1111,7 +1166,7 @@ export async function runCommunity(opts: CommunityOptions, chatFor: (com: Commun
     com.settle(before);
   }
   if (stopped) log(`  stopped: ${stopped}`);
-  const result: CommunityResult = { opts, actions: com.actions, library: com.library, earnings: com.earnings, spent: com.spent, ...(stopped ? { stopped } : {}), ledger: com.ledger, ...(opts.follow !== undefined ? { released: com.released, releases: com.releases } : {}) };
+  const result: CommunityResult = { opts, actions: com.actions, library: com.library, earnings: com.earnings, spent: com.spent, ...(stopped ? { stopped } : {}), ledger: com.ledger, ...(opts.follow !== undefined ? { released: com.released, releases: com.releases } : {}), ...(opts.notebook ? { notebooks: com.notebooks, notebookCut: com.notebookCut } : {}) };
   result.audit = audit(result);
   if (!result.audit.ok) log(`  audit: ${result.audit.problems.join('; ')}`);
   writeFileSync(join(dir, 'result.json'), JSON.stringify(result, null, 1));
