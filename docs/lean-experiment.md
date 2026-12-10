@@ -157,6 +157,8 @@ Until 2026-11-08 Spend all was called "part B" and May quit "part A".
 - Unspent money carries over. A lab with no money left skips the round and gets more next round.
 - Labs are told the rule, and each round they see the money they would get next round.
 
+**In epochs** (`--epoch n`, from 2026-12-06, with `--follow f`): the same total money comes in n equal parts, one at the start of each block of rounds (n must divide `--rounds`), and nothing after the last. Epoch 1 is split equally; each later epoch 1 − f equally and f by what each lab earned in the epoch before. A lab out of money waits for the next epoch. Labs are told the rule, the epoch they are in, and what they would get when the next one starts. The simulation has the same rule (`release: 'epoch'`, docs/equations.md, section 5).
+
 f = 0 gives equal money each round, which is the control. f = 0.5 is the simulation's default. With 4 labs at $0.15 each and 20 rounds, the funder releases $0.03 a round, about one turn per lab. Not yet run with real models.
 
 ## Run settings

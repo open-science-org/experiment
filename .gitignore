@@ -34,3 +34,5 @@ lean/reference-dag-qrm3.md
 # The sql set (big software test): reference and hidden tests stay private, like the QR proofs.
 code/sql/reference.py
 code/sql/tests.json
+lean/Reference/NT*.lean
+lean/reference-dag-nt*.md

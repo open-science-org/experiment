@@ -19,7 +19,7 @@ export interface Task {
   /** The reference proof, starting at `:=` or the first `|` (used only to test the harness). */
   reference: string;
   depth: number;
-  area: 'A' | 'B' | 'C' | 'D' | 'P' | 'Q' | 'cross';
+  area: 'A' | 'B' | 'C' | 'D' | 'P' | 'Q' | 'T' | 'cross';
   /** Posted target id (A3, …), or '' for a hidden lemma. */
   posted: string;
   /** Anonymous public id, the same as in worlds/lean-reference.json (posted targets keep their id). */
@@ -35,7 +35,9 @@ export const FREE = ['OSO.u_succ_succ', 'OSO.L_succ_succ', // L_succ_succ: bigge
   // The deep set's definitional lemmas.
   ...['zero_eq', 'one_eq', 'add_zero', 'add_succ', 'mul_zero', 'mul_succ', 'pow_zero', 'pow_succ', 'succ_eq_add_one', 'le_iff', 'lt_iff', 'dvd_iff', 'sum_zero', 'sum_succ', 'choose_zero_succ', 'choose_succ_succ'].map((n) => `OSO.${n}`),
   // The QR set's, on top of the deep set's.
-  ...['mod_zero_left', 'mod_succ', 'div_zero_left', 'div_succ', 'prod_zero', 'prod_succ', 'count_zero', 'count_succ'].map((n) => `OSO.${n}`)];
+  ...['mod_zero_left', 'mod_succ', 'div_zero_left', 'div_succ', 'prod_zero', 'prod_succ', 'count_zero', 'count_succ'].map((n) => `OSO.${n}`),
+  // The number theory set's, on top of those.
+  ...['gcdAux_zero', 'gcdAux_succ', 'gcd_def', 'gcd_zero_left'].map((n) => `OSO.${n}`)];
 
 // The harder targets are a separate set, so that the runs made on the main set keep their meaning.
 // The bigger set (2026-11-20) keeps the main set's 8 targets and adds areas D (search trees) and E (counting).
@@ -48,18 +50,24 @@ export const FREE = ['OSO.u_succ_succ', 'OSO.L_succ_succ', // L_succ_succ: bigge
 // setup, so they could not tell setups apart. 'qrm' stays as it was, for that test's run.
 // The third ('qrm3', 2026-12-02) posts thirteen: qrm2's first eight, plus the steps before Euclid's and Wilson's
 // theorems, without Gauss's lemma and Euler's criterion. In test-qrm2-haiku-3 every run turned on Euclid's lemma.
-export const PROBLEM_SETS = ['main', 'hard', 'big', 'deep', 'qr', 'qrm', 'qrm2', 'qrm3'] as const;
+// The number theory set ('nt3', 2026-12-06): elementary number theory from the same numbers, chapter by chapter
+// (arithmetic, gcd, primes), 23 targets with two hidden hubs, Bézout and unique factorization. Its reference proofs
+// (Reference/NT.lean) build on the deep and QR sets' and stay out of git like QR's. Later chapters are appended under the
+// same names, so 'nt5' and 'nt8' will be supersets.
+export const PROBLEM_SETS = ['main', 'hard', 'big', 'deep', 'qr', 'qrm', 'qrm2', 'qrm3', 'nt3'] as const;
 export type Problems = (typeof PROBLEM_SETS)[number];
 export const isQr = (problems: Problems) => problems === 'qr' || problems === 'qrm' || problems === 'qrm2' || problems === 'qrm3';
+/** The number theory sets (chapters 1 to n of one body of number theory). */
+export const isNt = (problems: Problems) => problems === 'nt3';
 /** The map files of a problem set (the one place that lists them: loadTasks reads them, the manifest hashes them). */
-export const dagFiles = (problems: Problems): string[] => problems === 'big' ? ['reference-dag-big.md'] : problems === 'deep' ? ['reference-dag-deep.md'] : isQr(problems) ? [`reference-dag-${problems}.md`] : ['reference-dag.md', ...(problems === 'hard' ? ['reference-dag-hard.md'] : [])];
+export const dagFiles = (problems: Problems): string[] => problems === 'big' ? ['reference-dag-big.md'] : problems === 'deep' ? ['reference-dag-deep.md'] : isQr(problems) || isNt(problems) ? [`reference-dag-${problems}.md`] : ['reference-dag.md', ...(problems === 'hard' ? ['reference-dag-hard.md'] : [])];
 /** The sets built on the deep set's own numbers. */
-export const onN = (problems: Problems) => problems === 'deep' || isQr(problems);
+export const onN = (problems: Problems) => problems === 'deep' || isQr(problems) || isNt(problems);
 /** The problem set when none is given: OSO_PROBLEMS (the CLI sets it from --problems), else main. */
 export const defaultProblems = (): Problems => ((PROBLEM_SETS as readonly string[]).includes(process.env.OSO_PROBLEMS ?? '') ? process.env.OSO_PROBLEMS as Problems : 'main');
 /** The namespace opened inside `OSO` for statements: the matrices, or the deep set's numbers. */
 export const opened = (problems: Problems = defaultProblems()) => (onN(problems) ? 'N' : 'M2');
-export const filesOf = (problems: Problems): [string, Task['area']][] => problems === 'deep' ? [['Deep', 'P']] : isQr(problems) ? [['Deep', 'P'], ['QR', 'Q']] : [['A', 'A'], ['B', 'B'], ['C', 'C'], ['Cross', 'cross'],
+export const filesOf = (problems: Problems): [string, Task['area']][] => problems === 'deep' ? [['Deep', 'P']] : isQr(problems) ? [['Deep', 'P'], ['QR', 'Q']] : isNt(problems) ? [['Deep', 'P'], ['QR', 'Q'], ['NT', 'T']] : [['A', 'A'], ['B', 'B'], ['C', 'C'], ['Cross', 'cross'],
   ...(problems === 'hard' ? [['Hard', 'cross'] as [string, Task['area']]] : []),
   ...(problems === 'big' ? [['BigA', 'A'], ['BigAC', 'cross'], ['BigDE', 'D']] as [string, Task['area']][] : [])];
 
@@ -119,7 +127,7 @@ export function loadTasks(problems: Problems = defaultProblems()): Task[] {
   for (const r of rows) if (r.posted) postedRows.set(r.posted, [...(postedRows.get(r.posted) ?? []), r]);
   for (const group of postedRows.values()) group.sort((a, b) => a.depth - b.depth).slice(0, -1).forEach((r) => { r.posted = ''; });
   const sorted = [...rows].sort((a, b) => a.depth - b.depth || a.area.localeCompare(b.area) || a.name.slice(4).localeCompare(b.name.slice(4)));
-  const letter = { A: 'A', B: 'B', C: 'C', D: 'D', P: 'P', Q: 'Q', cross: 'X' } as const;
+  const letter = { A: 'A', B: 'B', C: 'C', D: 'D', P: 'P', Q: 'Q', T: 'T', cross: 'X' } as const;
   const counts: Record<string, number> = {};
   const ids = new Map<string, string>();
   for (const r of sorted) {
@@ -157,6 +165,29 @@ export const PLAIN: Record<string, string> = {
   H5: 'Merge sort leaves a list unchanged exactly when the list is already sorted.',
   P1: "Fermat's little theorem, from scratch: for every prime p and every number a, a to the power p leaves the same remainder as a when divided by p.",
   Q1: 'Quadratic reciprocity, from scratch: for two different odd primes p and q, q is a square remainder mod p exactly when p is one mod q, unless both p and q leave remainder 3 when divided by 4; then exactly one of them is.',
+  N1: 'A nonzero factor cancels: c·a = c·b gives a = b.',
+  N2: 'Powers of a number above 1 grow: m < n gives a^m < a^n.',
+  N3: 'Division with remainder is unique: n·q + r with r < n has quotient q and remainder r.',
+  N4: 'n divides a exactly when the remainder of a mod n is 0.',
+  N5: 'The remainder mod n, then mod a divisor m of n, is the remainder mod m.',
+  N6: "Euclid's algorithm gives the greatest common divisor: it divides both numbers, and every common divisor divides it.",
+  N7: 'gcd(a, b) = gcd(b, a).',
+  N8: 'Bézout for coprime numbers, without negative numbers: if gcd(a, b) = 1 and a > 0, then a·x = b·y + 1 for some x, y.',
+  N9: "Gauss's lemma: if gcd(a, b) = 1 and a divides b·c, then a divides c.",
+  N10: 'The gcd of multiples: gcd(c·a, c·b) = c·gcd(a, b).',
+  N11: 'A product of two numbers coprime to c is coprime to c.',
+  N12: 'Coprime divisors of n multiply to a divisor of n.',
+  N13: 'Powers of a number coprime to b stay coprime to b.',
+  N14: 'A prime that does not divide a is coprime to a.',
+  N15: "Euclid's lemma for many factors: a prime dividing a product divides one of the factors.",
+  N16: 'gcd(a, b) = 1 exactly when no prime divides both.',
+  N17: 'There are infinitely many primes: above every number there is a prime.',
+  N18: 'Every number above 0 is a product of primes.',
+  N19: 'Unique factorization: every number above 0 is a product of primes, and any two such products have each prime equally often.',
+  N20: 'Multiplicities add: a prime occurs in a factorization of a·b as often as in those of a and b together.',
+  N21: 'In a prime factorization of a square, every prime occurs an even number of times.',
+  N22: 'The divisors of a prime power p^k are the powers p^j with j ≤ k.',
+  N23: 'The square root of 2 is not a fraction: a·a = 2·b·b has no solution with b > 0.',
   H6: 'A doubling formula: u(2n) is u(n) times the trace of the n-th power of the sequence\'s matrix.',
 };
 export const AREAS: Record<string, string> = {
@@ -166,6 +197,7 @@ export const AREAS: Record<string, string> = {
   D: 'Search trees and counting (bigger set): insertion into a search tree, tree sort, lists with the same counts, sums.',
   P: 'Numbers from scratch (deep set): addition, multiplication, order, divisibility, primes, binomial coefficients and congruences, built from zero and successor.',
   Q: 'Quadratic reciprocity (QR set): remainders, products over a range, counting, and squares mod a prime, on the same numbers built from zero and successor.',
+  T: 'Number theory (nt sets): order and division with remainder, the gcd by Euclid\'s algorithm and Bézout, primes and unique factorization, on the same numbers built from zero and successor.',
   cross: 'Mixes two areas.',
 };
 
@@ -176,7 +208,8 @@ export function definitions(problems: Problems = defaultProblems()): string {
   if (onN(problems)) {
     const ref = parseReference(problems);
     return readFileSync(join(LEAN_DIR, 'Problems', 'DeepDefs.lean'), 'utf8').trimEnd()
-      + (isQr(problems) ? '\n\n' + readFileSync(join(LEAN_DIR, 'Problems', 'QrDefs.lean'), 'utf8').replace(/^import .*\n/m, '').trimEnd() : '')
+      + (isQr(problems) || isNt(problems) ? '\n\n' + readFileSync(join(LEAN_DIR, 'Problems', 'QrDefs.lean'), 'utf8').replace(/^import .*\n/m, '').trimEnd() : '')
+      + (isNt(problems) ? '\n\n' + readFileSync(join(LEAN_DIR, 'Problems', 'NtDefs.lean'), 'utf8').replace(/^import .*\n/m, '').trimEnd() : '')
       + free(FREE.filter((n) => ref.has(n)).map((n) => `${n} ${ref.get(n)!.signature}`).join('; '));
   }
   if (problems !== 'big') return main.trimEnd() + free('OSO.u_succ_succ (n : Nat) : u (n + 2) = 5 * u (n + 1) + 3 * u n');
