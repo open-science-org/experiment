@@ -30,6 +30,8 @@ import { runManifest } from './manifest.ts';
 import { lineChart } from '../report/figures.ts';
 import { writeCard } from '../card.ts';
 import { RESULTS_DIR } from '../paths.ts';
+import { epochShares } from '../engine/rules.ts';
+import { statsByKind } from './labs.ts';
 
 export type Rules = 'traditional' | 'oso' | 'shared' | 'independent' | 'planner';
 
@@ -40,7 +42,8 @@ export type Rules = 'traditional' | 'oso' | 'shared' | 'independent' | 'planner'
  */
 export const LEAN_REWARDS = {
   checkedAgainst: 6,
-  gaps: (o: Pick<CommunityOptions, 'knowledge' | 'split'> & Partial<Pick<CommunityOptions, 'follow'>>): string[] => [
+  gaps: (o: Pick<CommunityOptions, 'knowledge' | 'split'> & Partial<Pick<CommunityOptions, 'follow' | 'epoch' | 'domain' | 'labKinds'>>): string[] => [
+    ...(o.domain === 'code' ? ['code runs (since 2026-12-09): a function counts as used only if it ran while the work was checked, a wrapper passes its share to what it wraps, and a set may fold tiny functions into their users and pay every target the same bounty (code/README.md)'] : []),
     o.knowledge === 'off'
       ? 'the knowledge reward is off (the simulation pays 1 per new bit since v5): Lean has no agreed measure of a result\'s new knowledge yet, see docs/design.md'
       : o.knowledge === 'proof-size'
@@ -49,7 +52,9 @@ export const LEAN_REWARDS = {
     o.split === 'lines-saved'
       ? 'value flowing back is split by the lines each parent saves (its own proof\'s length in symbols), a stand-in for the work it saves (1/p) in the simulation'
       : 'value flowing back is split by the money spent proving each parent, not by the work a parent saves (1/p) as in the simulation',
-    ...(o.follow !== undefined ? ['money follows earnings: the equal part of each round\'s money goes to the labs that have not passed, not to all labs as in the simulation'] : []),
+    ...(o.follow !== undefined ? [`money follows earnings: the equal part of each ${o.epoch ? 'epoch' : 'round'}'s money goes to the labs that have not passed, not to all labs as in the simulation`] : []),
+    ...(o.follow !== undefined && o.epoch ? ['money in epochs: the same rule as the simulation\'s release \'epoch\' (epochShares, src/engine/rules.ts), but a lab takes at most one turn a round, while a simulated agent spends all the money it has at once, so its attempts bunch at the start of each epoch'] : []),
+    ...(o.labKinds?.length ? ['labs of different strength: a lab\'s strength here is its model, its reasoning effort and its repairs, and a stronger lab\'s turn costs more; in the simulation a weak lab\'s success chance on hidden lemmas is multiplied by one number (lemmaSkill, docs/equations.md section 4) and every attempt costs the same. Money and rewards follow the same rules on both sides'] : []),
     ...(o.follow !== undefined ? ['money follows earnings: since 2026-12-03 a lab finishes a turn it has started and may owe up to one turn\'s cost, then waits; in the simulation an agent makes only the attempts it can pay for'] : []),
   ],
 };
@@ -109,6 +114,14 @@ export interface CommunityOptions {
    * carries over. Not set: each lab has its own fixed budget for the whole run (runs before 2026-11-08).
    */
   follow?: number;
+  /**
+   * With `follow`: the money is released in this many epochs, equal blocks of the rounds, instead of round by round
+   * (2026-12-06). The total stays budget × labs; each epoch's part (the total / epochs) is released at the start of
+   * its block, none after the last. Epoch 1 is split equally among the labs still working; each later epoch a share
+   * 1 − follow equally and a share follow by what each lab earned in the epoch before (epochShares, shared with the
+   * simulation). Unspent money carries over.
+   */
+  epoch?: number;
   /** May a lab stop early by passing (default yes)? No: every lab works until its money or the rounds run out,
    *  so setups are compared at the same money spent; a pass then only skips that turn. */
   /** Planner rules: the planner gets no strategy advice and no report of what failed, so it has the same information as the labs. */
@@ -175,6 +188,13 @@ export interface CommunityOptions {
   /** With notebook: the most tokens a notebook may have (600 when unset; counted as in src/lean/lookup.ts). Of longer
    *  notes the first lines that fit are kept, and the lab is told at its next turn that the rest was dropped. */
   notebookTokens?: number;
+  /**
+   * A lab is told what its budget buys: beside the dollars left, about how many more turns that is at what its turns
+   * have cost so far (runs from 2026-12-06). Before, labs saw only dollars and took them for almost nothing: with
+   * more than half their money left they said the budget was nearly gone in 8 to 16% of turns, and most of those
+   * turns ended in a proof with `sorry` (docs/ai-agent-results.md, section 5). Unset: dollars only.
+   */
+  budgetTurns?: boolean;
   /** Coordination is free to the lab: a reply that only searched the library does not count against its budget. The
    *  harness pays; recorded as the action's coordCost (and its tokens as coordUsage). Labs pay for every reply that
    *  tries a proof, including the one after being told a lemma is already there: that is work, the same in every setup
@@ -193,6 +213,10 @@ export interface CommunityOptions {
   repairsByLab?: number[];
   effortByLab?: ('low' | 'medium' | 'high')[];
   reuseByLab?: boolean[];
+  /** Labs of different strength (`--labs strong,strong,weak,weak`, src/lean/labs.ts): each lab's kind, and what each
+   *  kind used means (model, effort, repairs). The settings themselves are in agents, effortByLab and repairsByLab. */
+  labKinds?: string[];
+  kinds?: Record<string, import('./labs.ts').LabKind>;
 }
 
 /** What is wrong with a run's settings, so a bad run stops before it spends anything (empty: fine). */
@@ -209,6 +233,10 @@ export function checkOptions(o: CommunityOptions): string[] {
   if (o.notebookTokens !== undefined) num('notebookTokens', o.notebookTokens, (v) => Number.isInteger(v) && v >= 1, 'a whole number, at least 1');
   if (o.notebookTokens !== undefined && !o.notebook) bad.push('notebookTokens needs notebook');
   if (o.follow !== undefined) num('follow', o.follow, (v) => v >= 0 && v <= 1, 'between 0 and 1');
+  if (o.epoch !== undefined) {
+    num('epoch', o.epoch, (v) => Number.isInteger(v) && v >= 1 && Number.isInteger(o.rounds) && o.rounds % v === 0, `a whole number that divides the rounds (${o.rounds})`);
+    if (o.follow === undefined) bad.push('epoch needs follow: it says how money released in epochs follows earnings (f)');
+  }
   if (o.conjectureBounty !== undefined) num('conjectureBounty', o.conjectureBounty, (v) => v >= 0, 'at least 0');
   oneOf('rules', o.rules, ['traditional', 'oso', 'shared', 'independent', 'planner']);
   oneOf('knowledge', o.knowledge, ['off', 'flat-mint', 'proof-size']);
@@ -220,6 +248,14 @@ export function checkOptions(o: CommunityOptions): string[] {
   oneOf('aim', o.aim, ['earn', 'prove']);
   if (o.aim === 'prove' && (o.follow !== undefined || o.publishing === 'choose' || o.conjectures?.length)) bad.push('aim prove hides rewards, so it cannot be combined with money following earnings, labs choosing, or conjecture bounties');
   for (const [name, xs] of [['repairsByLab', o.repairsByLab], ['effortByLab', o.effortByLab], ['reuseByLab', o.reuseByLab]] as const) if (xs && xs.length !== o.agents.length) bad.push(`${name} must give one value per lab (${o.agents.length}), not ${xs.length}`);
+  if (o.labKinds) {
+    if (o.labKinds.length !== o.agents.length) bad.push(`labKinds must give one kind per lab (${o.agents.length}), not ${o.labKinds.length}`);
+    for (const k of new Set(o.labKinds)) if (!o.kinds?.[k]) bad.push(`labKinds: kind ${k} is not defined in kinds`);
+    for (const [k, v] of Object.entries(o.kinds ?? {})) {
+      oneOf(`kind ${k}: effort`, v.effort, ['low', 'medium', 'high']);
+      num(`kind ${k}: repairs`, v.repairs, (x) => Number.isInteger(x) && x >= 0, 'a whole number, at least 0');
+    }
+  }
   if (o.rules === 'planner' && o.agents.length < 2) bad.push('a planner needs at least 2 labs: one plans, the others prove');
   const ids = new Set(domainFor(o).tasks.map((t) => t.publicId));
   for (const [name, xs] of [['only', o.only], ['counted', o.counted]] as const) for (const x of xs ?? []) if (!ids.has(x)) bad.push(`${name}: ${x} is not a target of the ${o.problems ?? 'main'} set`);
@@ -327,6 +363,11 @@ export class Community {
   /** Money follows earnings: money released to each lab so far, and its smoothed recent earnings. */
   released: number[] = [];
   recent: number[] = [];
+  /** Money in epochs: each lab's earnings when the current epoch began, and how many epochs have been released. */
+  epochStart: number[] = [];
+  epochsReleased = 0;
+  /** Money follows earnings: each release (an epoch's, or a round's), with the amount each lab got. */
+  releases: { round: number; amounts: number[] }[] = [];
   /** Labs that passed: they stop for the rest of the run. */
   passed = new Set<number>();
   /** Every amount a lab earned, and the payout it came from. */
@@ -361,11 +402,12 @@ export class Community {
     this.notebooks = opts.agents.map(() => '');
     this.notebookCut = opts.agents.map(() => 0);
     this.recent = opts.agents.map(() => 0);
+    this.epochStart = opts.agents.map(() => 0);
     this.reserved = this.domain.reserved;
     this.free = this.domain.free;
   }
 
-  bounty(t: Task) { return 4 * 2 ** (t.depth - 1); }
+  bounty(t: Task) { return this.domain.bounty ?? 4 * 2 ** (t.depth - 1); }
   solved(id: string) { return this.library.find((e) => e.target === id); }
   provedConjecture(cid: string) { return this.library.find((e) => e.conjecture === cid); }
   /** What agent i can see and cite: everything published, and its own private results. */
@@ -453,7 +495,7 @@ export class Community {
       ? `When a result is published, it earns up to ${PROOF_CAP}, more for a longer proof, if it is new: no lab has published it, or a result that proves it in one step, before${o.rules === 'oso' && o.alpha < 1 ? '. This flows back in the same way' : '. Its author keeps it'}.`
       : M ? `A new result earns its author a mint of ${M}${o.rules === 'oso' && o.alpha < 1 ? ', which flows back in the same way' : ''}. It is new if no lab has published it, or a result that proves it in one step, before.` : 'A new result earns nothing by itself.';
     const planner = o.rules === 'planner' ? '\n- Lab 1 is the planner: it does not prove anything; each round it gives every other lab an assignment, to bring the targets within reach together. Follow your assignment unless it is clearly impossible.' : '';
-    const money = o.follow === undefined ? '' : `\n- Money: the funder releases the money round by round, $${((o.budget * o.agents.length) / o.rounds).toFixed(3)} a round for all labs: ${Math.round((1 - o.follow) * 100)}% split equally among the labs still working, ${Math.round(o.follow * 100)}% in proportion to what each earned recently. Unspent money carries over; a lab with no money left waits for the next round.`;
+    const money = o.follow === undefined ? '' : o.epoch ? `\n- Money: the funder releases the money in ${o.epoch} epoch${o.epoch === 1 ? '' : 's'} of ${o.rounds / o.epoch} rounds, $${((o.budget * o.agents.length) / o.epoch).toFixed(3)} for all labs at the start of each, and nothing after the last. The first epoch's money is split equally among the labs still working; of each later epoch's money, ${Math.round((1 - o.follow) * 100)}% is split equally and ${Math.round(o.follow * 100)}% in proportion to what each lab earned in the epoch before. Unspent money carries over; a lab with no money left waits for the next epoch.` : `\n- Money: the funder releases the money round by round, $${((o.budget * o.agents.length) / o.rounds).toFixed(3)} a round for all labs: ${Math.round((1 - o.follow) * 100)}% split equally among the labs still working, ${Math.round(o.follow * 100)}% in proportion to what each earned recently. Unspent money carries over; a lab with no money left waits for the next round.`;
     const prove = o.aim === 'prove';
     const rules = `How this community works (${name}):${planner}\n- Seeing results: ${seeing}${prove ? '' : `\n- Bounties: ${flow}\n- New results: ${own}`}${money}`;
     const persona = o.personas?.[i]?.trim() ? `Your lab's way of working${o.personaNames?.[i] ? ` (${o.personaNames[i]})` : ''}: ${o.personas[i].trim()}` : '';
@@ -507,6 +549,18 @@ ${o.lookup ? '- Every turn lists all the results you can cite, by name. A name o
     return `Stuck:\n${notes.join('\n')}\nAnother try of the same kind is likely to end the same way. Work out what is missing, and prove that as a lemma first, or take a different route.\n\n`;
   }
 
+  /** budgetTurns: what lab i's money left buys, said in turns: its own average cost of a turn so far (once it has
+   *  taken 3; before that the community's), and how many more turns of that kind the money left pays for. */
+  turnsLeft(i: number): string {
+    if (!this.opts.budgetTurns) return '';
+    const own = this.actions.filter((a) => a.agent === i && a.kind !== 'error'), all = this.actions.filter((a) => a.kind !== 'error');
+    const of = own.length >= 3 ? own : all;
+    if (of.length < 3) return ' A turn costs little: your budget pays for many turns.';
+    const each = of.reduce((x, a) => x + (a.cost ?? 0), 0) / of.length;
+    if (!(each > 0)) return '';
+    const left = Math.max(0, this.budgetOf(i) - this.spent[i]), n = Math.floor(left / each);
+    return ` ${own.length >= 3 ? 'Your turns' : 'Turns'} have cost about $${each.toFixed(4)} each, so that is about ${n} more turn${n === 1 ? '' : 's'}${this.opts.follow !== undefined ? ' with the money you have now' : ''}.`;
+  }
   /** Lookup: the library lab i can cite, as names and statements (full names, its own results marked). */
   known(i: number): Known[] {
     return this.visible(i).map((e) => ({ name: `${e.ns}.${e.name}`, statement: e.signature, own: e.author === i }));
@@ -558,7 +612,7 @@ ${o.lookup ? '- Every turn lists all the results you can cite, by name. A name o
       const status = e ? (e.public ? `proved by lab ${e.author + 1}: cite it as ${e.name}` : e.author === i ? `proved by you (private): cite it as ${e.name}` : 'open') : 'open';
       return `${k.cid} (${status}): ${this.domain.statementLine({ ns: '', signature: k.signature, short: k.short })}`;
     });
-    return `Round ${round}.${this.opts.aim === 'prove' || this.opts.earningsShown === false ? '' : ` Your earnings so far: ${this.earnings[i].toFixed(1)}.`} Budget left: $${Math.max(0, this.budgetOf(i) - this.spent[i]).toFixed(3)}.${this.opts.follow !== undefined ? ` Money you get next round: about $${this.nextFunding(i).toFixed(3)}.` : ''}
+    return `Round ${round}.${this.opts.aim === 'prove' || this.opts.earningsShown === false ? '' : ` Your earnings so far: ${this.earnings[i].toFixed(1)}.`} Budget left: $${Math.max(0, this.budgetOf(i) - this.spent[i]).toFixed(3)}.${this.turnsLeft(i)}${this.fundingLine(i, round)}
 
 Posted targets:
 ${targets.join('\n')}
@@ -848,28 +902,60 @@ ${last.length && !this.opts.plainPlanner ? `Last round:\n${last.join('\n')}\n\n`
   /** The money lab i may spend: its fixed budget, or what the funder has released to it so far. */
   budgetOf(i: number) { return this.opts.follow === undefined ? this.opts.budget : this.released[i]; }
   active(i: number) { return this.spent[i] < this.budgetOf(i) && !this.passed.has(i); }
-  /** Money follows earnings: the start of a round, when the funder releases this round's money. */
-  fund() {
+  /** Money in epochs: the rounds in one epoch. */
+  epochLength() { return this.opts.rounds / (this.opts.epoch ?? this.opts.rounds); }
+  /** Money follows earnings: the start of a round, when the funder releases this round's money; in epochs, the start
+   *  of an epoch, when it releases that epoch's money by the earnings of the epoch before (nothing in other rounds). */
+  fund(round = 1) {
     const f = this.opts.follow;
     if (f === undefined) return;
-    const n = this.opts.agents.length, perRound = (this.opts.budget * n) / this.opts.rounds;
+    const n = this.opts.agents.length;
+    if (this.opts.epoch) {
+      if ((round - 1) % this.epochLength() !== 0 || this.epochsReleased >= this.opts.epoch) return;
+      const shares = epochShares(f, this.earnings.map((e, i) => e - this.epochStart[i]), (i) => !this.passed.has(i));
+      const amounts = shares.map((s) => s * (this.opts.budget * n) / this.opts.epoch!);
+      amounts.forEach((x, i) => { this.released[i] += x; });
+      this.releases.push({ round, amounts });
+      this.epochStart = [...this.earnings];
+      this.epochsReleased++;
+      return;
+    }
+    const perRound = (this.opts.budget * n) / this.opts.rounds;
     const working = this.opts.agents.map((_, i) => i).filter((i) => !this.passed.has(i));
     const total = working.reduce((a, i) => a + this.recent[i], 0);
-    for (const i of working) this.released[i] += perRound * ((1 - f) / working.length + f * (total > 0 ? this.recent[i] / total : 1 / working.length));
+    const amounts = this.opts.agents.map(() => 0);
+    for (const i of working) amounts[i] = perRound * ((1 - f) / working.length + f * (total > 0 ? this.recent[i] / total : 1 / working.length));
+    amounts.forEach((x, i) => { this.released[i] += x; });
+    this.releases.push({ round, amounts });
   }
-  /** What lab i would get next round at its current recent earnings (shown to it). */
+  /** What lab i would get next round at its current recent earnings (shown to it); in epochs, at the start of the
+   *  next epoch if its earnings in this one stay as they are (0 in the last epoch). */
   nextFunding(i: number) {
     const f = this.opts.follow ?? 0, n = this.opts.agents.length, perRound = (this.opts.budget * n) / this.opts.rounds;
+    if (this.opts.epoch) {
+      if (this.epochsReleased >= this.opts.epoch) return 0;
+      return epochShares(f, this.earnings.map((e, k) => e - this.epochStart[k]), (k) => !this.passed.has(k))[i] * (this.opts.budget * n) / this.opts.epoch;
+    }
     const working = this.opts.agents.map((_, k) => k).filter((k) => !this.passed.has(k));
     const total = working.reduce((a, k) => a + this.recent[k], 0);
     return this.passed.has(i) ? 0 : perRound * ((1 - f) / working.length + f * (total > 0 ? this.recent[i] / total : 1 / working.length));
+  }
+  /** The turn prompt's line on money to come (money follows earnings only). */
+  fundingLine(i: number, round: number) {
+    if (this.opts.follow === undefined) return '';
+    if (!this.opts.epoch) return ` Money you get next round: about $${this.nextFunding(i).toFixed(3)}.`;
+    if (this.epochsReleased >= this.opts.epoch) return ' This is the last epoch: no more money comes.';
+    const next = this.epochsReleased * this.epochLength() + 1;
+    return ` Epoch ${this.epochsReleased} of ${this.opts.epoch}. Money you get when the next epoch starts (round ${next}, ${next - round} round${next - round === 1 ? '' : 's'} from now), if your earnings this epoch stay as they are: about $${this.nextFunding(i).toFixed(3)}.`;
   }
   /** Money follows earnings: the end of a round; `before` is each lab's earnings when the round began. */
   settle(before: number[]) { this.recent = this.recent.map((e, i) => 0.7 * e + 0.3 * (this.earnings[i] - before[i])); }
   done() {
     if (this.targets.every((t) => this.solved(t.publicId))) return true;
     // Money released round by round: a lab out of money now gets more next round, so only passing or the whole budget ends it.
-    if (this.opts.follow !== undefined) return this.opts.agents.every((_, i) => this.passed.has(i)) || this.spent.reduce((a, b) => a + b, 0) >= this.opts.budget * this.opts.agents.length;
+    // In epochs, once the last epoch's money is out, a lab out of money gets no more.
+    if (this.opts.follow !== undefined) return this.opts.agents.every((_, i) => this.passed.has(i)) || this.spent.reduce((a, b) => a + b, 0) >= this.opts.budget * this.opts.agents.length
+      || (!!this.opts.epoch && this.epochsReleased >= this.opts.epoch && this.opts.agents.every((_, i) => !this.active(i) || (this.opts.rules === 'planner' && i === 0)));
     return this.opts.agents.every((_, i) => !this.active(i) || (this.opts.rules === 'planner' && i === 0));
   }
 }
@@ -913,6 +999,8 @@ export interface CommunityResult {
   /** With the option `notebook` (runs from 2026-12-06): each lab's notebook at the end of the run, and how many lines
    *  of its last NOTES block were dropped for the size limit. */
   notebooks?: string[]; notebookCut?: number[];
+  /** Runs from 2026-12-10, money follows earnings: each release (an epoch's, or a round's) and what each lab got. */
+  releases?: { round: number; amounts: number[] }[];
 }
 
 export interface Audit { ok: boolean; problems: string[]; /** Money each lab spent beyond what it was given: its last call may run over. */ overspent: number[] }
@@ -1039,7 +1127,7 @@ export async function runCommunity(opts: CommunityOptions, chatFor: (com: Commun
   const chats = opts.agents.map((_, i) => chatFor(com, i));
   let stopped: string | undefined;
   for (let round = firstRound; round <= opts.rounds && !com.done() && !stopped; round++) {
-    com.fund();
+    com.fund(round);
     const before = [...com.earnings], spentBefore = [...com.spent], coordBefore = [...com.coord];
     if (opts.rules === 'planner') {
       com.plans = [];
@@ -1078,7 +1166,7 @@ export async function runCommunity(opts: CommunityOptions, chatFor: (com: Commun
     com.settle(before);
   }
   if (stopped) log(`  stopped: ${stopped}`);
-  const result: CommunityResult = { opts, actions: com.actions, library: com.library, earnings: com.earnings, spent: com.spent, ...(stopped ? { stopped } : {}), ledger: com.ledger, ...(opts.follow !== undefined ? { released: com.released } : {}), ...(opts.notebook ? { notebooks: com.notebooks, notebookCut: com.notebookCut } : {}) };
+  const result: CommunityResult = { opts, actions: com.actions, library: com.library, earnings: com.earnings, spent: com.spent, ...(stopped ? { stopped } : {}), ledger: com.ledger, ...(opts.follow !== undefined ? { released: com.released, releases: com.releases } : {}), ...(opts.notebook ? { notebooks: com.notebooks, notebookCut: com.notebookCut } : {}) };
   result.audit = audit(result);
   if (!result.audit.ok) log(`  audit: ${result.audit.problems.join('; ')}`);
   writeFileSync(join(dir, 'result.json'), JSON.stringify(result, null, 1));
@@ -1166,6 +1254,8 @@ export function stats(r: CommunityResult) {
     published: r.library.filter((e) => e.public).length,
     neverPublished: r.library.filter((e) => !e.public).length,
     earnings: r.earnings,
+    /** Labs of different strength: results per kind of lab (empty without kinds). */
+    byKind: statsByKind(r, costOf),
   };
 }
 

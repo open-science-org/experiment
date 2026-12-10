@@ -58,6 +58,7 @@ An **epoch** is one cycle of the funding loop: the funder looks at what each lab
 
 - **One epoch:** shares are set once, before anyone has earned, so money never moves. Every Lean run so far is one epoch.
 - **Several epochs:** money moves towards the labs whose work earned more, and they get to do more. The simulation has an epochs setting.
-- **Every round:** the Lean setting `--follow` works this way, so each round is an epoch. It has not been used in a real run yet.
+- **Every round:** the Lean setting `--follow` works this way, so each round is an epoch.
+- **A few big epochs:** `--epoch n` with `--follow` releases the money in n parts, one at the start of each epoch, split by the epoch before's earnings (not smoothed). The simulation's `release: 'epoch'` is the same rule.
 
 Earnings are smoothed: 0.7 of the old value and 0.3 of the new. In the example the labs start from zero, so the shares after epoch 1 follow those earnings exactly.

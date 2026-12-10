@@ -910,5 +910,95 @@
    "L48",
    "L49"
   ]
+ },
+ {
+  "id": "L51",
+  "name": "OSO.L51",
+  "lab": "himalayajung",
+  "pr": 135,
+  "at": "2026-12-10T08:27:36.396Z",
+  "prAt": "2026-12-10T08:24:16Z",
+  "kind": "lemma",
+  "target": null,
+  "statement": "(V : Type) [Fintype V] (G : SimpleGraph V) (hG : G.CliqueFree 3) : ∃ H : SimpleGraph V, H ≤ G ∧ H.IsBipartite ∧ Fintype.card V ^ 2 * (G.edgeFinset \\ H.edgeFinset).card + 4 * G.edgeFinset.card ^ 2 ≤ Fintype.card V ^ 2 * G.edgeFinset.card",
+  "proof": ":= by\n  -- Any 2-colouring f gives a bipartite H ≤ G (keep the edges whose ends differ); the deleted edges,\n  -- counted as ordered pairs, are the adjacent pairs with equal colours.\n  have cutOf : ∀ f : V → Bool, ∃ H : SimpleGraph V, H ≤ G ∧ H.IsBipartite ∧\n      2 * (G.edgeFinset \\ H.edgeFinset).card = (Finset.univ.filter fun p : V × V => G.Adj p.1 p.2 ∧ f p.1 = f p.2).card := by\n    intro f\n    obtain ⟨H, hH⟩ : ∃ H : SimpleGraph V, ∀ x y, H.Adj x y ↔ G.Adj x y ∧ f x ≠ f y :=\n      ⟨{ Adj := fun x y => G.Adj x y ∧ f x ≠ f y, symm := ⟨fun x y h => ⟨h.1.symm, Ne.symm h.2⟩⟩, loopless := ⟨fun x h => h.1.ne rfl⟩ }, fun _ _ => Iff.rfl⟩\n    obtain ⟨M, hM⟩ : ∃ M : SimpleGraph V, ∀ x y, M.Adj x y ↔ G.Adj x y ∧ f x = f y :=\n      ⟨{ Adj := fun x y => G.Adj x y ∧ f x = f y, symm := ⟨fun x y h => ⟨h.1.symm, h.2.symm⟩⟩, loopless := ⟨fun x h => h.1.ne rfl⟩ }, fun _ _ => Iff.rfl⟩\n    have hMsd : M.edgeFinset = G.edgeFinset \\ H.edgeFinset := by\n      ext e\n      induction e using Sym2.ind with\n      | h x y =>\n        simp only [Finset.mem_sdiff, mem_edgeFinset, mem_edgeSet, hM, hH]\n        tauto\n    refine ⟨H, fun x y h => ((hH x y).1 h).1,\n      (Coloring.mk (G := H) f fun {x y} h => ((hH x y).1 h).2).colorable.mono (by simp), ?_⟩\n    rw [← hMsd, two_mul_card_edgeFinset]\n    congr 1\n    ext p\n    simp [hM]\n  set N := Fintype.card V\n  set e := G.edgeFinset.card\n  -- The cut at v: one side is the neighbourhood of v. Mono v counts the adjacent ordered pairs outside it.\n  let Mono : V → ℕ := fun v => (Finset.univ.filter fun p : V × V => G.Adj p.1 p.2 ∧ ¬ G.Adj v p.1 ∧ ¬ G.Adj v p.2).card\n  have hMono : ∀ v, ∃ H : SimpleGraph V, H ≤ G ∧ H.IsBipartite ∧ 2 * (G.edgeFinset \\ H.edgeFinset).card = Mono v := by\n    intro v\n    obtain ⟨H, h1, h2, h3⟩ := cutOf fun u => decide (G.Adj v u)\n    refine ⟨H, h1, h2, h3.trans ?_⟩\n    congr 1\n    ext ⟨x, y⟩\n    simp only [Finset.mem_filter, Finset.mem_univ, true_and, decide_eq_decide]\n    constructor\n    · rintro ⟨hxy, hiff⟩\n      refine ⟨hxy, fun hx => ?_, fun hy => ?_⟩\n      · exact hG {v, x, y} (by\n          rw [is3Clique_triple_iff]; exact ⟨hx, hiff.1 hx, hxy⟩)\n      · exact hG {v, x, y} (by\n          rw [is3Clique_triple_iff]; exact ⟨hiff.2 hy, hy, hxy⟩)\n    · rintro ⟨hxy, hx, hy⟩\n      exact ⟨hxy, iff_of_false hx hy⟩\n  -- Adjacent x, y have no common neighbour, so N = deg x + deg y + (vertices adjacent to neither).\n  have hfib : ∀ x y : V, G.Adj x y →\n      (Finset.univ.filter fun v => ¬ G.Adj v x ∧ ¬ G.Adj v y).card + G.degree x + G.degree y = N := by\n    intro x y hxy\n    have hdeg : ∀ z, G.degree z = (Finset.univ.filter fun v => G.Adj v z).card := by\n      intro z\n      rw [← card_neighborFinset_eq_degree, neighborFinset_eq_filter]\n      congr 1; ext v; simp [G.adj_comm]\n    rw [hdeg x, hdeg y]\n    have hdisj : Disjoint (Finset.univ.filter fun v => G.Adj v x) (Finset.univ.filter fun v => G.Adj v y) := by\n      rw [Finset.disjoint_filter]\n      intro v _ hvx hvy\n      exact hG {v, x, y} (by rw [is3Clique_triple_iff]; exact ⟨hvx, hvy, hxy⟩)\n    rw [add_assoc, ← Finset.card_union_of_disjoint hdisj, ← Finset.card_union_of_disjoint]\n    · show _ = Fintype.card V\n      rw [← Finset.card_univ]\n      congr 1\n      ext v\n      simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and, iff_true]\n      tauto\n    · rw [Finset.disjoint_union_right]\n      constructor <;> (rw [Finset.disjoint_filter]; intro v _ h1 h2; tauto)\n  -- Sums.\n  let P := (Finset.univ.filter fun p : V × V => G.Adj p.1 p.2)\n  have hP : P.card = 2 * e := (two_mul_card_edgeFinset G).symm\n  have hS : ∑ v, Mono v + 2 * ∑ x, G.degree x ^ 2 = N * (2 * e) := by\n    -- Σ_v Mono v = Σ_{p ∈ P} #(neither)\n    have h1 : ∑ v, Mono v = ∑ p ∈ P, (Finset.univ.filter fun v => ¬ G.Adj v p.1 ∧ ¬ G.Adj v p.2).card := by\n      simp only [Mono, P, Finset.card_filter, Finset.sum_filter]\n      rw [Finset.sum_comm]\n      refine Finset.sum_congr rfl fun p _ => ?_\n      by_cases hp : G.Adj p.1 p.2 <;> simp [hp]\n    -- Σ_{p ∈ P} deg p.1 = Σ_x deg x ^ 2, and the same for p.2\n    have h2 : ∑ p ∈ P, G.degree p.1 = ∑ x, G.degree x ^ 2 := by\n      simp only [P, Finset.sum_filter]\n      rw [Fintype.sum_prod_type]\n      refine Finset.sum_congr rfl fun x _ => ?_\n      rw [← Finset.sum_filter]\n      show (∑ a ∈ Finset.univ.filter (fun a => G.Adj x a), G.degree x) = G.degree x ^ 2\n      rw [Finset.sum_const, smul_eq_mul, sq]\n      congr 1\n      rw [← card_neighborFinset_eq_degree, neighborFinset_eq_filter]\n    have h3 : ∑ p ∈ P, G.degree p.2 = ∑ x, G.degree x ^ 2 := by\n      simp only [P, Finset.sum_filter]\n      rw [Fintype.sum_prod_type, Finset.sum_comm]\n      refine Finset.sum_congr rfl fun y _ => ?_\n      rw [← Finset.sum_filter]\n      show (∑ a ∈ Finset.univ.filter (fun a => G.Adj a y), G.degree y) = G.degree y ^ 2\n      rw [Finset.sum_const, smul_eq_mul, sq]\n      congr 1\n      rw [← card_neighborFinset_eq_degree, neighborFinset_eq_filter]\n      congr 1; ext x; simp [G.adj_comm]\n    have h4 : ∑ p ∈ P, ((Finset.univ.filter fun v => ¬ G.Adj v p.1 ∧ ¬ G.Adj v p.2).card + G.degree p.1 + G.degree p.2) = ∑ p ∈ P, N := by\n      refine Finset.sum_congr rfl fun p hp => ?_\n      simp only [P, Finset.mem_filter, Finset.mem_univ, true_and] at hp\n      exact hfib p.1 p.2 hp\n    rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_const, smul_eq_mul, hP, h2, h3, ← h1] at h4\n    linarith\n  -- Cauchy–Schwarz: (2e)² = (Σ deg)² ≤ N · Σ deg².\n  have hCS : (2 * e) ^ 2 ≤ N * ∑ x, G.degree x ^ 2 := by\n    rw [← sum_degrees_eq_twice_card_edges]\n    exact sq_sum_le_card_mul_sum_sq\n  -- Choose v with the fewest pairs left.\n  rcases isEmpty_or_nonempty V with hV | hV\n  · obtain ⟨H, h1, h2, -⟩ := cutOf fun _ => true\n    refine ⟨H, h1, h2, ?_⟩\n    have hN : N = 0 := Fintype.card_eq_zero\n    have he : e = 0 := Finset.card_eq_zero.2 (Finset.eq_empty_of_forall_notMem fun s => by\n      induction s using Sym2.ind with\n      | h x y => exact isEmptyElim x)\n    rw [hN, he]; simp\n  obtain ⟨v, -, hv⟩ := Finset.exists_min_image Finset.univ Mono Finset.univ_nonempty\n  have hmin : N * Mono v ≤ ∑ w, Mono w := by\n    have := Finset.card_nsmul_le_sum Finset.univ Mono (Mono v) (fun w _ => hv w (Finset.mem_univ w))\n    simpa [N] using this\n  obtain ⟨H, hHG, hBip, hd⟩ := hMono v\n  refine ⟨H, hHG, hBip, ?_⟩\n  set d := (G.edgeFinset \\ H.edgeFinset).card\n  set Q := ∑ x, G.degree x ^ 2\n  set S := ∑ w, Mono w\n  rw [← hd] at hmin\n  have k1 := Nat.mul_le_mul_left N hmin\n  nlinarith [k1, hS, hCS]",
+  "open": [
+   "Erdos23",
+   "SimpleGraph",
+   "Classical"
+  ],
+  "uses": []
+ },
+ {
+  "id": "L52",
+  "name": "OSO.L52",
+  "lab": "himalayajung",
+  "pr": 135,
+  "at": "2026-12-10T08:27:36.396Z",
+  "prAt": "2026-12-10T08:24:16Z",
+  "kind": "lemma",
+  "target": null,
+  "statement": "(V : Type) [Fintype V] (G : SimpleGraph V) : ∃ H : SimpleGraph V, H ≤ G ∧ H.IsBipartite ∧ 2 * (G.edgeFinset \\ H.edgeFinset).card ≤ G.edgeFinset.card",
+  "proof": ":= by\n  -- For two different vertices, as many 2-colourings give them the same colour as different colours.\n  have swap : ∀ a b : V, a ≠ b →\n      (Finset.univ.filter fun f : V → Bool => f a = f b).card =\n      (Finset.univ.filter fun f : V → Bool => f a ≠ f b).card := by\n    intro a b hab\n    refine Finset.card_bij (fun f _ => Function.update f a (!f a)) ?_ ?_ ?_\n    · intro f hf\n      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hf ⊢\n      rw [Function.update_self, Function.update_of_ne (Ne.symm hab), hf]\n      cases f b <;> simp\n    · intro f _ g _ h\n      have hfa := congrFun h a\n      simp only [Function.update_self] at hfa\n      funext x\n      by_cases hx : x = a\n      · subst hx; cases hf : f x <;> cases hg : g x <;> simp_all\n      · have := congrFun h x\n        simpa [Function.update_of_ne hx] using this\n    · intro g hg\n      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hg\n      refine ⟨Function.update g a (!g a), ?_, ?_⟩\n      · simp only [Finset.mem_filter, Finset.mem_univ, true_and]\n        rw [Function.update_self, Function.update_of_ne (Ne.symm hab)]\n        cases ha : g a <;> cases hb : g b <;> simp_all\n      · funext x\n        by_cases hx : x = a\n        · subst hx; simp\n        · simp [Function.update_of_ne hx]\n  -- Mono(f): ordered adjacent pairs with the same colour; Cut(f): with different colours.\n  let Mono : (V → Bool) → ℕ := fun f => (Finset.univ.filter fun p : V × V => G.Adj p.1 p.2 ∧ f p.1 = f p.2).card\n  let Cut : (V → Bool) → ℕ := fun f => (Finset.univ.filter fun p : V × V => G.Adj p.1 p.2 ∧ f p.1 ≠ f p.2).card\n  have hsum : ∑ f, Mono f = ∑ f, Cut f := by\n    simp only [Mono, Cut, Finset.card_filter]\n    rw [Finset.sum_comm]\n    conv_rhs => rw [Finset.sum_comm]\n    refine Finset.sum_congr rfl fun p _ => ?_\n    by_cases hp : G.Adj p.1 p.2\n    · have := swap p.1 p.2 hp.ne\n      simp only [Finset.card_filter] at this\n      simpa [hp] using this\n    · simp [hp]\n  obtain ⟨f, -, hf⟩ : ∃ f ∈ (Finset.univ : Finset (V → Bool)), Mono f ≤ Cut f :=\n    Finset.exists_le_of_sum_le Finset.univ_nonempty hsum.le\n  -- H keeps the edges whose ends get different colours; M is the rest of G.\n  obtain ⟨H, hH⟩ : ∃ H : SimpleGraph V, ∀ x y, H.Adj x y ↔ G.Adj x y ∧ f x ≠ f y :=\n    ⟨{ Adj := fun x y => G.Adj x y ∧ f x ≠ f y, symm := ⟨fun x y h => ⟨h.1.symm, Ne.symm h.2⟩⟩, loopless := ⟨fun x h => h.1.ne rfl⟩ }, fun _ _ => Iff.rfl⟩\n  obtain ⟨M, hM⟩ : ∃ M : SimpleGraph V, ∀ x y, M.Adj x y ↔ G.Adj x y ∧ f x = f y :=\n    ⟨{ Adj := fun x y => G.Adj x y ∧ f x = f y, symm := ⟨fun x y h => ⟨h.1.symm, h.2.symm⟩⟩, loopless := ⟨fun x h => h.1.ne rfl⟩ }, fun _ _ => Iff.rfl⟩\n  have hHG : H ≤ G := fun x y h => ((hH x y).1 h).1\n  have hBip : H.IsBipartite :=\n    (Coloring.mk (G := H) f fun {x y} h => ((hH x y).1 h).2).colorable.mono (by simp)\n  have hMsd : M.edgeFinset = G.edgeFinset \\ H.edgeFinset := by\n    ext e\n    induction e using Sym2.ind with\n    | h x y =>\n      simp only [Finset.mem_sdiff, mem_edgeFinset, mem_edgeSet, hM, hH]\n      tauto\n  have hMc : 2 * M.edgeFinset.card = Mono f := by\n    rw [two_mul_card_edgeFinset]\n    congr 1\n    ext p\n    simp [hM]\n  have hHc : 2 * H.edgeFinset.card = Cut f := by\n    rw [two_mul_card_edgeFinset]\n    congr 1\n    ext p\n    simp [hH]\n  have hsplit : G.edgeFinset.card = (G.edgeFinset \\ H.edgeFinset).card + H.edgeFinset.card := by\n    have hsub : H.edgeFinset ⊆ G.edgeFinset := edgeFinset_subset_edgeFinset.2 hHG\n    rw [Finset.card_sdiff_of_subset hsub, Nat.sub_add_cancel (Finset.card_le_card hsub)]\n  refine ⟨H, hHG, hBip, ?_⟩\n  rw [← hMsd] at hsplit ⊢\n  omega",
+  "open": [
+   "Erdos23",
+   "SimpleGraph",
+   "Classical"
+  ],
+  "uses": []
+ },
+ {
+  "id": "L53",
+  "name": "OSO.L53",
+  "lab": "himalayajung",
+  "pr": 135,
+  "at": "2026-12-10T08:27:36.396Z",
+  "prAt": "2026-12-10T08:24:16Z",
+  "kind": "lemma",
+  "target": null,
+  "statement": "(Half : ∀ (V : Type) [Fintype V] (G : SimpleGraph V), ∃ H : SimpleGraph V, H ≤ G ∧ H.IsBipartite ∧ 2 * (G.edgeFinset \\ H.edgeFinset).card ≤ G.edgeFinset.card) (Dense : ∀ (V : Type) [Fintype V] (G : SimpleGraph V) (hG : G.CliqueFree 3), ∃ H : SimpleGraph V, H ≤ G ∧ H.IsBipartite ∧ Fintype.card V ^ 2 * (G.edgeFinset \\ H.edgeFinset).card + 4 * G.edgeFinset.card ^ 2 ≤ Fintype.card V ^ 2 * G.edgeFinset.card) (LowTail : ∀ (n : ℕ) (V : Type) [Fintype V] (hV : Fintype.card V = 5 * n) (G : SimpleGraph V) (hG : G.CliqueFree 3) (hlo : 2 * n ^ 2 < G.edgeFinset.card) (hhi : 10 * G.edgeFinset.card ≤ 31 * n ^ 2), ∃ H : SimpleGraph V, H ≤ G ∧ H.IsBipartite ∧ (G.edgeFinset \\ H.edgeFinset).card ≤ n ^ 2) (HighTail : ∀ (n : ℕ) (V : Type) [Fintype V] (hV : Fintype.card V = 5 * n) (G : SimpleGraph V) (hG : G.CliqueFree 3) (hlo : 4 * n ^ 2 ≤ G.edgeFinset.card) (hhi : G.edgeFinset.card < 5 * n ^ 2), ∃ H : SimpleGraph V, H ≤ G ∧ H.IsBipartite ∧ (G.edgeFinset \\ H.edgeFinset).card ≤ n ^ 2) (Middle : ∀ (n : ℕ) (V : Type) [Fintype V] (hV : Fintype.card V = 5 * n) (G : SimpleGraph V) (hG : G.CliqueFree 3) (hlo : 31 * n ^ 2 < 10 * G.edgeFinset.card) (hhi : G.edgeFinset.card < 4 * n ^ 2), ∃ H : SimpleGraph V, H ≤ G ∧ H.IsBipartite ∧ (G.edgeFinset \\ H.edgeFinset).card ≤ n ^ 2) : type_of% @Erdos23.erdos_23",
+  "proof": ":= by\n  intro n V _ hV G hG\n  rcases le_or_gt G.edgeFinset.card (2 * n ^ 2) with h1 | h1\n  · obtain ⟨H, hle, hb, hc⟩ := Half V G\n    exact ⟨H, hle, hb, by omega⟩\n  rcases le_or_gt (10 * G.edgeFinset.card) (31 * n ^ 2) with h2 | h2\n  · exact LowTail n V hV G hG h1 h2\n  rcases lt_or_ge G.edgeFinset.card (4 * n ^ 2) with h3 | h3\n  · exact Middle n V hV G hG h2 h3\n  rcases lt_or_ge G.edgeFinset.card (5 * n ^ 2) with h4 | h4\n  · exact HighTail n V hV G hG h3 h4\n  obtain ⟨H, hle, hb, hc⟩ := Dense V G hG\n  refine ⟨H, hle, hb, ?_⟩\n  rw [hV] at hc\n  have hsub : (G.edgeFinset \\ H.edgeFinset).card ≤ G.edgeFinset.card :=\n    Finset.card_le_card Finset.sdiff_subset\n  set e := G.edgeFinset.card\n  set d := (G.edgeFinset \\ H.edgeFinset).card\n  -- (4e - 5n²)(e - 5n²) ≥ 0, so 25n²e - 4e² ≤ 25n⁴.\n  have key : 25 * n ^ 2 * d ≤ 25 * n ^ 2 * n ^ 2 := by\n    have : (4 * e) * e + 25 * n ^ 2 * n ^ 2 ≥ 25 * n ^ 2 * e := by\n      have h5 : 5 * n ^ 2 ≤ e := h4\n      nlinarith [Nat.mul_le_mul h5 h5, Nat.mul_le_mul_left e h5]\n    nlinarith\n  rcases Nat.eq_zero_or_pos n with hn | hn\n  · subst hn\n    have : e = 0 := by nlinarith\n    omega\n  · have : 0 < 25 * n ^ 2 := by positivity\n    exact Nat.le_of_mul_le_mul_left key this",
+  "open": [
+   "Erdos23",
+   "SimpleGraph",
+   "Classical"
+  ],
+  "uses": [],
+  "plan": {
+   "target": "23.main",
+   "about": "Split by the number of edges e of a triangle-free graph G on N = 5n vertices. Few edges (e at most 2n²): every graph has a bipartite subgraph that keeps at least half its edges (2-colour the vertices; on average half the edges join different colours), so at most e/2 ≤ n² edges go. Many edges (e at least 5n²): put the neighbours of a vertex v on one side; they share no edge, since G has no triangle. For the best v this deletes at most e - 4e²/N² edges (Erdős-Faudree-Pach-Spencer 1988), which is at most n² once e ≥ 5n². In between: Balogh-Clemen-Lidický (2021) prove the bound for edge density at most 0.2486 and at least 0.3197 when N is large; blowing each vertex up into t copies multiplies e and the edges to delete by t², so this gives e ≤ 3.1n² and e ≥ 4n² for every n. The band 3.1n² < e < 4n² is open.",
+   "steps": [
+    {
+     "id": "Half",
+     "plain": "Every finite graph has a bipartite subgraph that keeps at least half its edges.",
+     "statement": "(V : Type) [Fintype V] (G : SimpleGraph V) : ∃ H : SimpleGraph V, H ≤ G ∧ H.IsBipartite ∧ 2 * (G.edgeFinset \\ H.edgeFinset).card ≤ G.edgeFinset.card",
+     "after": []
+    },
+    {
+     "id": "Dense",
+     "plain": "A triangle-free graph with N vertices and e edges can be made bipartite by deleting at most e - 4e²/N² edges: cut at the neighbours of a well-chosen vertex (Erdős-Faudree-Pach-Spencer 1988).",
+     "statement": "(V : Type) [Fintype V] (G : SimpleGraph V) (hG : G.CliqueFree 3) : ∃ H : SimpleGraph V, H ≤ G ∧ H.IsBipartite ∧ Fintype.card V ^ 2 * (G.edgeFinset \\ H.edgeFinset).card + 4 * G.edgeFinset.card ^ 2 ≤ Fintype.card V ^ 2 * G.edgeFinset.card",
+     "after": []
+    },
+    {
+     "id": "LowTail",
+     "plain": "The bound holds for graphs with more than 2n² and at most 3.1n² edges (Balogh-Clemen-Lidický 2021, density at most 0.2486, computer-assisted; small n by blowing up).",
+     "statement": "(n : ℕ) (V : Type) [Fintype V] (hV : Fintype.card V = 5 * n) (G : SimpleGraph V) (hG : G.CliqueFree 3) (hlo : 2 * n ^ 2 < G.edgeFinset.card) (hhi : 10 * G.edgeFinset.card ≤ 31 * n ^ 2) : ∃ H : SimpleGraph V, H ≤ G ∧ H.IsBipartite ∧ (G.edgeFinset \\ H.edgeFinset).card ≤ n ^ 2",
+     "after": []
+    },
+    {
+     "id": "HighTail",
+     "plain": "The bound holds for graphs with at least 4n² and fewer than 5n² edges (Balogh-Clemen-Lidický 2021, density at least 0.3197, computer-assisted; small n by blowing up).",
+     "statement": "(n : ℕ) (V : Type) [Fintype V] (hV : Fintype.card V = 5 * n) (G : SimpleGraph V) (hG : G.CliqueFree 3) (hlo : 4 * n ^ 2 ≤ G.edgeFinset.card) (hhi : G.edgeFinset.card < 5 * n ^ 2) : ∃ H : SimpleGraph V, H ≤ G ∧ H.IsBipartite ∧ (G.edgeFinset \\ H.edgeFinset).card ≤ n ^ 2",
+     "after": []
+    },
+    {
+     "id": "Middle",
+     "plain": "The bound holds for graphs with more than 3.1n² and fewer than 4n² edges. This is the open part of the problem.",
+     "statement": "(n : ℕ) (V : Type) [Fintype V] (hV : Fintype.card V = 5 * n) (G : SimpleGraph V) (hG : G.CliqueFree 3) (hlo : 31 * n ^ 2 < 10 * G.edgeFinset.card) (hhi : G.edgeFinset.card < 4 * n ^ 2) : ∃ H : SimpleGraph V, H ≤ G ∧ H.IsBipartite ∧ (G.edgeFinset \\ H.edgeFinset).card ≤ n ^ 2",
+     "after": []
+    }
+   ]
+  }
  }
 ]

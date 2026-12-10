@@ -61,16 +61,48 @@ export interface Allocation {
 
 export const allocations = new Registry<Record<string, unknown>, (n: number, rounds?: number) => Allocation>('allocation');
 
-allocations.register<{ rho: number; smoothing: number; epochs: number | null }>('earnings-share', {
+/**
+ * Money released in epochs (`release: 'epoch'` here, and the Lean runs' --epoch; docs/equations.md, section 5): the
+ * shares of one epoch's money. A share 1 − f is split equally among the agents still working, a share f in proportion
+ * to what each earned in the epoch before; if none of them earned anything (as in the first epoch), all of it equally.
+ * Agents not working get nothing. The one rule both sides use, so the simulation and the Lean runs cannot drift apart.
+ */
+export function epochShares(f: number, earnedLastEpoch: ArrayLike<number>, working: (i: number) => boolean = () => true): number[] {
+  const ids = Array.from({ length: earnedLastEpoch.length }, (_, i) => i).filter(working);
+  const total = ids.reduce((a, i) => a + earnedLastEpoch[i], 0);
+  const out = new Array<number>(earnedLastEpoch.length).fill(0);
+  for (const i of ids) out[i] = (1 - f) / ids.length + f * (total > 0 ? earnedLastEpoch[i] / total : 1 / ids.length);
+  return out;
+}
+
+allocations.register<{ rho: number; smoothing: number; epochs: number | null; release: 'round' | 'epoch' }>('earnings-share', {
   description: 'A share 1 − rho split equally, a share rho in proportion to smoothed recent earnings; shares recomputed once per epoch',
-  defaults: { rho: 0.5, smoothing: 0.7, epochs: null },
-  create: ({ rho, smoothing, epochs }) => (n, rounds = 1) => {
+  defaults: { rho: 0.5, smoothing: 0.7, epochs: null, release: 'round' },
+  create: ({ rho, smoothing, epochs, release }) => (n, rounds = 1) => {
     // Epochs (turns of the feedback loop): the run's rounds fall into `epochs` equal blocks, and shares are set at the
     // start of each block from the earnings of the block before (smoothed across blocks). null: every round is an
     // epoch (the rule before 2026-11-08). 1: shares set once, before anyone has earned, so the loop never turns.
     const every = epochs ? Math.max(1, Math.round(rounds / epochs)) : 1;
     const ebar = new Float64Array(n), sinceLast = new Float64Array(n);
     let shares: number[] | null = null, round = 0;
+    if (release === 'epoch') {
+      // The Lean runs' --epoch (2026-12-06): the whole money is released in `epochs` equal parts, each at the start of
+      // its block of rounds and none after the last, split by epochShares on the earnings of the epoch before (not
+      // smoothed). What an agent does not spend carries over (model.ts).
+      if (!epochs || rounds % epochs !== 0) throw new Error(`allocation earnings-share: release 'epoch' needs epochs that divide the ${rounds} rounds (got ${epochs})`);
+      return {
+        budgets: (perRound) => {
+          if (round % every !== 0) return new Array<number>(n).fill(0);
+          const s = epochShares(rho, sinceLast);
+          sinceLast.fill(0);
+          return s.map((x) => x * perRound * every);
+        },
+        update: (earned) => {
+          for (let i = 0; i < n; i++) sinceLast[i] += earned[i];
+          round++;
+        },
+      };
+    }
     return {
       budgets: (perRound) => {
         if (shares === null || round % every === 0) {

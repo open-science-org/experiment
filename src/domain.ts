@@ -74,6 +74,8 @@ export interface Domain<T extends DomainTask = DomainTask> {
   answerBody(code: string): string;
   /** The size of a piece of work: the measure flow-back is split by, and the proof-size reward. */
   size(work: string): number;
+  /** Every target pays this bounty, whatever its depth. Unset: 4 · 2^(depth − 1), as in every run before 2026-12-09. */
+  bounty?: number;
 
   // --- Checking ---
   /** Does this work establish the posted statement, citing only the library given? */

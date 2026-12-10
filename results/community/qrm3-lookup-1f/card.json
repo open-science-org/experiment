@@ -1,0 +1,62 @@
+{
+ "id": "qrm3-lookup-1f",
+ "kind": "race",
+ "date": "2026-12-08",
+ "title": "Societies compared: targets proved for the money (qrm3-lookup-1f)",
+ "ranAt": "2026-12-06T23:11:11.749Z",
+ "design": {
+  "question": "For the same agents, checker and money, does a community prove more targets when value flows back (OSO) than when results are only shared, or kept private until a target is proved?",
+  "compare": "Traditional, Shared library, OSO, α 0.2",
+  "fixed": "the same 4 agents (the single agent: the first, with all the money), $4.00 in all, Lean checks every proof",
+  "measure": "targets proved by the end of a run, of 14; money to reach 12 targets is shown beside it",
+  "better": "higher",
+  "runs": "5 runs per setup, not paired"
+ },
+ "answer": "OSO, α 0.2 proved 12.60 (95% range 11.92 to 13.28) targets of 14 a run; Shared library 13.00 (95% range 13.00 to 13.00). Difference: -0.40 (95% range -1.08 to 0.28).",
+ "table": [
+  {
+   "society": "Traditional",
+   "OSO parameters": "public when a target is proved · α 1 · m 0 · m_bit 0 · f 0",
+   "targets proved": "11.40 ± 0.55 of 14",
+   "money to 12 targets": "$3.35 (2 of 5 got there)",
+   "spent": "$4.01",
+   "lemmas proved": "423.20",
+   "built on another lab": "99.80",
+   "lemmas proved twice": "148.80",
+   "targets proved twice": "6.00",
+   "turns lost to errors": "34.20"
+  },
+  {
+   "society": "Shared library",
+   "OSO parameters": "public at once · α 1 · m 0 · m_bit 0 · f 0",
+   "targets proved": "13.00 ± 0.00 of 14",
+   "money to 12 targets": "$1.49 (5 of 5 got there)",
+   "spent": "$4.01",
+   "lemmas proved": "293.20",
+   "built on another lab": "207.60",
+   "lemmas proved twice": "100.00",
+   "targets proved twice": "18.80",
+   "turns lost to errors": "34.40"
+  },
+  {
+   "society": "OSO, α 0.2",
+   "OSO parameters": "public at once · α 0.2 · m 0 · m_bit 0 · f 0",
+   "targets proved": "12.60 ± 0.55 of 14",
+   "money to 12 targets": "$2.00 (5 of 5 got there)",
+   "spent": "$4.00",
+   "lemmas proved": "308.00",
+   "built on another lab": "228.40",
+   "lemmas proved twice": "85.60",
+   "targets proved twice": "16.60",
+   "turns lost to errors": "32.40"
+  }
+ ],
+ "caveats": [
+  "Labs could not stop early: each worked until its money or the rounds ran out, so setups are compared at the same money spent.",
+  "Rewards differ from the current simulation model: the knowledge reward is off (the simulation pays 1 per new bit since v5): Lean has no agreed measure of a result's new knowledge yet, see docs/design.md; value flowing back is split by the lines each parent saves (its own proof's length in symbols), a stand-in for the work it saves (1/p) in the simulation.",
+  "Table values are mean ± standard deviation over runs. Above: means with 95% ranges (Student t), and differences between setups with their 95% ranges; runs are not paired."
+ ],
+ "cost": "$60.08 as charged",
+ "page": "results/community/qrm3-lookup-1f/summary.md",
+ "chart": "results/community/qrm3-lookup-1f/figures/progress.svg"
+}

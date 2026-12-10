@@ -157,7 +157,27 @@ Until 2026-11-08 Spend all was called "part B" and May quit "part A".
 - Unspent money carries over. A lab with no money left skips the round and gets more next round.
 - Labs are told the rule, and each round they see the money they would get next round.
 
+**In epochs** (`--epoch n`, from 2026-12-06, with `--follow f`): the same total money comes in n equal parts, one at the start of each block of rounds (n must divide `--rounds`), and nothing after the last. Epoch 1 is split equally; each later epoch 1 − f equally and f by what each lab earned in the epoch before. A lab out of money waits for the next epoch. Labs are told the rule, the epoch they are in, and what they would get when the next one starts. The simulation has the same rule (`release: 'epoch'`, docs/equations.md, section 5).
+
 f = 0 gives equal money each round, which is the control. f = 0.5 is the simulation's default. With 4 labs at $0.15 each and 20 rounds, the funder releases $0.03 a round, about one turn per lab. Not yet run with real models.
+
+## Strong and weak labs (a setting, from 2026-12-10)
+
+`--labs strong,strong,weak,weak`: one run with labs of different strength, for Lean and code runs alike. Each lab is of a named kind; a kind is a model, a reasoning effort and a number of repairs.
+
+| Kind | Effort | Repairs | Model |
+| --- | --- | --- | --- |
+| `strong` | high | 2 | the lab's entry of `--agents`, unless the kind names one |
+| `weak` | low | 0 | the same |
+
+- **Change a kind** with `--strong` or `--weak`: `model=NAME,effort=low|medium|high,repairs=N`, any part. A stronger model for the strong labs: `--labs strong,strong,weak,weak --strong model=code:sonnet --weak model=code:haiku`. More kinds: `"kinds": { "name": { "model", "effort", "repairs" } }` in a `--config` file.
+- **Models:** `--agents` gives one model for all labs, or one per lab; a kind's own model replaces it. Each lab's money is counted at its own model's price, as before (a reference price where the model has one).
+- **Effort** reaches OpenRouter, Codex and Claude Code labs (`--effort` of `claude -p`, only in runs with `--labs`); models on this machine ignore it.
+- **Saved and shown:** `options.json` has each lab's kind (`labKinds`) and what each kind means (`kinds`). The summary lists the kinds and has a table by kind of lab for each setup: targets first proved, lemmas (helpers in code runs), earnings, money spent, money given and, with `--follow`, the kind's share of each epoch's money. `data.json` has the same per run (`stats.byKind`), and the Live snapshot has `about.labKinds`, `about.kinds` and each run's `byKind`.
+- Works with `--follow` and `--epoch`: money and rewards follow the same rules for every lab, so this shows whether money moves to the labs that do the hard steps.
+- **In the simulation** a weak lab is one number: its success chance on hidden lemmas is multiplied by `lemmaSkill` ([equations, section 4](equations.md)). The nt3 tree with 2 strong and 2 weak labs: `node scripts/sim-nt3.ts --labs 2s2w --gap 0.1`.
+
+Not yet run with real models.
 
 ## Run settings
 

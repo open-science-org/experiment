@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: No private files in the repository
         run: |
-          found=$(git ls-files | grep -E '(^|/)\.env$|^lean/Reference/QR[^/]*\.lean$|^lean/reference-dag-qr[^/]*\.md$|^lean/runs/' || true)
+          found=$(git ls-files | grep -E '(^|/)\.env$|^lean/Reference/QR[^/]*\.lean$|^lean/reference-dag-qr[^/]*\.md$|^lean/runs/|^code/sql[^/]*/(reference|layers)\.py$|^code/sql[^/]*/tests\.json$' || true)
           if [ -n "$found" ]; then
             echo "These files must not be committed (see CONTRIBUTING.md):"
             echo "$found"

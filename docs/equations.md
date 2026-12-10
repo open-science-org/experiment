@@ -62,6 +62,7 @@ Grouped by what they belong to, in the order of the sections below. A hat marks 
 | --- | --- | --- |
 | $i$ | an agent | 12 agents |
 | $s_i$ | skill | 1 (explorer 0.5) |
+| $s^{\text{lemma}}_i$ | extra skill factor on ideas that are not posted targets (weak labs: below 1) | 1 |
 | $\pi_{i,x}$ | chance agent $i$'s attempt at $x$ works | |
 | $n^{\text{fail}},\ \lambda$ | failed attempts (optional learning), and how much others' public failures count | |
 
@@ -241,6 +242,12 @@ $$\pi_{i,x} = \min(1,\ s_i \, p_x)$$
 
 A specialist's skill is $\times 1.6$ in its own area and $\times 0.4$ elsewhere; only the Lean problem set has areas, so on generated graphs this does not apply. An attempt costs $k_i$. A success on an idea someone else already published is a **duplicate** and earns nothing.
 
+**Strong and weak labs** (optional, from 2026-12-10). A posted target comes with its statement; a hidden lemma has to be found first. A weak lab is worse at the second: on an idea that is not a posted target its chance is also multiplied by $s^{\text{lemma}}_i$ (`lemmaSkill`, 1 by default, so nothing changes):
+
+$$\pi_{i,x} = \min(1,\ s_i \, s^{\text{lemma}}_i \, p_x) \quad \text{for } x \text{ not a posted target}$$
+
+With $s^{\text{lemma}} = 0.1$ a weak lab rarely proves a hub, but proves a posted target as well as a strong lab once it knows what the target rests on. Agents know their own chances when they choose (section 8). Money and rewards follow the same rules for every lab.
+
 *Example:* a cheap explorer ($s = 0.5$) attempting $x$: $\pi = 0.5 \times 0.18 = 0.09$, about one success in eleven attempts.
 
 **Learning from failure** (optional). Each failed attempt makes the next one likelier. $n^{\text{fail}}_{i,x}$ counts $i$'s own failures on $x$, and $n^{\text{fail, public}}_x$ the failures others made public, which count $\lambda$ times as much:
@@ -260,6 +267,12 @@ $E_i$ is what agent $i$ earned this round, plus a fading share of earlier rounds
 *Example* ($f = 0.5$): an agent that earned nothing gets $10 \times 0.5 / 12 \approx 0.42$; one that earned half of all earnings gets $0.42 + 10 \times 0.5 \times 0.5 \approx 2.9$.
 
 **Epochs** (optional, since 2026-11-08): the shares can be reset less often than every round. The run's rounds fall into $E$ equal blocks. At the start of each block, every agent's share is set from what it earned during the block before, smoothed across blocks the same way, and it stays fixed for the whole block. $E = 1$ sets the shares once, before anyone has earned, so the loop never turns. Not set: every round is an epoch, as above.
+
+**Money released in epochs** (optional, since 2026-12-06; the Lean runs' `--epoch`, the simulation's `release: 'epoch'`): the same total money comes in $E$ equal parts, $\text{Budget}/E$ each, at the start of each block of rounds, and nothing after the last. Epoch 1 is split equally. Each later epoch is split by what agents earned in the epoch before only (no smoothing):
+
+$$\text{money}_i(e) = \frac{\text{Budget}}{E}\left[\frac{1-f}{N} + f\,\frac{E_i(e-1)}{\sum_{i'} E_{i'}(e-1)}\right]$$
+
+If nobody earned in the epoch before, it is split equally. Unspent money carries over. One function computes the shares on both sides (`epochShares`, src/engine/rules.ts). In the simulation an agent spends what it has at once, so its attempts bunch at the start of each epoch; a Lean lab takes one turn a round.
 
 ## 6. The mint
 
@@ -424,13 +437,14 @@ The AI-model tests use a third idea graph, **the Lean graph**, with the definiti
 - **An attempt** works when Lean accepts the proof. The work $W_x(K)$ is not set but measured: what models spend to prove $x$.
 - **Parents** are exactly the earlier ideas a proof uses; Lean records them.
 - **Bounties:** $B_x = B_0 \cdot 2^{\,\ell_x - 1}$ for the posted theorems, where $\ell_x$ is the theorem's level in the reference tree.
-- **Money** is dollars of work at a fixed reference price per token (list price for labs on a subscription). By default each agent gets the same fixed budget; with money following earnings (f, section 5) it is released round by round as in the simulation, except that the equal part goes to the labs that have not passed, and a lab finishes a turn it has started and waits until it has paid for it.
+- **Money** is dollars of work at a fixed reference price per token (list price for labs on a subscription). By default each agent gets the same fixed budget; with money following earnings (f, section 5) it is released round by round as in the simulation (or in a few big epochs, `--epoch`), except that the equal part goes to the labs that have not passed, and a lab finishes a turn it has started and waits until it has paid for it.
 - **The knowledge reward is off** (since 2026-11-06; a setting): a new result earns nothing for itself, and only bounties pay, flowing back by $\alpha$. Lean has no agreed measure of a result's new bits yet; see [the knowledge reward in Lean](design.md#the-knowledge-reward-in-lean).
 - **Contribution** uses the length of each parent's own proof in symbols, $\text{size}_y$, as the stand-in for the work it saves (runs before 2026-11-08 used the money spent to prove it):
 
 $$w_{y \to x} = \frac{\text{size}_y}{\sum_{y' \to x} \text{size}_{y'}}$$
 
 - **Choices** (what to attempt, whether to pass) are the models' own, not the formulas of sections 8 and 9. Sharing is set by the rules: traditional publishes when an idea with a bounty is proved, OSO at once.
+- **Strong and weak labs** (`--labs strong,strong,weak,weak`): in the AI-model tests a lab's strength is its model, its reasoning effort and how many repairs it gets, and a stronger lab's turn costs more. In the simulation it is one number, $s^{\text{lemma}}_i$ (section 4), and every attempt costs the same. Money and rewards follow the same rules on both sides.
 - **ROI** is bounty value per dollar.
 
 What is still a stand-in or a guess: [the design: not yet measured](design.md#not-yet-measured).

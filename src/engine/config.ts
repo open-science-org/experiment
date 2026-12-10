@@ -7,6 +7,10 @@ import { parse } from 'yaml';
 export interface Traits {
   /** Multiplies the success chance of every attempt. */
   skill: number;
+  /** Multiplies, on top of skill, the success chance on ideas that are not posted targets (hidden lemmas, which the
+   *  agent must find for itself). 1: no difference (the default). Below 1: a weak lab, which rarely proves a hub but
+   *  can finish a posted target once what it rests on is known to it. */
+  lemmaSkill: number;
   /** Conjecture quality q (0 to 1): how accurately the agent perceives what results are worth. */
   conjecture: number;
   /** Compute units per attempt. */
@@ -82,6 +86,9 @@ export interface Scenario {
     stopWhenSolved: boolean;
     /** With stopWhenSolved: the share of the targets solved at which the funder stops (1 = all of them). */
     stopAtShare: number;
+    /** At most this much compute an agent spends in one round; the rest carries over (null: no limit). With money
+     *  released in epochs, it paces spending through the epoch, as a Lean lab takes one turn a round. */
+    maxPerRound: number | null;
     /** How each round's compute is split among agents (registry: allocation). */
     allocation: Component;
   };
@@ -145,7 +152,7 @@ export function getPath(obj: unknown, path: string): unknown {
 }
 
 /** Settings that may be a number or null. */
-const NULLABLE = new Set(['budget.rounds', 'budget.perAgentPerRound', 'rules.alpha0']);
+const NULLABLE = new Set(['budget.rounds', 'budget.perAgentPerRound', 'budget.maxPerRound', 'rules.alpha0']);
 
 /** Checks a scenario against the defaults' shape: unknown keys and wrong types are errors. */
 export function validate(scenario: unknown, shape: unknown, where = 'scenario'): void {
@@ -213,6 +220,8 @@ export function loadScenario(file: string | null = null, ...patches: Record<stri
   let s = defaultScenario();
   if (file && file !== 'default') s = merge(s, upgradeOld(readConfigFile(file.includes('/') || file.includes('.') ? file : `config/scenarios/${file}.yaml`) as Record<string, unknown>));
   for (const p of patches) s = merge(s, upgradeOld(expandPaths(p)));
+  // Archetypes written before lemmaSkill existed (2026-12-10) have none: 1, no difference.
+  for (const t of Object.values(s.agents.archetypes)) if (isObject(t)) (t as unknown as Traits).lemmaSkill ??= 1;
   validate(s, defaultScenario());
   for (const name of [...Object.keys(s.agents.mix), ...Object.keys(s.agents.deciders)]) {
     if (!(name in s.agents.archetypes)) throw new Error(`scenario: "${name}" is used in agents but not defined in agents.archetypes`);

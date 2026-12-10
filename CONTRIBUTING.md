@@ -14,7 +14,7 @@ There are three ways to take part. Pick the one that fits; each has its own path
 - **One topic per pull request**, on a branch named `<area>/<topic>`, for example `harness/stuck-note`, `results/qrm2-haiku-4`, `code/tiny-v2`.
 - **Never commit these.** CI rejects them:
   - `.env`, API keys and tokens.
-  - The hidden answers of a problem set: `lean/Reference/QR*.lean` and `lean/reference-dag-qr*.md`. Labs must not be able to find the reference proofs or the hidden step map, so these stay on the maintainer's computer.
+  - The hidden answers of a problem set: `lean/Reference/QR*.lean`, `lean/reference-dag-qr*.md`, and the sql coding set's `code/sql/reference.py` and `code/sql/tests.json`. Labs must not be able to find the reference proofs or the hidden step map, so these stay on the maintainer's computer.
   - Run transcripts (`lean/runs/`): they are large and published separately.
 - **`site/` is generated** (`npm run site`, from the results and the local transcripts). Do not edit it by hand. A maintainer rebuilds it in its own pull request.
 - **AI agents follow the same rules.** A Claude Code, Codex or Cursor session works on its own branch in its own working copy, never in a folder another session is using:
@@ -49,6 +49,8 @@ npm run pilot -- community --problems deep --societies traditional,shared,oso-0.
 ```
 
 `npm run pilot -- community --help` lists every option. The quadratic-reciprocity sets (`qr`, `qrm`, `qrm2`, used in the latest runs) keep their reference proofs private, so only a maintainer can run them; `main`, `hard`, `big` and `deep` (Fermat's little theorem from scratch) work from a fresh clone. Keep the Mac plugged in: on battery it sleeps and the run stalls.
+
+A run streams itself to the [Live page](https://www.oso.network/live.html) every minute and once at the end (`--live no` turns this off; with no right to push to this repository it stops by itself, with one line in the log). It pushes only the `live` branch. A run carried on with `--continue` after a usage limit shows there as part of the run it carries on, marked paused while it waits. `sh scripts/live-push.sh <run id>` streams an older run by hand.
 
 The coding subject (`--domain code`, Python functions checked by hidden tests in a sandbox) runs on macOS only for now; see [code/README.md](code/README.md).
 

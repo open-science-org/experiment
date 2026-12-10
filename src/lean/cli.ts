@@ -21,19 +21,29 @@
 //     --societies choose-1,choose-0.8,choose-0.2: labs choose what to publish, with the knowledge reward by proof size
 //     --societies choose-off-1,choose-off-0.8,choose-off-0.2: the same with the knowledge reward off (these setups set it; --knowledge does not change a choose setup)
 //     --agents A,B,...            one model per lab: an OpenRouter id, code:haiku (Claude Code login), codex:gpt-6.2-sol (Codex login), local:<ollama model>
+//     --labs strong,strong,weak,...  labs of different strength, one kind per lab (src/lean/labs.ts). strong: effort high, 2 repairs;
+//                                 weak: effort low, 0 repairs. A kind without a model runs on --agents (one model for all labs, or one per lab)
+//     --strong / --weak SETTINGS  change a kind: model=NAME,effort=low|medium|high,repairs=N (any part), e.g. --strong model=code:sonnet
+//                                 --weak model=code:haiku. More kinds: "kinds" in a --config file. Results are reported per kind
 //     --codex-price IN,CACHED,OUT list prices, dollars per million tokens, for a codex: model without one in src/lean/agent.ts
-//     --lookup yes|no (yes)       the harness looks the library up for the labs, with no model call: every turn lists all results by name
+//     --budget-turns yes|no (yes) labs are told how many more turns their money pays for, not only the dollars left (no: as before 2026-12-06)
+//     --lookup yes|no (yes)      the harness looks the library up for the labs, with no model call: every turn lists all results by name
 //                                 (paid by the harness), a proposal already there ends the try at once, a result cited by another name
 //                                 for it is matched. no: as before 2026-12-06 (60 results shown, search, retry after a duplicate)
 //     --notebook yes|no (no)      each lab keeps a notebook of its own: a reply may end with a NOTES: block, which replaces the
 //                                 lab's notebook; the lab gets it back every turn, no other lab sees it, and the lab pays for it
 //     --notebook-tokens N (600)   with --notebook yes: the most tokens a notebook may have; lines past that are dropped
 //     --follow F                  money follows earnings: released round by round, a share F of it by recent earnings (0: equal); unset: a fixed budget per lab
+//     --epoch N                   with --follow: the same total money released in N epochs (equal blocks of the rounds; N divides --rounds),
+//                                 epoch 1 split equally, each later one (1 − F) equally and F by earnings in the epoch before
 //     --pricing reference|charged (reference): budgets count tokens at the model's fixed reference price (src/lean/prices.ts), or what the provider charged
 //     --providers TAG,...         OpenRouter companies allowed to serve the calls (e.g. deepinfra/fp8); default: any within the price cap
 //     --may-stop yes|no (yes): may a lab pass and stop early? no: every lab works until its money or the rounds run out
 //     --only A5,...               post only these targets (the set's others are not shown to the labs)
-//     --continue ID               carry each run on from run ID's same setup and repeat (same options, more --rounds)
+//     --continue ID               carry each run on from run ID's same setup and repeat (same options, more --rounds);
+//                                 on the Live page it stays part of the experiment it carries on
+//     --live yes|no (yes)         stream the run to the Live page on oso.network (the `live` branch) every minute and
+//                                 at the end; off for --stub, in tests, and with no git remote (src/lean/live.ts)
 //     --small-steps yes|no (no)   ask labs for one small lemma a turn
 //     --max-size N                coding: the most code tokens a function's body may have (default: the set's own limit)
 //     --show-failures N (0)       show labs the last N failed tries they can see, and why (replay test 4o used 20)
@@ -52,7 +62,7 @@ import { referenceCost } from './prices.ts';
 import { estimate, readRun, writeComparison, referenceChat, runPilot, writeMeasuredWorld, writeSummary, type Condition, type PilotOptions } from './pilot.ts';
 import { stayAwake } from './awake.ts';
 import { selftest } from './selftest.ts';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { LEAN_DIR, leanAvailable, loadTasks } from './tasks.ts';
 
@@ -125,16 +135,28 @@ if (cmd === 'community') {
   // A race designed in the app comes as a config file; flags set the rest.
   const cfg = flag('config') ? JSON.parse((await import('node:fs')).readFileSync(value('config', ''), 'utf8')) as Record<string, unknown> : {};
   const pick = (name: string, fallback: string) => (cfg[name] !== undefined ? String(Array.isArray(cfg[name]) ? (cfg[name] as unknown[]).join(',') : cfg[name]) : value(name, fallback));
-  const agents = pick('agents', 'deepseek/deepseek-v4.1-flash,google/gemini-3.8-flash,openai/gpt-5.6-terra,deepseek/deepseek-v4.1-flash').split(',');
+  const { LAB_KINDS, parseKind, labOptions, kindLines } = await import('./labs.ts');
+  // Labs of different strength (--labs): each lab's kind sets its model (if the kind names one), effort and repairs.
+  const labsArg = pick('labs', '').split(',').map((x) => x.trim()).filter(Boolean);
+  let byKind: ReturnType<typeof labOptions> | null = null;
+  if (labsArg.length) {
+    try {
+      const kinds = { ...LAB_KINDS, ...((cfg.kinds as typeof LAB_KINDS | undefined) ?? {}) };
+      for (const k of ['strong', 'weak']) if (value(k, '')) kinds[k] = parseKind(value(k, ''), kinds[k]);
+      byKind = labOptions(labsArg, kinds, pick('agents', 'deepseek/deepseek-v4.1-flash').split(','));
+    } catch (e) { console.error(`Not started:\n- ${(e as Error).message}`); process.exit(1); }
+  }
+  const agents = byKind?.agents ?? pick('agents', 'deepseek/deepseek-v4.1-flash,google/gemini-3.8-flash,openai/gpt-5.6-terra,deepseek/deepseek-v4.1-flash').split(',');
   // --codex-price: list prices for Codex models the table does not have (dollars per million tokens: input, cached input, output).
   const codexGiven = pick('codex-price', '') ? pick('codex-price', '').split(',').map((x) => (x.trim() === '' ? NaN : Number(x))) as [number, number, number] : undefined;
   const base = {
     agents, budget: Number(pick('budget', '0.5')), rounds: Number(pick('rounds', '30')), repairs: Number(pick('repairs', '2')),
-    alpha: 0.8, mint: 1, knowledge: pick('knowledge', 'off') as 'off' | 'flat-mint' | 'proof-size', split: 'lines-saved' as const, pricing: pick('pricing', 'reference') as 'reference' | 'charged', ...(pick('providers', '') ? { providers: pick('providers', '').split(',') } : {}), ...(pick('follow', '') !== '' ? { follow: Number(pick('follow', '')) } : {}), effort: pick('effort', 'medium') as 'low' | 'medium' | 'high', allowGrind: stub,
+    alpha: 0.8, mint: 1, knowledge: pick('knowledge', 'off') as 'off' | 'flat-mint' | 'proof-size', split: 'lines-saved' as const, pricing: pick('pricing', 'reference') as 'reference' | 'charged', ...(pick('providers', '') ? { providers: pick('providers', '').split(',') } : {}), ...(pick('follow', '') !== '' ? { follow: Number(pick('follow', '')) } : {}), ...(pick('epoch', '') !== '' ? { epoch: Number(pick('epoch', '')) } : {}), effort: pick('effort', 'medium') as 'low' | 'medium' | 'high', allowGrind: stub,
     personas: (cfg.personas as string[] | undefined) ?? [],
     personaNames: (cfg.personaNames as string[] | undefined) ?? [],
-    repairsByLab: cfg.repairsByLab as number[] | undefined,
-    effortByLab: cfg.effortByLab as ('low' | 'medium' | 'high')[] | undefined,
+    repairsByLab: byKind?.repairsByLab ?? (cfg.repairsByLab as number[] | undefined),
+    effortByLab: byKind?.effortByLab ?? (cfg.effortByLab as ('low' | 'medium' | 'high')[] | undefined),
+    ...(byKind ? { labKinds: byKind.labKinds, kinds: byKind.kinds } : {}),
     reuseByLab: cfg.reuseByLab as boolean[] | undefined,
     conjectures: (cfg.conjectures as string[] | undefined) ?? (value('conjectures', '') ? value('conjectures', '').split(',') : []),
     conjectureBounty: Number(pick('conjectureBounty', '1')),
@@ -142,6 +164,8 @@ if (cmd === 'community') {
     ...(pick('small-steps', 'no') === 'yes' ? { smallSteps: true } : {}),
     ...(Number(pick('show-failures', '0')) > 0 ? { showFailures: Number(pick('show-failures', '0')) } : {}),
     ...(Number(pick('library-search', '60')) > 0 ? { librarySearch: Number(pick('library-search', '60')), ...(pick('related', 'yes') === 'yes' ? { relatedLemmas: true } : {}) } : {}),
+    // Labs are told how many more turns their money pays for (--budget-turns, on), not only the dollars left.
+    ...(pick('budget-turns', 'yes') === 'yes' ? { budgetTurns: true } : {}),
     // The harness looks the library up for the labs (--lookup, on): it replaces the retry after a duplicate.
     ...(pick('lookup', 'yes') === 'yes' ? { lookup: true } : pick('retry-duplicates', 'yes') === 'yes' ? { retryDuplicates: true } : {}),
     // Each lab keeps a notebook of its own (--notebook, off for now): docs/lab-notebook.md.
@@ -154,19 +178,20 @@ if (cmd === 'community') {
     // --domain code: labs write Python functions checked by hidden tests (src/code/domain.ts); --problems then names a
     // set under code/ (tiny). Unset: Lean.
     ...(pick('domain', 'lean') !== 'lean' ? { domain: pick('domain', 'lean'), problems: pick('problems', 'tiny') as never } : {}),
-    ...(pick('domain', 'lean') === 'lean' && ['hard', 'big', 'deep', 'qr', 'qrm', 'qrm2', 'qrm3'].includes(pick('problems', process.env.OSO_PROBLEMS ?? 'main')) ? { problems: pick('problems', process.env.OSO_PROBLEMS ?? 'main') as 'qrm2' | 'qrm' | 'hard' | 'big' | 'deep' | 'qr' } : {}),
+    ...(pick('domain', 'lean') === 'lean' && ['hard', 'big', 'deep', 'qr', 'qrm', 'qrm2', 'qrm3', 'nt3'].includes(pick('problems', process.env.OSO_PROBLEMS ?? 'main')) ? { problems: pick('problems', process.env.OSO_PROBLEMS ?? 'main') as 'qrm2' | 'qrm' | 'hard' | 'big' | 'deep' | 'qr' | 'nt3' } : {}),
   };
   const rules = pick('rules', 'traditional,oso').split(',') as ('traditional' | 'oso')[];
   // The next experiment: several societies with the same agents and total money (src/lean/societies.ts).
   const societies = pick('societies', '').split(',').filter(Boolean);
   if (societies.length) rules.splice(0, rules.length, ...(societies as never[]));
   // Stop a bad run before it spends: an unknown flag (a typo runs with the default), or a setting out of range.
-  const KNOWN = ['lookup', 'notebook', 'notebook-tokens', 'codex-price', 'stuck-note', 'max-size', 'domain', 'problems', 'config', 'agents', 'budget', 'rounds', 'repairs', 'knowledge', 'pricing', 'providers', 'follow', 'effort', 'conjectures', 'conjectureBounty', 'may-stop', 'counted', 'only', 'rules', 'societies', 'dry-run', 'stub', 'run', 'repeats', 'from-rep', 'k', 'parallel', 'max-tokens', 'think', 'design', 'small-steps', 'show-failures', 'continue', 'free-search-tokens', 'library-search', 'related', 'retry-duplicates', 'free-coordination'];
+  const KNOWN = ['labs', 'strong', 'weak', 'live', 'budget-turns', 'lookup', 'notebook', 'notebook-tokens', 'codex-price', 'stuck-note', 'max-size', 'domain', 'problems', 'config', 'agents', 'budget', 'rounds', 'repairs', 'knowledge', 'pricing', 'providers', 'follow', 'epoch', 'effort', 'conjectures', 'conjectureBounty', 'may-stop', 'counted', 'only', 'rules', 'societies', 'dry-run', 'stub', 'run', 'repeats', 'from-rep', 'k', 'parallel', 'max-tokens', 'think', 'design', 'small-steps', 'show-failures', 'continue', 'free-search-tokens', 'library-search', 'related', 'retry-duplicates', 'free-coordination'];
   const unknown = args.filter((a) => a.startsWith('--') && !KNOWN.includes(a.slice(2)));
   const { checkOptions } = await import('./community.ts');
   const { societyOptions } = await import('./societies.ts');
   const bad = [
     ...unknown.map((a) => `unknown option ${a}`),
+    ...(['yes', 'no'].includes(pick('live', 'yes')) ? [] : [`live must be yes or no (got ${pick('live', 'yes')})`]),
     ...(['yes', 'no'].includes(pick('may-stop', 'yes')) ? [] : [`may-stop must be yes or no (got ${pick('may-stop', 'yes')})`]),
     ...(['yes', 'no'].includes(pick('small-steps', 'no')) ? [] : [`small-steps must be yes or no (got ${pick('small-steps', 'no')})`]),
     ...(Number.isInteger(Number(pick('library-search', '60'))) && Number(pick('library-search', '60')) >= 0 ? [] : [`library-search must be a whole number (got ${pick('library-search', '60')})`]),
@@ -188,6 +213,7 @@ if (cmd === 'community') {
   }
   if (bad.length) { console.error(`Not started:\n- ${bad.join('\n- ')}`); process.exit(1); }
   console.log(`${rules.length} communities × ${agents.length} labs × $${base.budget} = $${(rules.length * agents.length * base.budget).toFixed(2)} at most; up to ${base.rounds} rounds.`);
+  for (const line of kindLines(base)) console.log(`  ${line}`);
   if (flag('dry-run')) process.exit(0);
   // Models on this machine (`local:<ollama model>`) need no key and cost nothing; see LOCAL_PRICE.
   const isLocal = (m: string) => m.startsWith(LOCAL_PREFIX);
@@ -230,9 +256,9 @@ if (cmd === 'community') {
   const chat = (com: import('./community.ts').Community, i: number) => {
     const m = com.opts.agents[i];
     return stub ? referenceAgent(com, i)
-      : isCode(m) ? codeChat({ provider: 'local', model: m.slice(CODE_PREFIX.length), effort: base.effort, maxTokens: 32_000 })
+      : isCode(m) ? codeChat({ provider: 'local', model: m.slice(CODE_PREFIX.length), effort: base.effort, maxTokens: 32_000 }, com.opts.labKinds ? com.opts.effortByLab?.[i] : undefined)
       : isCodex(m) ? codexChat(m, com.opts.effortByLab?.[i] ?? base.effort)
-      : isLocal(m) ? localChat({ provider: 'local', model: m.slice(LOCAL_PREFIX.length), effort: base.effort, maxTokens: Number(pick('max-tokens', '8000')) })
+      : isLocal(m) ? localChat({ provider: 'local', model: m.slice(LOCAL_PREFIX.length), effort: com.opts.effortByLab?.[i] ?? base.effort, maxTokens: Number(pick('max-tokens', '8000')) })
       : openRouterChat({ provider: 'openrouter', model: m, effort: com.opts.effortByLab?.[i] ?? base.effort, maxTokens: 32_000, providers: base.providers, ...(pick('think', '') ? { thinkTokens: Number(pick('think', '')) } : {}) });
   };
   if (societies.length) {
@@ -243,7 +269,15 @@ if (cmd === 'community') {
     const opts = { ...base, rules: 'oso' as const, allowGrind: stub };
     const done = [];
     // The plan, so the viewer's Progress page can show runs still waiting.
-    writeFileSync(join(LEAN_DIR, 'runs', `${id}.plan.json`), JSON.stringify({ id, societies, repeats, k, startedAt: Date.now(), ...(cfg.effects ? { effects: cfg.effects } : {}) }) + '\n');
+    // A piece carried on after a usage limit (--continue) names the run it carries on and the experiment it is part of.
+    const { experimentOf, startLiveStream } = await import('./live.ts');
+    const continues = pick('continue', '');
+    mkdirSync(join(LEAN_DIR, 'runs'), { recursive: true });
+    writeFileSync(join(LEAN_DIR, 'runs', `${id}.plan.json`), JSON.stringify({ id, societies, repeats, k, startedAt: Date.now(), ...(cfg.effects ? { effects: cfg.effects } : {}),
+      ...(continues ? { continues, partOf: experimentOf(continues) } : {}) }) + '\n');
+    // The Live page: on unless --live no; off for pipeline tests and in the test suite unless asked for.
+    if (pick('live', stub || process.env.NODE_TEST_CONTEXT ? 'no' : 'yes') === 'yes') startLiveStream(id);
+    else console.log(`Live page: not streaming (${flag('live') ? '--live no' : 'a test run'}).`);
     // The comparisons fixed in advance, if the plan names them (added to the plan file before results are read).
     const planEffects = () => (JSON.parse(readFileSync(join(LEAN_DIR, 'runs', `${id}.plan.json`), 'utf8')) as { effects?: import('./societies.ts').Effects }).effects;
     // --parallel: every run not yet done goes at once (a redo of an earlier run included), so they all meet
