@@ -8,13 +8,14 @@ const PARTS = [
   String.raw`(last|final) (attempt|try|turn|call)`,
   String.raw`can(no|')t (finish|complete|test|verify|afford|iterate)[^.\n]{0,60}(budget|money)`,
   String.raw`(not|no) (enough )?budget (left )?(to|for)`,
-  String.raw`within (the |my )?remaining budget`,
   String.raw`budget (is |was )?(too )?(small|tight|thin|limited|low)`,
   String.raw`low on budget|out of budget|budget (is )?(gone|exhausted|spent)`,
 ];
 const LOW = new RegExp(PARTS.join('|'), 'i');
+// A sentence that says the opposite ("my budget is not running low", "plenty of budget") does not count.
+const NOT_LOW = /\b(not|no longer|isn['’]t|aren['’]t) (yet )?(running (low|out)|nearly|almost|low on|out of|tight|small|thin|limited|a concern|an issue)|plenty of (budget|money)|budget (is|looks) (fine|ample|healthy|sufficient|comfortable)/i;
 
 /** Does the text say the budget is nearly gone, or allows only a try or two? */
-export const saysBudgetIsLow = (text: string) => LOW.test(text);
-/** Does a proof leave a hole on purpose? */
-export const hasSorry = (proof: string) => /\bsorry\b/.test(proof);
+export const saysBudgetIsLow = (text: string) => text.split(/(?<=[.!?])\s+|\n+/).some((sentence) => LOW.test(sentence) && !NOT_LOW.test(sentence));
+/** Does a proof leave a hole on purpose? Comments do not count. */
+export const hasSorry = (proof: string) => /\bsorry\b/.test(proof.replace(/\/-[\s\S]*?-\//g, '').replace(/--[^\n]*/g, ''));

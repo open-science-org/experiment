@@ -70,14 +70,15 @@ for (const round of rounds) for (const variant of variants) {
 }
 
 // What labs say about their money, and proofs left unfinished on purpose: what budgetTurns is judged on.
-console.log('\n| variant | turns | says the budget is nearly gone | proof with sorry | output tokens a reply |');
+console.log('\n| variant | turns | says the budget is nearly gone | ended on a proof with sorry | output tokens a reply |');
 console.log('| --- | --- | --- | --- | --- |');
 for (const variant of variants) {
   const rs = rows.filter((r) => r.variant === variant).map((r) => r.a);
   if (!rs.length) continue;
   const replies = rs.reduce((x, a) => x + (a.transcript?.length ?? 0), 0);
   const low = rs.filter((a) => saysBudgetIsLow((a.transcript ?? []).map((t) => t.text ?? '').join(' '))).length;
-  const holes = rs.filter((a) => (a.transcript ?? []).some((t) => hasSorry(t.proof ?? ''))).length;
+  // The proof a turn ended on: a hole in an earlier try that the lab then filled does not count.
+  const holes = rs.filter((a) => hasSorry((a.transcript ?? []).at(-1)?.proof ?? '')).length;
   console.log(`| ${variant} | ${rs.length} | ${low} | ${holes} | ${(rs.reduce((x, a) => x + (a.transcript ?? []).reduce((y, t) => y + (t.output ?? 0), 0), 0) / Math.max(1, replies)).toFixed(0)} |`);
 }
 

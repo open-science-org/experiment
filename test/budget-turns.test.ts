@@ -37,7 +37,9 @@ test('what a lab says about its money is recognised', () => {
     "I can't finish M4 within the remaining budget.",
     'This is my last attempt.',
   ]) assert.ok(saysBudgetIsLow(text), text);
-  for (const text of ['Budget left is $0.94, about 150 more turns, so I will work on M5.', 'ACTION: lemma', 'The proof uses the last hypothesis.']) assert.ok(!saysBudgetIsLow(text), text);
+  for (const text of ['Budget left is $0.94, about 150 more turns, so I will work on M5.', 'ACTION: lemma', 'The proof uses the last hypothesis.', 'I can finish this within my remaining budget.', 'My budget is not running low, so I will try the hard step.', 'There is plenty of budget for a few more attempts.']) assert.ok(!saysBudgetIsLow(text), text);
   assert.ok(hasSorry('  | succ n ih => sorry'));
   assert.ok(!hasSorry('exact Nat.sorry_free n'));
+  assert.ok(!hasSorry('exact h -- no sorry needed'));
+  assert.ok(!hasSorry('/- sorry was here -/ exact h'));
 });
