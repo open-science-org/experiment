@@ -40,7 +40,8 @@ export type Rules = 'traditional' | 'oso' | 'shared' | 'independent' | 'planner'
  */
 export const LEAN_REWARDS = {
   checkedAgainst: 6,
-  gaps: (o: Pick<CommunityOptions, 'knowledge' | 'split'> & Partial<Pick<CommunityOptions, 'follow' | 'epoch'>>): string[] => [
+  gaps: (o: Pick<CommunityOptions, 'knowledge' | 'split'> & Partial<Pick<CommunityOptions, 'follow' | 'epoch' | 'domain'>>): string[] => [
+    ...(o.domain === 'code' ? ['code runs (since 2026-12-09): a function counts as used only if it ran while the work was checked, a wrapper passes its share to what it wraps, and a set may fold tiny functions into their users and pay every target the same bounty (code/README.md)'] : []),
     o.knowledge === 'off'
       ? 'the knowledge reward is off (the simulation pays 1 per new bit since v5): Lean has no agreed measure of a result\'s new knowledge yet, see docs/design.md'
       : o.knowledge === 'proof-size'
@@ -368,7 +369,7 @@ export class Community {
     this.free = this.domain.free;
   }
 
-  bounty(t: Task) { return 4 * 2 ** (t.depth - 1); }
+  bounty(t: Task) { return this.domain.bounty ?? 4 * 2 ** (t.depth - 1); }
   solved(id: string) { return this.library.find((e) => e.target === id); }
   provedConjecture(cid: string) { return this.library.find((e) => e.conjecture === cid); }
   /** What agent i can see and cite: everything published, and its own private results. */

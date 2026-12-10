@@ -9,13 +9,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { codeDomain, codeSize } from '../src/code/domain.ts';
+import { codeDomain, codeSize, usesOf, wraps } from '../src/code/domain.ts';
 import type { Citable } from '../src/domain.ts';
 import type { CodeTask } from '../src/code/domain.ts';
 
 const sandbox = existsSync('/usr/bin/sandbox-exec');
 const ready = existsSync('code/sql/reference.py') && existsSync('code/sql/tests.json');
-const meta = JSON.parse(readFileSync('code/sql/set.json', 'utf8')) as { maxSize: number; hubs: string[]; layers: Record<string, string[]>; targets: Record<string, string> };
+const meta = JSON.parse(readFileSync('code/sql/set.json', 'utf8')) as { maxSize: number; bounty?: number; foldUnder?: number; hubs: string[]; layers: Record<string, string[]>; targets: Record<string, string> };
 
 test('sql set: private files are git-ignored and named in the CI check', () => {
   const ignored = readFileSync('.gitignore', 'utf8');
@@ -65,7 +65,13 @@ test('sql set (private files): every reference function passes its hidden tests 
   const d = codeDomain('sql');
   for (const t of d.tasks) {
     const lib = library(d, [t.short]);
-    if (t.posted) { const a = await d.checkAnswer(t, source(d, t.short), lib); assert.ok(a.ok, `${t.short}: ${a.errors[0]}`); assert.deepEqual([...a.uses].sort(), [...t.uses].sort(), `${t.short}: what it uses`); }
+    if (t.posted) { const a = await d.checkAnswer(t, source(d, t.short), lib); assert.ok(a.ok, `${t.short}: ${a.errors[0]}`); 
+
+      // What it uses for flow-back: the map's uses, with each tiny function the set folds (or a wrapper) replaced by
+      // what it uses in turn.
+      const task = (u: string) => d.tasks.find((x) => x.name === u)!;
+      const resolve = (u: string): string[] => (codeSize(task(u).reference) < meta.foldUnder! || wraps(task(u).reference) ? task(u).uses.flatMap(resolve) : [u]);
+      assert.deepEqual([...a.uses].sort(), [...new Set(t.uses.flatMap(resolve))].sort(), `${t.short}: what it uses`); }
     const w = await d.checkWritten(d.parseWritten(source(d, t.short))!, lib);
     assert.ok(w.ok, `${t.short}: its docstring examples: ${w.errors[0]}`);
   }
@@ -99,3 +105,57 @@ function source(d: ReturnType<typeof codeDomain>, short: string) { return d.refe
 function library(d: ReturnType<typeof codeDomain>, without: string[] = []): Citable[] {
   return d.tasks.filter((t) => !without.includes(t.short)).map((t) => ({ name: t.name, ns: t.ns, short: t.short, signature: t.signature, work: source(d, t.short) }));
 }
+
+// --- Flow-back in code runs (2026-12-09): uses from real calls, wrappers pass through, tiny functions fold, equal bounties.
+
+test('uses for flow-back: named and called; a wrapper passes its share to what it wraps; tiny functions fold when set', () => {
+  const fn = (name: string, body: string) => ({ name: `s.${name}`, ns: 's', short: name, signature: '(x)', work: `def ${name}(x):\n    """Doc."""\n${body}\n` });
+  const hub = fn('hub', '    y = x * 2\n    z = y + 1\n    w = [z, y, x, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]\n    return w');
+  const tiny = fn('tiny', '    return x + 1');
+  const wrapper = fn('wrap', '    return hub(x)');
+  const shuffled = fn('wrap2', '    return pair(b=x, a=1)');
+  const pair = fn('pair', '    q = [a, b, a, b, a, b, a, b, a, b, a, b, a, b, a, b, a, b, a, b, a, b, a, b, a, b, a, b, a, b, 1, 2]\n    return q');
+  const lib = [hub, tiny, wrapper, shuffled, pair];
+  const all = new Set(lib.map((c) => c.short));
+  // Named in dead code and never called: not a use.
+  assert.deepEqual(usesOf('def t(x):\n    if False:\n        return hub(x)\n    return tiny(x)\n', lib, new Set(['tiny'])), ['s.tiny']);
+  assert.deepEqual(usesOf('def t(x):\n    return hub(x)\n', lib, all), ['s.hub']);
+  // A wrapper (renamed, or with its arguments moved) takes no share: its user uses what it wraps.
+  assert.deepEqual(usesOf('def t(x):\n    return wrap(x) + 1\n', lib, all), ['s.hub']);
+  assert.deepEqual(usesOf('def t(x):\n    return wrap2(x)\n', lib, all), ['s.pair']);
+  // A body that does more than hand on its arguments is not a wrapper.
+  assert.equal(wraps('    return hub(x + 1)'), null);
+  assert.equal(wraps('    y = hub(x)\n    return y'), null);
+  assert.equal(wraps('    return hub(x, "a", k=y)  # same'), 'hub');
+  // Tiny functions count unless the set folds them; folded, their share goes to the other functions used.
+  assert.deepEqual(usesOf('def t(x):\n    return hub(tiny(x))\n', lib, all).sort(), ['s.hub', 's.tiny']);
+  assert.deepEqual(usesOf('def t(x):\n    return hub(tiny(x))\n', lib, all, 30), ['s.hub']);
+  assert.deepEqual(usesOf('def t(x):\n    return tiny(x)\n', lib, all, 30), []);
+});
+
+test('uses for flow-back in the sandbox: dead code naming a library function earns it nothing; a wrapper passes through', { skip: !sandbox }, async () => {
+  const d = codeDomain('tiny');
+  const lib = library(d, ['evaluate']);
+  const t = d.tasks.find((x) => x.short === 'evaluate')!;
+  const dead = 'def evaluate(s: str, env: dict) -> int:\n    if len(s) < 0:\n        fold_constants(None)\n    return eval_tree(parse(tokenize(s)), env)\n';
+  const a = await d.checkAnswer(t, dead, lib);
+  assert.ok(a.ok, a.errors[0]);
+  assert.deepEqual([...a.uses].sort(), ['tiny.eval_tree', 'tiny.parse', 'tiny.tokenize']);
+  // Another lab's wrapper of parse: the target that calls it uses parse.
+  const wrap = { name: 'tiny.parse_all', ns: 'tiny', short: 'parse_all', signature: '(tokens: list) -> list:', work: 'def parse_all(tokens: list) -> list:\n    """Parse."""\n    return parse(tokens)\n' };
+  const b = await d.checkAnswer(t, 'def evaluate(s: str, env: dict) -> int:\n    return eval_tree(parse_all(tokenize(s)), env)\n', [...lib, wrap]);
+  assert.ok(b.ok, b.errors[0]);
+  assert.deepEqual([...b.uses].sort(), ['tiny.eval_tree', 'tiny.parse', 'tiny.tokenize']);
+});
+
+test('equal bounties: a set may pay every target the same (sql: 100); others pay 4 · 2^(depth − 1)', { skip: !ready }, async () => {
+  const { Community } = await import('../src/lean/community.ts');
+  const opts = { rules: 'oso' as const, agents: ['a'], budget: 1, rounds: 9, repairs: 0, alpha: 0.2, mint: 0, effort: 'low' as const, knowledge: 'off' as const, domain: 'code' };
+  const sql = new Community({ ...opts, problems: 'sql' as never });
+  assert.deepEqual([...new Set(sql.targets.map((t) => sql.bounty(t)))], [100]);
+  assert.equal(meta.bounty, 100);
+  assert.equal(meta.foldUnder, 30);
+  const tiny = new Community({ ...opts, problems: 'tiny' as never });
+  assert.deepEqual(tiny.targets.map((t) => tiny.bounty(t)), tiny.targets.map((t) => 4 * 2 ** (t.depth - 1)));
+  assert.ok(new Set(tiny.targets.map((t) => tiny.bounty(t))).size > 1);
+});

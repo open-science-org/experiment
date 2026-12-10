@@ -2,6 +2,8 @@
   "id": "sql",
   "about": "A small SQL database in Python, built in layers: tokens, expressions (parsing, values with NULLs, standard text, folding), and one-table queries. The small size of the big software test: 20 posted targets, each a short last step on a few shared building blocks that no target is posted for (tokenizer, expression parser, evaluator, printer, query parser and query runner). Every function at most 200 code tokens.",
   "maxSize": 200,
+  "foldUnder": 30,
+  "bounty": 100,
   "work": "building a small SQL database in Python 3 (no imports)",
   "size": "small",
   "layers": {
