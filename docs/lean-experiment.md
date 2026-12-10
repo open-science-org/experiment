@@ -177,6 +177,8 @@ f = 0 gives equal money each round, which is the control. f = 0.5 is the simulat
 - Works with `--follow` and `--epoch`: money and rewards follow the same rules for every lab, so this shows whether money moves to the labs that do the hard steps.
 - **In the simulation** a weak lab is one number: its success chance on hidden lemmas is multiplied by `lemmaSkill` ([equations, section 4](equations.md)). The nt3 tree with 2 strong and 2 weak labs: `node scripts/sim-nt3.ts --labs 2s2w --gap 0.1`.
 
+What the simulation predicts for strong and weak labs on nt3: [results, section 4ah](ai-agent-results.md#4ah-before-the-nt3-runs-what-the-simulation-predicts-no-model-runs-2026-12-10).
+
 Not yet run with real models.
 
 ## Run settings

@@ -8,6 +8,8 @@ Last updated: 2026-12-10. Plain summaries; each links to its full result. **Find
 - **Finding: flow-back makes agents choose to share.** When agents decide whether to publish, they share 24% of their ideas at α 1 and 66% at α 0.2. With the rules deciding, α changes little. [Overview](../README.md)
 - **Lead: the knowledge reward matters once agents choose and money follows earnings** (α 0.8: 1.8 of 2 targets with it, 0.4 without). [Result](../results/knowledge-reward-by-step/summary.md)
 
+- **Lead: on the nt3 tree, flow-back helps only when labs differ and money follows earnings.** Targets of 23, OSO α 0.2 minus sharing only: 4 identical labs +0.1 (95% range −0.2 to +0.4); 2 strong and 2 weak labs +0.4 (0.0 to +0.8) with money following earnings and −1.7 (−2.0 to −1.3) with equal money; 1 strong and 3 weak labs +3.0 (+2.5 to +3.6) and −3.1 (−3.6 to −2.6). The loss with equal money comes mostly from simulated weak labs trying lemmas they cannot prove. Success chances and the skill gap are guesses. [Result](ai-agent-results.md#4ah-before-the-nt3-runs-what-the-simulation-predicts-no-model-runs-2026-12-10)
+
 ## AI agents on Lean problems
 
 - **Finding: lemmas help weaker models:** with the lemmas a target needs, 3 of 5 models proved targets they never proved alone (DeepSeek: 4 of 16 tries alone, 12 of 16 with lemmas). Claude Opus and Sonnet proved everything alone. [Panel](../results/pilot/panel-2026-10-19/summary.md)

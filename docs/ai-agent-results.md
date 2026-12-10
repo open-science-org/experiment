@@ -4,6 +4,8 @@ Last updated: 2026-12-10. Every result here has its own page under `results/` (t
 
 ## TL;DR
 
+- **Simulation, before the nt3 runs (section 4ah, no model runs, 2026-12-10):** on the nt3 tree with guessed success chances, sharing only proves 10 to 17 more targets of 23 than traditional. With 4 identical labs OSO α 0.2 adds nothing to sharing (+0.1, 95% range −0.2 to +0.4), with or without money following earnings. With strong and weak labs and money following earnings, OSO gains (+0.4, range 0.0 to +0.8, with 2 strong labs; +3.0, +2.5 to +3.6, with 1 strong lab), because flow-back keeps money with the labs that prove the hubs; with equal money OSO is worse (−1.7 and −3.1), which comes mostly from simulated weak labs trying lemmas they cannot prove. First real run this points to: strong and weak labs with money following earnings.
+
 Checked after every run; last checked 2026-12-10, after QR with the library lookup (4ag); before that 2026-12-09, after the first sql coding runs (4af); before that 2026-12-03, after the first coding run (4w), the Claude Haiku runs on QR with milestones (4x) the lang coding run (4y), the first db coding run (4z), QR with money following earnings (4aa) and the checks of its fix; before that 2026-11-29, after E1 (4k), the Fermat runs (4l, 4m), the QR test run (4n), the replay test of the prompt fix (4o), the first QR comparison (4p), labs choose on QR (4q) and the stopped fair QR run qr-4 (4v).
 
 - **Fix after 4aa, checked (2026-12-03):** with money released round by round, a lab now finishes a turn it has started, retries included, and waits until what it owes is paid. Four Claude Haiku labs, four setups, one run each: no turn cut short (54 to 60% were in 4aa), all 283 refused first tries got another try, labs that owed waited, payout audits balance, no lab more than $0.011 over. The same check with GPT-6 Luna labs through Codex also had no cutoffs, but Luna proved no target. The repeat of 4aa can now run.
@@ -724,6 +726,49 @@ The same comparison as 4ae with one change: the library lookup is on (`--lookup 
 - **What it did not do:** labs still propose lemmas that are already in the library as often as before: 15% of turns in the shared library (13% in 4ae) and 13% under OSO (9%), with every citable name in the prompt. So "the lab cannot see the original" was not the main cause (section 5 said it was); labs propose a basic lemma without checking the list. The money in such turns fell from 15% to 11% (shared) and from 12% to 11% (OSO).
 - **Reading:** the result of 4ae stands with the fault removed. Sharing at once beats working alone; flow-back adds nothing on top and is, if anything, a little slower to the 12th target. The cheaper turns went into more lemmas, not into targets.
 - **Caveats:** 5 runs a setup; the runs paused at usage limits (hours apart), which does not change what a lab sees; targets are near a ceiling for the sharing setups.
+
+## 4ah. Before the nt3 runs: what the simulation predicts (no model runs, 2026-12-10)
+
+Not an AI run. Before any paid run on the number theory set (`nt3`, 23 targets), the simulation ran on its reference tree with the Lean runs' rewards (no knowledge reward, m 0, bounty by depth). 4 labs, 40 rounds, 400 runs a row, 95% ranges. Details and every setting: [results/sim-nt3](../results/sim-nt3/); script `scripts/sim-nt3.ts`.
+
+**What is a guess:** the success chances (p = 0.5 · η^(level − 1), η 0.6 below), the money (one pass: the expected tries to prove each result once), the skill gap of a weak lab (its chance on hidden lemmas × 0.1), and how simulated labs choose what to try. The numbers show how the rules play out under these guesses, not what real labs will do.
+
+**Money rules compared:** f 0.5 in 4 epochs (money follows earnings, as `--follow 0.5 --epoch 4`); f 0 in 4 epochs (the clean control: the same 4 releases, split equally); all money at the start (as the Lean fixed-budget runs). The three equal-money rules, a fourth with equal money each round included, agree with each other in every row, so when the money comes does not matter here; only whether it follows earnings does.
+
+Targets proved of 23 (η 0.6, one pass):
+
+| Labs | Setup | f 0.5, 4 epochs | f 0, 4 epochs | all at the start |
+| --- | --- | --- | --- | --- |
+| 4 identical | Traditional | 7.9 (7.6 to 8.2) | 5.4 (5.2 to 5.7) | 5.1 (4.9 to 5.4) |
+| | Sharing only | 21.5 (21.3 to 21.7) | 21.7 (21.5 to 21.9) | 21.6 (21.4 to 21.8) |
+| | OSO α 0.2 | 21.6 (21.4 to 21.8) | 21.6 (21.4 to 21.8) | 21.5 (21.3 to 21.7) |
+| 2 strong, 2 weak | Traditional | 6.8 (6.5 to 7.1) | 3.2 (3.1 to 3.4) | 3.2 (3.0 to 3.4) |
+| | Sharing only | 18.5 (18.3 to 18.7) | 19.9 (19.7 to 20.1) | 19.8 (19.6 to 20.0) |
+| | OSO α 0.2 | 18.9 (18.6 to 19.2) | 18.3 (18.0 to 18.6) | 18.2 (17.9 to 18.5) |
+| 1 strong, 3 weak | Traditional | 6.0 (5.7 to 6.2) | 2.0 (1.9 to 2.2) | 2.0 (1.9 to 2.1) |
+| | Sharing only | 10.8 (10.4 to 11.3) | 13.9 (13.5 to 14.3) | 13.7 (13.3 to 14.1) |
+| | OSO α 0.2 | 13.9 (13.5 to 14.2) | 10.8 (10.4 to 11.1) | 10.5 (10.2 to 10.9) |
+
+OSO α 0.2 minus sharing only:
+
+| Labs | f 0.5, 4 epochs | f 0, 4 epochs | all at the start |
+| --- | --- | --- | --- |
+| 4 identical | +0.1 (−0.2 to +0.4) | −0.1 (−0.3 to +0.2) | −0.1 (−0.4 to +0.1) |
+| 2 strong, 2 weak (weak × 0.1) | +0.4 (0.0 to +0.8) | −1.7 (−2.0 to −1.3) | −1.7 (−2.0 to −1.3) |
+| 1 strong, 3 weak (weak × 0.1) | +3.0 (+2.5 to +3.6) | −3.1 (−3.6 to −2.6) | −3.2 (−3.7 to −2.7) |
+| 2 strong, 2 weak, smaller gap (× 0.3) | −0.2 (−0.6 to +0.1) | −1.1 (−1.4 to −0.7) | −1.0 (−1.3 to −0.6) |
+| 2 strong, 2 weak, larger gap (× 0.03) | +1.8 (+1.4 to +2.2) | −0.8 (−1.2 to −0.5) | −0.7 (−1.0 to −0.4) |
+| 1 strong, 3 weak, smaller gap (× 0.3) | −0.8 (−1.3 to −0.4) | −2.8 (−3.2 to −2.4) | −2.8 (−3.3 to −2.4) |
+| 1 strong, 3 weak, larger gap (× 0.03) | +7.8 (+7.2 to +8.3) | −1.1 (−1.7 to −0.6) | −1.2 (−1.7 to −0.6) |
+
+- **Sharing is the big gap in every row:** sharing only minus traditional is +10 to +17 targets with 4 identical labs or 2 strong labs, and +5 to +12 with 1 strong lab.
+- **Identical labs: OSO adds nothing to sharing** at this money, with or without money following earnings. Every lab writes many lemmas, so flow-back spreads money evenly and changes little.
+- **Strong and weak labs, money follows earnings: OSO gains,** and more the bigger the gap and the fewer the strong labs. Under sharing only, weak labs finish the targets and take the bounties, so the strong labs' share of later money falls (2 strong labs: 34%, where equal is 50%) and the deepest hub is proved in 66% of runs. Under OSO flow-back pays whoever proved the hubs, the strong labs get 65% of later money, and that hub is proved in 98%. So the effect of money following earnings is opposite in the two setups: it costs sharing only 1.4 targets and gives OSO 0.6 (2 strong labs).
+- **Strong and weak labs, equal money: OSO is worse than sharing** (−1.7 and −3.1). The cause is how the simulated labs choose, not the money rule and not when money is released: it is the same under all three equal-money rules. With equal money, α can change results only through what labs choose to try (labs that choose at random do exactly the same at α 1 and α 0.2). At α 0.2 a target's prover keeps a fifth of its bounty, and hidden lemmas earn flow-back, so labs move tries from targets to lemmas. Weak labs do too (49% of their tries on lemmas under sharing only, 55% under OSO, 2 strong labs), though they are ten times worse at lemmas and the strong labs prove every lemma anyway. Those tries are lost, and targets that were within reach stay unproved (2.8 a run under sharing only, 4.5 under OSO).
+- **Most of that loss is the simulated labs not knowing they are outclassed.** In a check where a lab counts its chance of being first by its skill against the others' (`--race skill`), weak labs stop moving to lemmas (45% and 46%), the loss with equal money shrinks to −0.3 (−0.6 to 0.0) with 2 strong labs and −0.8 (−1.3 to −0.2) with 1, and the gain with money following earnings grows to +1.2 (+0.8 to +1.5) and +6.7 (+6.2 to +7.2). Whether real weak labs chase lemmas they cannot prove is an open question the Lean runs can answer.
+- **Other difficulty and money: the picture holds for strong and weak labs, less cleanly for identical ones.** 2 strong and 2 weak labs, OSO minus sharing with money following earnings and with f 0 in 4 epochs: half the money +0.8 (+0.4 to +1.2) and −1.2 (−1.5 to −0.8); easier deep results (η 0.8) +1.2 (+0.9 to +1.4) and −0.4 (−0.7 to −0.1). Identical labs: with half the money OSO is behind under both, −0.8 (−1.2 to −0.4) and −1.7 (−2.1 to −1.3), the same move of tries from targets to lemmas; at η 0.8 OSO is ahead with money following earnings, +1.9 (+1.2 to +2.5), and level without, +0.1 (−0.5 to +0.7). With weak labs the same money proves far fewer targets (η 0.8, one pass: about 4 of 23 with 2 strong labs, 20 with identical labs), so those rows sit near the floor.
+
+**What it means for the first real run.** With identical labs the simulation predicts no difference between sharing only and OSO on nt3, so that run would most likely repeat what QR showed (4ae, 4ag). The prediction that separates them is: labs of different strength (`--labs`), money following earnings (`--follow 0.5 --epoch 4`), sharing only against OSO α 0.2, with traditional as the baseline. The mix with one strong lab shows the larger predicted gap. Its control is the same labs with `--follow 0 --epoch 4`, where the simulation predicts OSO equal or a little worse.
 
 ## 5. Is the test setup sound? (harness checks)
 
