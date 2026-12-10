@@ -1,0 +1,18 @@
+# The number theory set's reference tree, chapters 1 to 3 (worlds/nt3-reference.json, made by
+# worlds/from-reference-dag.py from lean/reference-dag-nt3.md): 142 results in three areas (P: the deep set's
+# lemmas, Q: the QR set's, T: the set's own), 23 posted targets with bounties 4 · 2^(depth − 1).
+# Set up like the Lean runs: 4 identical labs, no knowledge reward (Lean has none), m 0.
+# Success chances follow the default model by level (p0 0.5, η 0.6) until a pilot measures them.
+world:
+  kind: file
+  path: worlds/nt3-reference.json
+  areas: 3
+agents:
+  mix: { plain: 4, foundation: 0, racer: 0, explorer: 0, specialist: 0, freeRider: 0, gamer: 0 }
+rules:
+  mintPerBit: 0          # the Lean runs have the knowledge reward off
+measures:
+  targetLevel: 13        # the five chapter 3 targets resting on unique factorization
+budget:
+  rounds: 40
+  X: 10694               # one pass: the expected attempts to prove each result once, at η 0.6

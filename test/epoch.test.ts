@@ -6,6 +6,8 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { Community, checkOptions, LEAN_REWARDS, runCommunity } from '../src/lean/community.ts';
 import { allocations, epochShares } from '../src/engine/rules.ts';
+import { loadScenario } from '../src/engine/config.ts';
+import { traceRun } from '../src/engine/model.ts';
 
 const base = { rules: 'oso' as const, alpha: 0.2, follow: 0.5, epoch: 4, agents: ['a', 'b', 'c'], budget: 1, rounds: 8, repairs: 0, mint: 0, effort: 'low' as const, knowledge: 'off' as const };
 const round3 = (xs: number[]) => xs.map((x) => Math.round(x * 1e9) / 1e9);
@@ -98,4 +100,21 @@ test('epochs: the simulation and the Lean runs release the same money for the sa
   // One rule on both sides.
   assert.deepEqual(epochShares(0.5, [0, 0, 0]), [1 / 3, 1 / 3, 1 / 3]);
   assert.throws(() => allocations.create({ kind: 'earnings-share', epochs: 3, release: 'epoch' }, 'test')(n, rounds), /divide/);
+});
+
+test('simulation: budget.maxPerRound paces money released in epochs, and the nt3 world loads', () => {
+  const patch = { 'budget.X': 400, 'budget.stopWhenSolved': false, 'budget.allocation': { kind: 'earnings-share', rho: 0.5, smoothing: 0.7, epochs: 4, release: 'epoch' } };
+  const steps = (cap: number | null) => {
+    const { events, world } = traceRun(loadScenario('nt3-tree', { ...patch, 'budget.maxPerRound': cap }), 1);
+    const spend = events.flatMap((e) => (e.k === 'round' ? [e.spend] : []));
+    return { world, steps: spend.map((s, k) => s - (spend[k - 1] ?? 0)) };
+  };
+  const { world, steps: free } = steps(null);
+  assert.equal(world.n, 142);
+  assert.equal(world.targets.length, 23);
+  // Without a cap, each epoch's money goes in its first round; with a cap of 5 a lab (4 labs), at most 20 a round.
+  assert.equal(free.filter((x) => x > 0).length, 4);
+  const { steps: paced } = steps(5);
+  assert.ok(paced.every((x) => x <= 20 + 1e-9));
+  assert.ok(paced.filter((x) => x > 0).length > 16);
 });

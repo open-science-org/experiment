@@ -82,6 +82,9 @@ export interface Scenario {
     stopWhenSolved: boolean;
     /** With stopWhenSolved: the share of the targets solved at which the funder stops (1 = all of them). */
     stopAtShare: number;
+    /** At most this much compute an agent spends in one round; the rest carries over (null: no limit). With money
+     *  released in epochs, it paces spending through the epoch, as a Lean lab takes one turn a round. */
+    maxPerRound: number | null;
     /** How each round's compute is split among agents (registry: allocation). */
     allocation: Component;
   };
@@ -145,7 +148,7 @@ export function getPath(obj: unknown, path: string): unknown {
 }
 
 /** Settings that may be a number or null. */
-const NULLABLE = new Set(['budget.rounds', 'budget.perAgentPerRound', 'rules.alpha0']);
+const NULLABLE = new Set(['budget.rounds', 'budget.perAgentPerRound', 'budget.maxPerRound', 'rules.alpha0']);
 
 /** Checks a scenario against the defaults' shape: unknown keys and wrong types are errors. */
 export function validate(scenario: unknown, shape: unknown, where = 'scenario'): void {

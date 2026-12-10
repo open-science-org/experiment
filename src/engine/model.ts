@@ -371,7 +371,8 @@ export function run(sc: Scenario, seed: number, record?: { events: TraceEvent[];
     for (const a of agents) {
       let budget = budgets[a.id] + s.carry[a.id];
       if (sc.knowledge.absorbCost > 0) budget = absorb(s, a.id, budget);
-      const n = Math.max(0, Math.floor(budget / a.traits.cost));
+      const cap = sc.budget.maxPerRound ?? Infinity;
+      const n = Math.max(0, Math.floor(Math.min(budget, cap) / a.traits.cost));
       s.carry[a.id] = budget - n * a.traits.cost;
       for (let k = 0; k < n; k++) turns.push(a.id);
     }

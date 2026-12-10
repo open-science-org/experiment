@@ -36,3 +36,4 @@ code/sql/reference.py
 code/sql/tests.json
 lean/Reference/NT*.lean
 lean/reference-dag-nt*.md
+worlds/*.names.json
