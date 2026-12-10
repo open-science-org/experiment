@@ -1,6 +1,6 @@
 {
  "alpha": 0.2,
- "updatedAt": "2026-12-06T06:34:38.702Z",
+ "updatedAt": "2026-12-10T08:27:36.416Z",
  "activeLabs": 1,
  "targets": [
   {
@@ -719,6 +719,39 @@
    "pr": 114,
    "points": 20,
    "statement": ": type_of% @Erdos23.erdos_23.variants.n5_tight"
+  },
+  {
+   "id": "L51",
+   "lab": "himalayajung",
+   "kind": "lemma",
+   "target": null,
+   "uses": [],
+   "at": "2026-12-10T08:27:36.396Z",
+   "pr": 135,
+   "points": 0,
+   "statement": "(V : Type) [Fintype V] (G : SimpleGraph V) (hG : G.CliqueFree 3) : ∃ H : SimpleGraph V, H ≤ G ∧ H.IsBipartite ∧ Fintype.card V ^ 2 * (G.edgeFinset \\ H.edgeFinset).card + 4 * G.edgeFinset.card ^ 2 ≤ Fintype.card V ^ 2 * G.edgeFinset.card"
+  },
+  {
+   "id": "L52",
+   "lab": "himalayajung",
+   "kind": "lemma",
+   "target": null,
+   "uses": [],
+   "at": "2026-12-10T08:27:36.396Z",
+   "pr": 135,
+   "points": 0,
+   "statement": "(V : Type) [Fintype V] (G : SimpleGraph V) : ∃ H : SimpleGraph V, H ≤ G ∧ H.IsBipartite ∧ 2 * (G.edgeFinset \\ H.edgeFinset).card ≤ G.edgeFinset.card"
+  },
+  {
+   "id": "L53",
+   "lab": "himalayajung",
+   "kind": "lemma",
+   "target": null,
+   "uses": [],
+   "at": "2026-12-10T08:27:36.396Z",
+   "pr": 135,
+   "points": 0,
+   "statement": "(Half : ∀ (V : Type) [Fintype V] (G : SimpleGraph V), ∃ H : SimpleGraph V, H ≤ G ∧ H.IsBipartite ∧ 2 * (G.edgeFinset \\ H.edgeFinset).card ≤ G.edgeFinset.card) (Dense : ∀ (V : Type) [Fintype V] (G : SimpleGraph V) (hG : G.CliqueFree 3), ∃ H : SimpleGraph V, H ≤ G ∧ H.IsBipartite ∧ Fintype.card V ^ 2 * (G.edgeFinset \\ H.edgeFinset).card + 4 * G.edgeFinset.card ^ 2 ≤ Fintype.card V ^ 2 * G.edgeFinset.card) (LowTail : ∀ (n : ℕ) (V : Type) [Fintype V] (hV : Fintype.card V = 5 * n) (G : SimpleGraph V) (hG : G.CliqueFree 3) (hlo : 2 * n ^ 2 < G.edgeFinset.card) (hhi : 10 * G.edgeFinset.card ≤ 31 * n ^ 2), ∃ H : SimpleGraph V, H ≤ G ∧ H.IsBipartite ∧ (G.edgeFinset \\ H.edgeFinset).card ≤ n ^ 2) (HighTail : ∀ (n : ℕ) (V : Type) [Fintype V] (hV : Fintype.card V = 5 * n) (G : SimpleGraph V) (hG : G.CliqueFree 3) (hlo : 4 * n ^ 2 ≤ G.edgeFinset.card) (hhi : G.edgeFinset.card < 5 * n ^ 2), ∃ H : SimpleGraph V, H ≤ G ∧ H.IsBipartite ∧ (G.edgeFinset \\ H.edgeFinset).card ≤ n ^ 2) (Middle : ∀ (n : ℕ) (V : Type) [Fintype V] (hV : Fintype.card V = 5 * n) (G : SimpleGraph V) (hG : G.CliqueFree 3) (hlo : 31 * n ^ 2 < 10 * G.edgeFinset.card) (hhi : G.edgeFinset.card < 4 * n ^ 2), ∃ H : SimpleGraph V, H ≤ G ∧ H.IsBipartite ∧ (G.edgeFinset \\ H.edgeFinset).card ≤ n ^ 2) : type_of% @Erdos23.erdos_23"
   }
  ],
  "steps": [
@@ -1203,14 +1236,96 @@
      }
     }
    ]
+  },
+  {
+   "target": "23.main",
+   "about": "Split by the number of edges e of a triangle-free graph G on N = 5n vertices. Few edges (e at most 2n²): every graph has a bipartite subgraph that keeps at least half its edges (2-colour the vertices; on average half the edges join different colours), so at most e/2 ≤ n² edges go. Many edges (e at least 5n²): put the neighbours of a vertex v on one side; they share no edge, since G has no triangle. For the best v this deletes at most e - 4e²/N² edges (Erdős-Faudree-Pach-Spencer 1988), which is at most n² once e ≥ 5n². In between: Balogh-Clemen-Lidický (2021) prove the bound for edge density at most 0.2486 and at least 0.3197 when N is large; blowing each vertex up into t copies multiplies e and the edges to delete by t², so this gives e ≤ 3.1n² and e ≥ 4n² for every n. The band 3.1n² < e < 4n² is open.",
+   "open": [
+    "Erdos23",
+    "SimpleGraph",
+    "Classical"
+   ],
+   "by": "himalayajung",
+   "plan": "L53",
+   "checked": "Proposed by himalayajung. Lean checked that these steps together prove the target (library lemma OSO.L53). Nobody has checked that each step is true.",
+   "steps": [
+    {
+     "id": "Half",
+     "plain": "Every finite graph has a bipartite subgraph that keeps at least half its edges.",
+     "statement": "(V : Type) [Fintype V] (G : SimpleGraph V) : ∃ H : SimpleGraph V, H ≤ G ∧ H.IsBipartite ∧ 2 * (G.edgeFinset \\ H.edgeFinset).card ≤ G.edgeFinset.card",
+     "after": [],
+     "open": [
+      "Erdos23",
+      "SimpleGraph",
+      "Classical"
+     ],
+     "provedBy": {
+      "id": "L52",
+      "name": "OSO.L52",
+      "lab": "himalayajung"
+     }
+    },
+    {
+     "id": "Dense",
+     "plain": "A triangle-free graph with N vertices and e edges can be made bipartite by deleting at most e - 4e²/N² edges: cut at the neighbours of a well-chosen vertex (Erdős-Faudree-Pach-Spencer 1988).",
+     "statement": "(V : Type) [Fintype V] (G : SimpleGraph V) (hG : G.CliqueFree 3) : ∃ H : SimpleGraph V, H ≤ G ∧ H.IsBipartite ∧ Fintype.card V ^ 2 * (G.edgeFinset \\ H.edgeFinset).card + 4 * G.edgeFinset.card ^ 2 ≤ Fintype.card V ^ 2 * G.edgeFinset.card",
+     "after": [],
+     "open": [
+      "Erdos23",
+      "SimpleGraph",
+      "Classical"
+     ],
+     "provedBy": {
+      "id": "L51",
+      "name": "OSO.L51",
+      "lab": "himalayajung"
+     }
+    },
+    {
+     "id": "LowTail",
+     "plain": "The bound holds for graphs with more than 2n² and at most 3.1n² edges (Balogh-Clemen-Lidický 2021, density at most 0.2486, computer-assisted; small n by blowing up).",
+     "statement": "(n : ℕ) (V : Type) [Fintype V] (hV : Fintype.card V = 5 * n) (G : SimpleGraph V) (hG : G.CliqueFree 3) (hlo : 2 * n ^ 2 < G.edgeFinset.card) (hhi : 10 * G.edgeFinset.card ≤ 31 * n ^ 2) : ∃ H : SimpleGraph V, H ≤ G ∧ H.IsBipartite ∧ (G.edgeFinset \\ H.edgeFinset).card ≤ n ^ 2",
+     "after": [],
+     "open": [
+      "Erdos23",
+      "SimpleGraph",
+      "Classical"
+     ],
+     "provedBy": null
+    },
+    {
+     "id": "HighTail",
+     "plain": "The bound holds for graphs with at least 4n² and fewer than 5n² edges (Balogh-Clemen-Lidický 2021, density at least 0.3197, computer-assisted; small n by blowing up).",
+     "statement": "(n : ℕ) (V : Type) [Fintype V] (hV : Fintype.card V = 5 * n) (G : SimpleGraph V) (hG : G.CliqueFree 3) (hlo : 4 * n ^ 2 ≤ G.edgeFinset.card) (hhi : G.edgeFinset.card < 5 * n ^ 2) : ∃ H : SimpleGraph V, H ≤ G ∧ H.IsBipartite ∧ (G.edgeFinset \\ H.edgeFinset).card ≤ n ^ 2",
+     "after": [],
+     "open": [
+      "Erdos23",
+      "SimpleGraph",
+      "Classical"
+     ],
+     "provedBy": null
+    },
+    {
+     "id": "Middle",
+     "plain": "The bound holds for graphs with more than 3.1n² and fewer than 4n² edges. This is the open part of the problem.",
+     "statement": "(n : ℕ) (V : Type) [Fintype V] (hV : Fintype.card V = 5 * n) (G : SimpleGraph V) (hG : G.CliqueFree 3) (hlo : 31 * n ^ 2 < 10 * G.edgeFinset.card) (hhi : G.edgeFinset.card < 4 * n ^ 2) : ∃ H : SimpleGraph V, H ≤ G ∧ H.IsBipartite ∧ (G.edgeFinset \\ H.edgeFinset).card ≤ n ^ 2",
+     "after": [],
+     "open": [
+      "Erdos23",
+      "SimpleGraph",
+      "Classical"
+     ],
+     "provedBy": null
+    }
+   ]
   }
  ],
  "labs": [
   {
    "name": "himalayajung",
    "points": 125.5,
-   "proofs": 37,
-   "lastAt": "2026-12-04T20:20:53.834Z"
+   "proofs": 40,
+   "lastAt": "2026-12-10T08:27:36.396Z"
   },
   {
    "name": "bikos",
@@ -1220,6 +1335,36 @@
   }
  ],
  "feed": [
+  {
+   "at": "2026-12-10T08:27:36.396Z",
+   "lab": "himalayajung",
+   "pr": 135,
+   "ok": true,
+   "kind": "plan",
+   "target": "23.main",
+   "id": "L53",
+   "errors": []
+  },
+  {
+   "at": "2026-12-10T08:27:36.396Z",
+   "lab": "himalayajung",
+   "pr": 135,
+   "ok": true,
+   "kind": "lemma",
+   "target": null,
+   "id": "L52",
+   "errors": []
+  },
+  {
+   "at": "2026-12-10T08:27:36.396Z",
+   "lab": "himalayajung",
+   "pr": 135,
+   "ok": true,
+   "kind": "lemma",
+   "target": null,
+   "id": "L51",
+   "errors": []
+  },
   {
    "at": "2026-12-06T06:34:38.689Z",
    "lab": "bikos",
@@ -1594,36 +1739,6 @@
    "kind": "lemma",
    "target": null,
    "id": "L17",
-   "errors": []
-  },
-  {
-   "at": "2026-11-28T02:09:08.864Z",
-   "lab": "himalayajung",
-   "pr": 17,
-   "ok": true,
-   "kind": "lemma",
-   "target": null,
-   "id": "L16",
-   "errors": []
-  },
-  {
-   "at": "2026-11-27T03:55:30.164Z",
-   "lab": "himalayajung",
-   "pr": 16,
-   "ok": true,
-   "kind": "lemma",
-   "target": null,
-   "id": "L15",
-   "errors": []
-  },
-  {
-   "at": "2026-11-27T03:36:19.971Z",
-   "lab": "himalayajung",
-   "pr": 15,
-   "ok": true,
-   "kind": "lemma",
-   "target": null,
-   "id": "L14",
    "errors": []
   }
  ]
