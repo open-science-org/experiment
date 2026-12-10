@@ -787,10 +787,11 @@ Faults found and fixed on the way: wrong error labels, proofs without a code blo
 
 - The labs that said so still had a median of 83 turns to come, never fewer than 42.
 - About 70% of those turns ended in a proof with `sorry`: about 25 turns a run thrown away. Replies in turns where a lab calls its budget low are also about a third shorter.
-- **Every setup is affected, traditional most**, so this does not explain the gaps between setups; it wastes work in all of them. It is likely in every run that showed labs a budget in dollars.
+- **Every setup is affected, at different rates** (traditional 16%, shared library 14%, OSO 8%), so it wastes work in all of them. It may also have shifted the gaps between setups a little, against traditional if anything: this has not been measured. It is likely in every run that showed labs a budget in dollars.
+- **How this was counted:** by patterns in what labs wrote (`src/lean/budget-talk.ts`), a rough count. The patterns were tightened on 2026-12-10 after a review (a sentence such as "I can finish within my remaining budget" no longer counts); the table above is from the first patterns and may count a little high.
 - It is also why the notebook test failed (PR #123): labs wrote "budget nearly gone" in their notes and then followed the note.
 - **The fix (2026-12-06, `--budget-turns`, on for new runs):** beside the dollars the prompt says what they buy: "Your turns have cost about $0.0060 each, so that is about 156 more turns", from the lab's own turns so far.
-- **Replay of 64 turns with the fix** (traditional and shared library, rounds 20 and 50, 4 Haiku labs, 32 turns a prompt): labs saying the budget is nearly gone 7 to 0; proofs with `sorry` 11 to 5; lemmas accepted 21 to 28; model calls a turn 2.91 to 2.38. Target tries fell from 5 to 0: too few turns to read, and some of the 5 were the unfinished "best-effort" tries, but worth watching in a full run.
+- **Replay of 64 turns with the fix** (traditional and shared library, rounds 20 and 50, 4 Haiku labs, 32 turns a prompt): labs saying the budget is nearly gone 7 to 0 (the same with the tightened patterns); turns with a `sorry` in any try 11 to 5, turns that ended on one 1 to 0; lemmas accepted 21 to 28; model calls a turn 2.91 to 2.38. Target tries fell from 5 to 0: too few turns to read, and some of the 5 were the unfinished "best-effort" tries, but worth watching in a full run.
 - Runs before this fix, the lookup run (qrm3-lookup-1) included, do not have it.
 
 ### Replies that gave no answer

@@ -413,11 +413,16 @@ export async function pushLive(id: string, { repo = ROOT, runs = RUNS }: { repo?
     // Another copy of the repo (a second clone, another machine) pushes the same branch from its own checkout, and each
     // push replaces the branch: take in the pages it pushed that this checkout lacks or holds an older copy of, so no
     // stream wipes out another's experiments. Without the network the push below fails anyway.
+    // The push replaces the branch only if it is still what was just fetched (--force-with-lease): if another copy
+    // pushed in between, fetch and merge again, so neither stream erases the other's page. Three tries.
+    for (let attempt = 0; ; attempt++) {
+    let seen = '';
     await sh('git', [...NET, 'fetch', '-q', 'origin', '+live:refs/remotes/origin/live'], live).then(async () => {
       for (const f of (await sh('git', ['ls-tree', '-r', '--name-only', 'origin/live', 'experiments/'], live)).split('\n').filter((f) => f.endsWith('.json') && f !== `experiments/${id}.json`)) {
         const theirs = await sh('git', ['show', `origin/live:${f}`], live), at = (t: string) => { try { return Number(JSON.parse(t).updatedAt) || 0; } catch { return 0; } };
         if (!existsSync(join(live, f)) || at(theirs) > at(readFileSync(join(live, f), 'utf8'))) writeFileSync(join(live, f), theirs);
       }
+    seen = (await sh('git', ['rev-parse', 'origin/live'], live)).trim();
     }, () => { /* no such branch yet, or no network */ });
     writeFileSync(join(live, 'experiments', `${id}.json`), JSON.stringify(snap) + '\n');
     // Pieces streamed under their own ids before (runs before 2026-12-06) go: this file shows them.
@@ -426,7 +431,9 @@ export async function pushLive(id: string, { repo = ROOT, runs = RUNS }: { repo?
     await sh('git', ['add', '-A', '.'], live);
     const head = await sh('git', ['rev-parse', '-q', '--verify', 'HEAD'], live).then(() => true, () => false);
     await sh('git', ['commit', '-q', ...(head ? ['--amend'] : []), '-m', `live: ${id}`], live);
-    await sh('git', [...NET, 'push', '-q', '-f', 'origin', 'live'], live, 90_000);
+    const pushed = await sh('git', [...NET, 'push', '-q', seen ? `--force-with-lease=live:${seen}` : '-f', 'origin', 'live'], live, 90_000).then(() => true, (e: Error) => { if (attempt < 2 && /stale info|rejected|fetch first|failed to push/i.test(e.message)) return false; throw e; });
+    if (pushed) break;
+    }
   } finally { dropLock(lock); }
   const all = snap.setups.filter((s) => !s.earlier), runsOf = (k: 'done' | 'paused' | 'total') => all.reduce((a, s) => a + s.runs[k], 0);
   return `${runsOf('done')} of ${runsOf('total')} runs done${runsOf('paused') ? `, ${runsOf('paused')} paused` : ''}`;
