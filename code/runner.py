@@ -7,7 +7,8 @@ Job: {"source": the module's text, "function": the function under test,
       "cases": [[arg, ...], ...] hidden test inputs (may be empty),
       "examples": true to also run the `call == value` lines of the function's docstring}
 Result: {"refused": [reason, ...]} when the code is not allowed or does not load, otherwise
-        {"results": [{"ok": value} | {"error": exception type}, ...], "examples": [[line, passed], ...]}
+        {"results": [{"ok": value} | {"error": exception type}, ...], "examples": [[line, passed], ...],
+         "called": [names of the module's functions that ran while the cases and examples ran]}
 """
 import ast, copy, json, resource, sys
 
@@ -64,6 +65,12 @@ def main():
     f = space.get(job['function'])
     if not callable(f):
         return {'refused': [f"no function named {job['function']}"]}
+    # Which of the module's functions actually run: a use counts only if it is called, not merely named.
+    called = set()
+    def watch(frame, event, arg):
+        if event == 'call' and frame.f_code.co_filename == 'lab' and not frame.f_code.co_name.startswith('<'):
+            called.add(frame.f_code.co_name)
+    sys.setprofile(watch)
     results = []
     for args in job.get('cases', []):
         try:
@@ -85,7 +92,8 @@ def main():
                 examples.append([line, eval(compile(check, 'example', 'eval'), space) is True])
             except Exception:
                 examples.append([line, False])
-    return {'results': results, 'examples': examples}
+    sys.setprofile(None)
+    return {'results': results, 'examples': examples, 'called': sorted(called)}
 
 
 if __name__ == '__main__':
