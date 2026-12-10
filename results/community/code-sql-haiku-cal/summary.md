@@ -1,10 +1,10 @@
-# Societies compared: targets proved for the money (code-sql-haiku-cal)
+# Calibration: one Claude Haiku lab alone on the SQL database in layers (20 targets) (Dec 9)
 
 **Question:** For the same agents, checker and money, does a community prove more targets when value flows back (OSO) than when results are only shared, or kept private until a target is proved?
 
 **Answer:** Most targets proved: Shared library, 20.00 of 20.
 
-![Societies compared: targets proved for the money (code-sql-haiku-cal)](figures/progress.svg)
+![Calibration: one Claude Haiku lab alone on the SQL database in layers (20 targets) (Dec 9)](figures/progress.svg)
 
 | society | OSO parameters | targets proved | money to 2 targets | spent | lemmas proved | built on another lab | lemmas proved twice | targets proved twice |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |

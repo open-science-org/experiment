@@ -104,13 +104,13 @@ export function substituteName(code: string, from: string, to: string): string {
  * of replacement per try, best first. Empty when no unknown name has a candidate. The caller checks each try: the
  * first the checker accepts is what the lab meant.
  */
-export function resolutions(code: string, errors: string[], entries: Known[], limit = 3): { code: string; from: string; to: string }[] {
+export function resolutions(code: string, errors: string[], entries: Known[], limit = 3, cite: (name: string) => string = (n) => n): { code: string; from: string; to: string }[] {
   const out: { code: string; from: string; to: string }[] = [];
   const unknown = unknownNames(errors).map((u) => ({ u, c: candidates(u, entries, limit) })).filter((x) => x.c.length);
   if (!unknown.length) return out;
   // Every unknown name with a candidate takes its best one; then, for the first unknown name only, its other candidates.
-  const withBest = (pick: (u: string, c: Known[]) => Known) => unknown.reduce((acc, { u, c }) => substituteName(acc, u, pick(u, c).name), code);
-  out.push({ code: withBest((_, c) => c[0]), from: unknown.map((x) => x.u).join(', '), to: unknown.map((x) => x.c[0].name).join(', ') });
-  for (const alt of unknown[0].c.slice(1)) out.push({ code: withBest((u, c) => (u === unknown[0].u ? alt : c[0])), from: unknown[0].u, to: alt.name });
+  const withBest = (pick: (u: string, c: Known[]) => Known) => unknown.reduce((acc, { u, c }) => substituteName(acc, u, cite(pick(u, c).name)), code);
+  out.push({ code: withBest((_, c) => c[0]), from: unknown.map((x) => x.u).join(', '), to: unknown.map((x) => cite(x.c[0].name)).join(', ') });
+  for (const alt of unknown[0].c.slice(1)) out.push({ code: withBest((u, c) => (u === unknown[0].u ? alt : c[0])), from: unknown[0].u, to: cite(alt.name) });
   return out.slice(0, limit).filter((x) => x.code !== code);
 }

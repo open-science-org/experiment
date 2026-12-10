@@ -58,6 +58,9 @@ export const LEAN_REWARDS = {
     ...(o.follow !== undefined ? ['money follows earnings: since 2026-12-03 a lab finishes a turn it has started and may owe up to one turn\'s cost, then waits; in the simulation an agent makes only the attempts it can pay for'] : []),
   ],
 };
+/** A target's bounty: the set's equal bounty if it has one, else 4 at depth 1, doubling with each level. One rule for
+ *  the payouts, the summaries and the Live page. */
+export const bountyOf = (domain: { bounty?: number }, t: { depth: number }) => domain.bounty ?? 4 * 2 ** (t.depth - 1);
 /** Rules under which a result is public as soon as Lean accepts it. */
 export const atOnce = (r: Rules) => r === 'oso' || r === 'shared' || r === 'planner';
 /** The flat mint a new result earns (0 with the knowledge reward off or measured by proof size). */
@@ -277,8 +280,11 @@ export interface Entry {
   public: boolean;
   round: number;
   publishedRound?: number;
-  /** Library results its proof used (names). */
+  /** Library results its proof used (names): the list rewards flow back along. */
   uses: string[];
+  /** Every library result it needs in order to run, when the domain says that is more than `uses` (code: a wrapper
+   *  or a folded tiny function earns nothing, but must be public before what calls it is). Publishing follows it. */
+  needs?: string[];
   /** One basic tactic proves it: it may be cited, but it earns no mint. */
   trivial?: boolean;
   /** Posted conjecture id, if it is one. */
@@ -297,7 +303,7 @@ export interface Action {
   target?: string; name?: string; signature?: string;
   ok: boolean; reason?: string; turns: number;
   /** The library entry an accepted action created, and the results its proof used. */
-  entry?: string; uses?: string[];
+  entry?: string; uses?: string[]; /** What it needs to run, when more than `uses` (see Entry.needs). */ needs?: string[];
   /** With freeCoordination: dollars spent on coordination replies, paid by the harness, not counted in `cost`;
    *  coordUsage: their tokens, which are also in `usage`. */
   coordCost?: number; coordUsage?: Usage;
@@ -407,7 +413,7 @@ export class Community {
     this.free = this.domain.free;
   }
 
-  bounty(t: Task) { return this.domain.bounty ?? 4 * 2 ** (t.depth - 1); }
+  bounty(t: Task) { return bountyOf(this.domain, t); }
   solved(id: string) { return this.library.find((e) => e.target === id); }
   provedConjecture(cid: string) { return this.library.find((e) => e.conjecture === cid); }
   /** What agent i can see and cite: everything published, and its own private results. */
@@ -467,7 +473,7 @@ export class Community {
   publishBundle(e: Entry, round: number) {
     const seen = new Set<string>();
     const walk = (x: Entry) => {
-      for (const n of x.uses) {
+      for (const n of x.needs ?? x.uses) {
         const u = this.library.find((y) => `${y.ns}.${y.name}` === n);
         if (u && u.author === e.author && !seen.has(n)) { seen.add(n); walk(u); }
       }
@@ -701,7 +707,7 @@ ${last.length && !this.opts.plainPlanner ? `Last round:\n${last.join('\n')}\n\n`
     const withNames = async <R extends { ok: boolean; errors: string[] }>(code: string, run: (code: string) => Promise<R>): Promise<{ r: R; code: string }> => {
       const r = await run(code);
       if (r.ok || !this.opts.lookup) return { r, code };
-      for (const alt of resolutions(code, r.errors, known)) {
+      for (const alt of resolutions(code, r.errors, known, 3, this.domain.citeName)) {
         const again = await run(alt.code);
         if (again.ok) { resolved.push(`${alt.from} is ${alt.to} in the library: your proof was checked with that name.`); return { r: again, code: alt.code }; }
       }
@@ -799,7 +805,7 @@ ${last.length && !this.opts.plainPlanner ? `Last round:\n${last.join('\n')}\n\n`
               ok = true;
               const hidden = this.library.find((e) => e.conjecture === k.cid && e.author !== i);
               if (hidden) reason = `duplicate of lab ${hidden.author + 1}'s private result`;
-              const e: Entry = { name: this.uniqueName(`conj_${k.cid}`), ns: k.ns, signature: k.signature, author: i, conjecture: k.cid, public: false, round, uses: r.uses.filter((u) => !d.isFree(u)), size: d.size(checked), ...(r.keep ? { work: r.keep } : {}) };
+              const e: Entry = { name: this.uniqueName(`conj_${k.cid}`), ns: k.ns, signature: k.signature, author: i, conjecture: k.cid, public: false, round, uses: r.uses.filter((u) => !d.isFree(u)), ...(r.needs ? { needs: r.needs.filter((u) => !d.isFree(u)) } : {}), size: d.size(checked), ...(r.keep ? { work: r.keep } : {}) };
               this.library.push(e);
               if (atOnce(this.opts.rules)) this.publish(e, round);
             }
@@ -814,7 +820,7 @@ ${last.length && !this.opts.plainPlanner ? `Last round:\n${last.join('\n')}\n\n`
           errors = r.errors;
           if (r.ok) {
             ok = true;
-            const e: Entry = { name: this.uniqueName(`target_${t.publicId}`), ns: t.ns, signature: t.signature, author: i, target: t.publicId, public: false, round, uses: r.uses.filter((u) => !d.isFree(u)), ...(r.keep ? { work: r.keep } : {}) };
+            const e: Entry = { name: this.uniqueName(`target_${t.publicId}`), ns: t.ns, signature: t.signature, author: i, target: t.publicId, public: false, round, uses: r.uses.filter((u) => !d.isFree(u)), ...(r.needs ? { needs: r.needs.filter((u) => !d.isFree(u)) } : {}), ...(r.keep ? { work: r.keep } : {}) };
             const already = this.solved(t.publicId);
             e.size = d.size(d.answerBody(checked));
             this.library.push(e);
@@ -866,7 +872,7 @@ ${last.length && !this.opts.plainPlanner ? `Last round:\n${last.join('\n')}\n\n`
               // Already proved by a lab this one cannot see (private, or under independent rules): work done twice.
               const hidden = this.library.find((e) => e.author !== i && norm(e.signature) === norm(lemma!.signature));
               if (hidden) reason = `duplicate of lab ${hidden.author + 1}'s ${hidden.public ? 'result' : 'private result'}`;
-              const e: Entry = { name: this.uniqueName(lemma.name), ns: 'OSO', signature: lemma.signature, author: i, public: false, round, uses: r.uses.filter((u) => !d.isFree(u)), ...(trivial ? { trivial } : {}), ...(r.keep ? { work: r.keep } : {}) };
+              const e: Entry = { name: this.uniqueName(lemma.name), ns: 'OSO', signature: lemma.signature, author: i, public: false, round, uses: r.uses.filter((u) => !d.isFree(u)), ...(r.needs ? { needs: r.needs.filter((u) => !d.isFree(u)) } : {}), ...(trivial ? { trivial } : {}), ...(r.keep ? { work: r.keep } : {}) };
               e.size = d.size(lemma.proof);
               if (known) e.known = true;
               this.library.push(e);
@@ -891,7 +897,7 @@ ${last.length && !this.opts.plainPlanner ? `Last round:\n${last.join('\n')}\n\n`
     if (made) made.cost = counted;
     const a: Action = {
       round, agent: i, model, kind, target, name: lemma?.name, signature: lemma?.signature, ok, reason: reason || (ok ? undefined : 'not accepted'),
-      ...(made ? { entry: made.name, uses: made.uses } : {}),
+      ...(made ? { entry: made.name, uses: made.uses, ...(made.needs ? { needs: made.needs } : {}) } : {}),
       turns: transcript.length, usage, cost: counted, ...(coordCost ? { coordCost, coordUsage } : {}), spentAfter: this.spent[i], ...(servedBy.length ? { servedBy } : {}), transcript, t: Date.now(),
     };
     this.actions.push(a);
@@ -1066,7 +1072,7 @@ export function citable(actions: Action[], opts: Pick<CommunityOptions, 'rules' 
   const give = (lab: number, name: string) => { if (has[lab] && !has[lab].has(name)) { has[lab].add(name); out[lab].push(name); } };
   const publish = (name: string) => { if (!open.has(name)) { open.add(name); out.forEach((_, lab) => give(lab, name)); } };
   const bundle = (a: Action, seen = new Set<string>()) => {
-    for (const u of a.uses ?? []) { const b = byName.get(u.split('.').pop()!); if (b && b.agent === a.agent && !seen.has(b.entry!)) { seen.add(b.entry!); bundle(b, seen); } }
+    for (const u of a.needs ?? a.uses ?? []) { const b = byName.get(u.split('.').pop()!); if (b && b.agent === a.agent && !seen.has(b.entry!)) { seen.add(b.entry!); bundle(b, seen); } }
     publish(a.entry!);
   };
   const atOnceAll = atOnce(opts.rules) && opts.publishing !== 'choose';
@@ -1232,8 +1238,8 @@ export function stats(r: CommunityResult) {
     citedLater: (() => { const cited = new Set(r.library.flatMap((e) => e.uses)); return firstProofs(r.library).filter((e) => !e.target && !e.conjecture && !e.trivial && cited.has(`${e.ns}.${e.name}`)).length; })(),
     builtOnOthers: firstProofs(r.library).filter((e) => e.uses.some((u) => { const x = r.library.find((y) => `${y.ns}.${y.name}` === u); return x && x.author !== e.author; })).length,
     deepestTarget: deepest,
-    /** Value gained: the prizes of the targets solved (4 at depth 1, doubling with each level). */
-    value: [...solved].reduce((a, id) => a + 4 * 2 ** ((domainFor(r.opts).tasks.find((t) => t.publicId === id)?.depth ?? 1) - 1), 0),
+    /** Value gained: the bounties of the targets solved, by the same rule as the payouts (bountyOf). */
+    value: (() => { const dom = domainFor(r.opts); return [...solved].reduce((a, id) => { const t = dom.tasks.find((x) => x.publicId === id); return a + (t ? bountyOf(dom, t) : 0); }, 0); })(),
     spent: r.actions.reduce((a, x) => a + costOf(x), 0),
     budget: r.opts.budget * r.opts.agents.length,
     actions: r.actions.length,

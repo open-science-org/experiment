@@ -25,10 +25,12 @@ Under OSO a target's bounty flows back to the functions it used, and on down; ea
 
 | Rule | What it does | Why |
 | --- | --- | --- |
-| **Uses from real calls** (all sets) | a function counts as used only if the code names it **and** it ran while the hidden tests (or a helper's examples) ran; the runner traces the calls | a name in dead code earned flow-back |
+| **Uses from real calls** (all sets) | a function counts as used only if the code names it **and** calls it from its own body while the hidden tests (or a helper's examples) run, or hands it on (names it other than in a call) and it ran; the runner traces who calls whom | a name in dead code earned flow-back |
 | **Wrappers pass through** (all sets) | a used function whose body is only `return f(args)` (plain names, keyword names or literals as arguments) takes no share: its user counts as using `f` | a one-line wrapper around another lab's hub took 20% of all that passed through it |
 | **Tiny functions fold** (`foldUnder` in set.json; sql: 30) | a used function with fewer code tokens than that is not counted as used: its share goes to the other functions used, or stays with the user; what the tiny function itself uses is counted instead | in a stand-in sql run the top earner under OSO was `is_token`, a one-line helper (11% of all value) |
 | **Equal bounties** (`bounty` in set.json; sql: 100) | every target pays the same | a bounty of 4 · 2^(depth − 1) gave the deepest sql target 64× the shallowest, though the work is in the hubs |
+
+**Two lists per result (since 2026-12-10).** The rules above make the reward list (`uses`). What the code needs in order to run is a second list (`needs`): every library function its code names, wrapper, tiny or uncalled. Publishing follows `needs`: under traditional rules a solved target goes public with everything of its author's that it names, and so on down. Before this fix publishing followed the reward list, so a published function could call a private one and fail for every other lab (this held traditional back in code-sql-haiku-2). A helper's reward list comes from its own docstring examples: a function it calls only on inputs the examples never reach earns nothing from it.
 
 These are changes to the reward rule for code runs only; Lean runs are unchanged. Every code run's summary says so among its caveats. Value still collects in the leaves of a hub (in the sql stand-in run, `skip_blank`, part of the tokenizer, is a top earner), so results report earnings per hub with its parts.
 

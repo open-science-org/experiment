@@ -38,7 +38,7 @@ const show = (v: unknown) => { const s = JSON.stringify(v); return s.length > 16
 
 let runnerDir: string | undefined;
 /** Runs one job in the sandbox and returns the runner's answer; a job that does not finish in time is refused. */
-export function runSandboxed(job: { source: string; function: string; cases?: unknown[][]; examples?: boolean }, seconds = 10): Promise<{ refused?: string[]; results?: Outcome[]; examples?: [string, boolean][]; called?: string[] }> {
+export function runSandboxed(job: { source: string; function: string; cases?: unknown[][]; examples?: boolean }, seconds = 10): Promise<{ refused?: string[]; results?: Outcome[]; examples?: [string, boolean][]; called?: string[]; edges?: [string, string][] }> {
   // The runner is copied outside the user's folders once: inside the sandbox those cannot be read.
   if (!runnerDir) { runnerDir = realpathSync(mkdtempSync(join(tmpdir(), 'oso-code-'))); writeFileSync(join(runnerDir, 'runner.py'), readFileSync(join(CODE_DIR, 'runner.py'))); }
   const dir = runnerDir;
@@ -68,13 +68,15 @@ export const mentions = (code: string, name: string) =>
   new RegExp(`(?<![\\w.])${name}(?!\\w)`).test(code.replace(/"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|#[^\n]*/g, ''));
 
 /** Code tokens in a function body (names, numbers and symbols; comments not counted). */
-export const codeSize = (body: string) => body.replace(/#[^\n]*/g, '').match(/[A-Za-z_]\w*|\d+|[^\s\w]/g)?.length ?? 0;
+export const codeSize = (body: string) => uncommented(body).match(/[A-Za-z_]\w*|\d+|[^\s\w]/g)?.length ?? 0;
+/** Code without its comments; a # inside a string is not a comment. */
+export const uncommented = (code: string) => code.replace(/("""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|#[^\n]*/g, (_m, text: string | undefined) => text ?? '');
 
 /** The function a body only hands its work to, or null: a body that is one `return f(a, b, ...)` whose arguments
  *  are plain names, keyword names or literals (a wrapper: the same function, renamed or with its arguments moved). */
 export function wraps(body: string): string | null {
-  const code = body.replace(/#[^\n]*/g, '').trim();
-  const m = /^return\s+([A-Za-z_]\w*)\s*\(([^()]*)\)$/.exec(code);
+  const code = uncommented(body).trim();
+  const m = /^return\s+([A-Za-z_]\w*)\s*\(([^()]*?),?\s*\)$/.exec(code);
   if (!m) return null;
   const simple = /^\s*(?:[A-Za-z_]\w*\s*=\s*)?(?:[A-Za-z_]\w*|-?\d+|"[^"\\]*"|'[^'\\]*')\s*$/;
   return !m[2].trim() || m[2].split(',').every((a) => simple.test(a)) ? m[1] : null;
@@ -86,12 +88,17 @@ export function wraps(body: string): string | null {
  * passes its share on: a wrapper (see `wraps`) to the function it wraps, and, when `foldUnder` is set, a function
  * whose body has fewer code tokens than that to the functions it uses in turn (none: its share stays with the user).
  */
-export function usesOf(source: string, library: Citable[], called: Set<string>, foldUnder?: number): string[] {
+export function usesOf(source: string, library: Citable[], called: Set<string>, foldUnder?: number, edges?: Set<string>): string[] {
   const out = new Set<string>();
+  // With the runner's call pairs (`edges`, "caller>callee"): a function uses another when it calls it from its own
+  // body, or names it other than in a call (hands it on) and it ran. So a name in dead code earns nothing even if
+  // some other function called it during the tests.
+  const handsOn = (code: string, name: string) => new RegExp(`(?<![\\w.])${name}(?!\\w)(?!\\s*\\()`).test(uncommented(code).replace(/"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/g, ''));
+  const ran = (code: string, self: string | undefined, name: string) => (edges ? edges.has(`${self}>${name}`) || (handsOn(code, name) && called.has(name)) : called.has(name));
   const transparent = (work: string) => { const body = splitDef(work)?.proof ?? ''; return wraps(body) !== null || (!!foldUnder && codeSize(body) < foldUnder); };
   const visit = (code: string, self: string | undefined, seen: Set<string>) => {
     for (const c of library) {
-      if (c.short === self || seen.has(c.short) || !called.has(c.short) || !mentions(code, c.short)) continue;
+      if (c.short === self || seen.has(c.short) || !mentions(code, c.short) || !ran(code, self, c.short)) continue;
       seen.add(c.short);
       if (c.work && transparent(c.work)) visit(c.work, c.short, seen);
       else out.add(c.name);
@@ -100,6 +107,10 @@ export function usesOf(source: string, library: Citable[], called: Set<string>, 
   visit(source, splitDef(source)?.name, new Set());
   return [...out];
 }
+
+/** What a piece of code needs in order to run: every library function it names, called or not, wrapper or not.
+ *  Publishing follows this list (nothing public may rest on something private); rewards follow `usesOf`. */
+export const needsOf = (source: string, library: Citable[]): string[] => { const self = splitDef(source)?.name; return library.filter((c) => c.short !== self && mentions(source, c.short)).map((c) => c.name); };
 
 /** maxSize: the most code tokens a function's body may have; unset, the set's own limit (set.json maxSize), if any. */
 export function codeDomain(set = 'tiny', maxSize?: number): Domain<CodeTask> {
@@ -140,12 +151,14 @@ export function codeDomain(set = 'tiny', maxSize?: number): Domain<CodeTask> {
   /** The module a submission runs in: every library function it may call, under the name the library shows, then itself. */
   const moduleOf = (source: string, library: Citable[]) => [...library.filter((c) => c.work).map((c) => renamed(c.work!, c.short)), source].join('\n\n');
   // What it uses: named and called while it ran (see usesOf); tiny functions fold into their users when the set says so.
-  const called = (source: string, library: Citable[], r: { called?: string[] }) => usesOf(source, library, new Set(r.called ?? []), meta.foldUnder);
+  const called = (source: string, library: Citable[], r: { called?: string[]; edges?: [string, string][] }) => usesOf(source, library, new Set(r.called ?? []), meta.foldUnder, r.edges && new Set(r.edges.map(([a, b]) => `${a}>${b}`)));
   const refusedOr = (r: { refused?: string[] }): string[] | null => (r.refused ? r.refused.map((x) => `Not run: ${x}.`) : null);
 
   return {
     id: 'code',
     bounty: meta.bounty,
+    // In Python a library function is called by its bare name, not by its namespaced one.
+    citeName: (name) => name.split('.').pop()!,
     tasks,
     // A target in plain words: the first sentence of its docstring.
     plain: (publicId) => { const t = tasks.find((x) => x.publicId === publicId); const doc = /"""([\s\S]*?)"""/.exec(t?.signature ?? '')?.[1] ?? ''; return t ? `${t.short}: ${doc.split(/\n\s*\n/)[0].replace(/\s+/g, ' ').trim()}` : ''; },
@@ -210,7 +223,7 @@ ${o.conjectureBounty !== undefined ? `- To solve a posted conjecture, start your
         const lines = wrong.slice(0, 3).map((c) => `${task.short}(${c.args.map(show).join(', ')}) ${!c.got ? 'gave no answer' : 'error' in c.got ? `raised ${c.got.error}` : `returned ${show(c.got.ok)}`}${'error' in c.want ? ', but it should raise an error' : c.got && 'error' in c.got ? ', but it should return a value' : ''}`);
         return { ok: false, errors: [`Failed ${wrong.length} of ${cases.length} hidden tests. For example:\n${lines.join('\n')}`], uses: [] };
       }
-      return { ok: true, errors: [], uses: called(work, library, r), keep: work };
+      return { ok: true, errors: [], uses: called(work, library, r), needs: needsOf(work, library), keep: work };
     },
     checkWritten: async (w, library): Promise<Checked> => {
       const long = tooLong(w);
@@ -222,7 +235,7 @@ ${o.conjectureBounty !== undefined ? `- To solve a posted conjecture, start your
       const ex = r.examples ?? [], bad = ex.filter(([, ok]) => !ok);
       if (ex.length < 2) return { ok: false, errors: [`The docstring needs at least two example lines of the form ${w.name}(arguments) == value; found ${ex.length}.`], uses: [] };
       if (bad.length) return { ok: false, errors: [`${bad.length} of the docstring's ${ex.length} examples do not hold:\n${bad.slice(0, 3).map(([line]) => line).join('\n')}`], uses: [] };
-      return { ok: true, errors: [], uses: called(source, library, r), keep: source };
+      return { ok: true, errors: [], uses: called(source, library, r), needs: needsOf(source, library), keep: source };
     },
     // Not screened yet: any helper whose examples hold counts as new.
     trivial: async () => false,
