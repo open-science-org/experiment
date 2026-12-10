@@ -188,7 +188,8 @@ ${o.conjectureBounty !== undefined ? `- To solve a posted conjecture, start your
     parseWritten: splitDef,
     writtenError: () => 'Give one whole function: def <name>(<parameters>): then its docstring and its body.',
     answerBody: (code) => code,
-    size: codeSize,
+    // The body only: a whole function (a target is kept whole) is measured without its def line and docstring.
+    size: (work) => codeSize(splitDef(work)?.proof ?? work),
 
     checkAnswer: async (statement, work, library): Promise<Checked> => {
       const task = tasks.find((t) => t.short === statement.short);
