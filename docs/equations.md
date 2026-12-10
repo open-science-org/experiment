@@ -62,6 +62,7 @@ Grouped by what they belong to, in the order of the sections below. A hat marks 
 | --- | --- | --- |
 | $i$ | an agent | 12 agents |
 | $s_i$ | skill | 1 (explorer 0.5) |
+| $s^{\text{lemma}}_i$ | extra skill factor on ideas that are not posted targets (weak labs: below 1) | 1 |
 | $\pi_{i,x}$ | chance agent $i$'s attempt at $x$ works | |
 | $n^{\text{fail}},\ \lambda$ | failed attempts (optional learning), and how much others' public failures count | |
 
@@ -240,6 +241,12 @@ The chance that agent $i$'s try at $x$ works:
 $$\pi_{i,x} = \min(1,\ s_i \, p_x)$$
 
 A specialist's skill is $\times 1.6$ in its own area and $\times 0.4$ elsewhere; only the Lean problem set has areas, so on generated graphs this does not apply. An attempt costs $k_i$. A success on an idea someone else already published is a **duplicate** and earns nothing.
+
+**Strong and weak labs** (optional, from 2026-12-10). A posted target comes with its statement; a hidden lemma has to be found first. A weak lab is worse at the second: on an idea that is not a posted target its chance is also multiplied by $s^{\text{lemma}}_i$ (`lemmaSkill`, 1 by default, so nothing changes):
+
+$$\pi_{i,x} = \min(1,\ s_i \, s^{\text{lemma}}_i \, p_x) \quad \text{for } x \text{ not a posted target}$$
+
+With $s^{\text{lemma}} = 0.1$ a weak lab rarely proves a hub, but proves a posted target as well as a strong lab once it knows what the target rests on. Agents know their own chances when they choose (section 8). Money and rewards follow the same rules for every lab.
 
 *Example:* a cheap explorer ($s = 0.5$) attempting $x$: $\pi = 0.5 \times 0.18 = 0.09$, about one success in eleven attempts.
 
@@ -437,6 +444,7 @@ The AI-model tests use a third idea graph, **the Lean graph**, with the definiti
 $$w_{y \to x} = \frac{\text{size}_y}{\sum_{y' \to x} \text{size}_{y'}}$$
 
 - **Choices** (what to attempt, whether to pass) are the models' own, not the formulas of sections 8 and 9. Sharing is set by the rules: traditional publishes when an idea with a bounty is proved, OSO at once.
+- **Strong and weak labs** (`--labs strong,strong,weak,weak`): in the AI-model tests a lab's strength is its model, its reasoning effort and how many repairs it gets, and a stronger lab's turn costs more. In the simulation it is one number, $s^{\text{lemma}}_i$ (section 4), and every attempt costs the same. Money and rewards follow the same rules on both sides.
 - **ROI** is bounty value per dollar.
 
 What is still a stand-in or a guess: [the design: not yet measured](design.md#not-yet-measured).

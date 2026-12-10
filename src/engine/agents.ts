@@ -22,8 +22,9 @@ export function makeAgents(config: Scenario['agents'], areas: number, rng: Rng):
   return agents;
 }
 
-/** Skill of an agent in an area. */
-export function skillIn(agent: Agent, area: number, specialist: Scenario['agents']['specialist']): number {
-  if (agent.specialty === null) return agent.traits.skill;
-  return agent.traits.skill * (area === agent.specialty ? specialist.boost : specialist.penalty);
+/** Skill of an agent in an area; `lemma`: on an idea that is not a posted target, where lemmaSkill also counts. */
+export function skillIn(agent: Agent, area: number, specialist: Scenario['agents']['specialist'], lemma = false): number {
+  const s = agent.traits.skill * (lemma ? agent.traits.lemmaSkill ?? 1 : 1);
+  if (agent.specialty === null) return s;
+  return s * (area === agent.specialty ? specialist.boost : specialist.penalty);
 }

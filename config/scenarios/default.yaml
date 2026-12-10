@@ -30,14 +30,15 @@ attribution:
   noise: 0               # noise in the ledger's link weights (0 = exact, as in Lean)
 
 agents:
-  archetypes:            # traits of each archetype (see docs/simulator.md, section 2.2)
-    plain:      { skill: 1.0, conjecture: 1.0, cost: 1.0, horizon: 1.0,  risk: 0,    reuse: 1.0, sharing: 0,   gaming: 0,   specialist: false }
-    foundation: { skill: 1.0, conjecture: 0.7, cost: 1.0, horizon: 0.98, risk: 0.2,  reuse: 0.9, sharing: 0.5, gaming: 0,   specialist: false }
-    racer:      { skill: 1.0, conjecture: 0.5, cost: 1.0, horizon: 0.85, risk: -0.2, reuse: 0.6, sharing: 0,   gaming: 0,   specialist: false }
-    explorer:   { skill: 0.5, conjecture: 0.3, cost: 0.3, horizon: 0.95, risk: 0,    reuse: 0.8, sharing: 0.2, gaming: 0,   specialist: false }
-    specialist: { skill: 1.0, conjecture: 0.6, cost: 1.0, horizon: 0.95, risk: 0,    reuse: 0.8, sharing: 0.2, gaming: 0,   specialist: true }
-    freeRider:  { skill: 0.8, conjecture: 0.5, cost: 1.0, horizon: 0.9,  risk: 0,    reuse: 1.0, sharing: -1,  gaming: 0,   specialist: false }
-    gamer:      { skill: 0.8, conjecture: 0.3, cost: 0.5, horizon: 0.9,  risk: 0,    reuse: 0.8, sharing: 0,   gaming: 0.6, specialist: false }
+  archetypes:            # traits of each archetype (see docs/simulator.md, section 2.2). lemmaSkill: extra multiplier
+                         # on ideas that are not posted targets (1: none; below 1: a weak lab, docs/equations.md section 4)
+    plain:      { skill: 1.0, lemmaSkill: 1.0, conjecture: 1.0, cost: 1.0, horizon: 1.0,  risk: 0,    reuse: 1.0, sharing: 0,   gaming: 0,   specialist: false }
+    foundation: { skill: 1.0, lemmaSkill: 1.0, conjecture: 0.7, cost: 1.0, horizon: 0.98, risk: 0.2,  reuse: 0.9, sharing: 0.5, gaming: 0,   specialist: false }
+    racer:      { skill: 1.0, lemmaSkill: 1.0, conjecture: 0.5, cost: 1.0, horizon: 0.85, risk: -0.2, reuse: 0.6, sharing: 0,   gaming: 0,   specialist: false }
+    explorer:   { skill: 0.5, lemmaSkill: 1.0, conjecture: 0.3, cost: 0.3, horizon: 0.95, risk: 0,    reuse: 0.8, sharing: 0.2, gaming: 0,   specialist: false }
+    specialist: { skill: 1.0, lemmaSkill: 1.0, conjecture: 0.6, cost: 1.0, horizon: 0.95, risk: 0,    reuse: 0.8, sharing: 0.2, gaming: 0,   specialist: true }
+    freeRider:  { skill: 0.8, lemmaSkill: 1.0, conjecture: 0.5, cost: 1.0, horizon: 0.9,  risk: 0,    reuse: 1.0, sharing: -1,  gaming: 0,   specialist: false }
+    gamer:      { skill: 0.8, lemmaSkill: 1.0, conjecture: 0.3, cost: 0.5, horizon: 0.9,  risk: 0,    reuse: 0.8, sharing: 0,   gaming: 0.6, specialist: false }
   mix:                   # how many agents of each archetype (order matters for reproducibility)
     foundation: 3
     racer: 3

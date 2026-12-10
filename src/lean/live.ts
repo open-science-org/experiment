@@ -10,10 +10,11 @@
 import { execFile, execFileSync, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, openSync, readdirSync, readFileSync, realpathSync, rmdirSync, rmSync, statSync, unlinkSync, writeFileSync, copyFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import { atOnce, citable, coordOf, costOf, mintOf, type Action, type CommunityOptions } from './community.ts';
+import { atOnce, citable, coordOf, costOf, mintOf, type Action, type CommunityOptions, type CommunityResult } from './community.ts';
 import { ROOT } from '../paths.ts';
 import { EXPERIMENT_ANSWERS, EXPERIMENT_NAMES, EXPERIMENT_QUESTIONS } from './names.ts';
 import { osoLabel, osoParams } from './societies.ts';
+import { kindLines, statsByKind } from './labs.ts';
 import { statementKey } from './search.ts';
 import { LEAN_DIR } from './tasks.ts';
 import { domainFor } from '../domain.ts';
@@ -152,7 +153,8 @@ export function liveSnapshot(id: string, runs = RUNS) {
       firstOpts ??= opts;
       const actions = lines(join(dir, 'actions.jsonl')) as Action[];
       const result = join(dir, 'result.json');
-      const stopped = existsSync(result) ? (JSON.parse(readFileSync(result, 'utf8')) as { stopped?: string }).stopped : undefined;
+      const ended = existsSync(result) ? (JSON.parse(readFileSync(result, 'utf8')) as Partial<CommunityResult>) : undefined;
+      const stopped = ended?.stopped;
       const pause = stopped && /usage limit/.test(stopped) ? resetTime(stopped, statSync(result).mtimeMs) ?? { until: null, text: '' } : null;
       // Lab lemma -> the hidden steps it gives (scripts/match-steps.ts; empty until it has run).
       // Steps given by several lab lemmas together (second pass): reached when the last of them was proved.
@@ -216,6 +218,8 @@ export function liveSnapshot(id: string, runs = RUNS) {
         // Ended before its money or rounds ran out and before every target was proved: stopped by hand or by a usage limit.
         cut: existsSync(join(dir, 'stopped.json')) || !!stopped,
         round: Math.max(0, ...actions.map((a) => a.round)), spent, targets,
+        // Labs of different strength: results per kind of lab so far (earnings and money once the run has ended).
+        ...(opts.labKinds?.length ? { byKind: statsByKind({ opts, actions, library: [], spent: [], earnings: ended?.earnings ?? [], released: ended?.released, releases: ended?.releases } as CommunityResult, costOf) } : {}),
         lemmas: actions.filter((a) => a.kind === 'lemma' && a.ok).length, steps, lsteps, tests, provedAt,
         // Coordination the harness paid for (freeCoordination: searches), not in `spent`, at the same price.
         coord: actions.reduce((x, a) => x + coordOf(a), 0),
@@ -304,6 +308,8 @@ export function liveSnapshot(id: string, runs = RUNS) {
     about: first && {
       labs: first.agents.length, models: [...new Set(first.agents.map((m) => m.split('/').pop()!))], budget: first.budget,
       rounds: first.rounds, mayStop: first.mayStop !== false, repairs: first.repairs, hidden: all.length - tasks.length,
+      // Labs of different strength: each lab's kind (in lab order) and what each kind is, in words.
+      ...(first.labKinds?.length ? { labKinds: first.labKinds, kinds: kindLines(first) } : {}),
       areas: domain.about,
     },
     dag,
