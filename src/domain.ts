@@ -21,7 +21,7 @@ export interface DomainTask {
 export interface Citable { name: string; ns: string; short: string; signature: string; /** The result's own text, where a submission needs it to run (code; Lean cites by statement alone). */ work?: string }
 /** A new result as a lab wrote it: its name, statement, and the work that establishes it. */
 export interface Written { name: string; signature: string; proof: string }
-export interface Checked { ok: boolean; errors: string[]; /** Full names of the library results it used. */ uses: string[]; /** Text the library must keep with the result so later submissions can run with it. */ keep?: string }
+export interface Checked { ok: boolean; errors: string[]; /** Full names of the library results it used: the list rewards flow back along. */ uses: string[]; /** Full names of every library result it needs in order to run, when that is more than `uses` (code: wrappers and folded tiny functions earn nothing but must be there). Publishing follows this list. */ needs?: string[]; /** Text the library must keep with the result so later submissions can run with it. */ keep?: string }
 
 export interface Domain<T extends DomainTask = DomainTask> {
   id: string;
@@ -76,6 +76,8 @@ export interface Domain<T extends DomainTask = DomainTask> {
   size(work: string): number;
   /** Every target pays this bounty, whatever its depth. Unset: 4 · 2^(depth − 1), as in every run before 2026-12-09. */
   bounty?: number;
+  /** The name a library result goes by inside a piece of work, from its full name. Unset: the full name (Lean). */
+  citeName?: (name: string) => string;
 
   // --- Checking ---
   /** Does this work establish the posted statement, citing only the library given? */

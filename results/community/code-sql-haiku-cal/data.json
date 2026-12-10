@@ -43,7 +43,7 @@
     "citedLater": 51,
     "builtOnOthers": 0,
     "deepestTarget": 11,
-    "value": 26944,
+    "value": 2000,
     "spent": 0.7812699411118403,
     "budget": 4,
     "actions": 94,
@@ -60,7 +60,8 @@
     "neverPublished": 0,
     "earnings": [
      2000
-    ]
+    ],
+    "byKind": []
    }
   }
  ]

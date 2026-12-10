@@ -303,7 +303,7 @@ export function liveSnapshot(id: string, runs = RUNS) {
     checker: domain.checker,
     // The subject ('lean' or 'code'): the page picks its measures and words by it.
     subject: domain.id,
-    targets: tasks.map((t) => ({ id: t.publicId, depth: t.depth, bounty: 4 * 2 ** (t.depth - 1), area: t.area ?? '', text: domain.plain(t.publicId), statement: t.signature.replace(/\s+/g, ' ').trim() })),
+    targets: tasks.map((t) => ({ id: t.publicId, depth: t.depth, bounty: domain.bounty ?? 4 * 2 ** (t.depth - 1), area: t.area ?? '', text: domain.plain(t.publicId), statement: t.signature.replace(/\s+/g, ' ').trim() })),
     // Who the labs are and how a run goes, for the page's "About this run".
     about: first && {
       labs: first.agents.length, models: [...new Set(first.agents.map((m) => m.split('/').pop()!))], budget: first.budget,

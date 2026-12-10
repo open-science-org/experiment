@@ -43,7 +43,7 @@
     "citedLater": 104,
     "builtOnOthers": 6,
     "deepestTarget": 10,
-    "value": 10560,
+    "value": 1400,
     "spent": 2.0175007804752676,
     "budget": 2,
     "actions": 213,
@@ -63,7 +63,8 @@
      200,
      1000,
      0
-    ]
+    ],
+    "byKind": []
    }
   },
   {
@@ -85,7 +86,7 @@
     "citedLater": 63,
     "builtOnOthers": 77,
     "deepestTarget": 11,
-    "value": 26944,
+    "value": 2000,
     "spent": 1.8107126925540846,
     "budget": 2,
     "actions": 188,
@@ -105,7 +106,8 @@
      700,
      500,
      300
-    ]
+    ],
+    "byKind": []
    }
   },
   {
@@ -127,7 +129,7 @@
     "citedLater": 54,
     "builtOnOthers": 68,
     "deepestTarget": 11,
-    "value": 26944,
+    "value": 2000,
     "spent": 1.9646423499776795,
     "budget": 2,
     "actions": 184,
@@ -147,7 +149,8 @@
      372.3117220614303,
      859.8096597408273,
      271.22137314303046
-    ]
+    ],
+    "byKind": []
    }
   }
  ]

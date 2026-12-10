@@ -8,7 +8,8 @@ Job: {"source": the module's text, "function": the function under test,
       "examples": true to also run the `call == value` lines of the function's docstring}
 Result: {"refused": [reason, ...]} when the code is not allowed or does not load, otherwise
         {"results": [{"ok": value} | {"error": exception type}, ...], "examples": [[line, passed], ...],
-         "called": [names of the module's functions that ran while the cases and examples ran]}
+         "called": [names of the module's functions that ran while the cases and examples ran],
+         "edges": [[caller, callee], ...] the calls between the module's functions that happened}
 """
 import ast, copy, json, resource, sys
 
@@ -66,10 +67,17 @@ def main():
     if not callable(f):
         return {'refused': [f"no function named {job['function']}"]}
     # Which of the module's functions actually run: a use counts only if it is called, not merely named.
-    called = set()
+    # And from where: a pair (caller, callee) for each call made in a function's own body (a lambda or a
+    # comprehension inside it counts as that function).
+    called, edges = set(), set()
     def watch(frame, event, arg):
         if event == 'call' and frame.f_code.co_filename == 'lab' and not frame.f_code.co_name.startswith('<'):
             called.add(frame.f_code.co_name)
+            c = frame.f_back
+            while c is not None and c.f_code.co_filename == 'lab' and c.f_code.co_name.startswith('<'):
+                c = c.f_back
+            if c is not None and c.f_code.co_filename == 'lab':
+                edges.add((c.f_code.co_name, frame.f_code.co_name))
     sys.setprofile(watch)
     results = []
     for args in job.get('cases', []):
@@ -93,7 +101,7 @@ def main():
             except Exception:
                 examples.append([line, False])
     sys.setprofile(None)
-    return {'results': results, 'examples': examples, 'called': sorted(called)}
+    return {'results': results, 'examples': examples, 'called': sorted(called), 'edges': sorted(list(e) for e in edges)}
 
 
 if __name__ == '__main__':

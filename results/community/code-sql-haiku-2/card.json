@@ -2,7 +2,7 @@
  "id": "code-sql-haiku-2",
  "kind": "race",
  "date": "2026-12-10",
- "title": "Societies compared: targets proved for the money (code-sql-haiku-2)",
+ "title": "Coding, a SQL database in layers (small size: 20 targets, 82 functions of at most 200 code tokens), $0.50 a lab: traditional, shared library, OSO α 0.2, 4 Claude Haiku labs, one run each (Dec 9)",
  "ranAt": "2026-12-10T02:34:09.617Z",
  "design": {
   "question": "For the same agents, checker and money, does a community prove more targets when value flows back (OSO) than when results are only shared, or kept private until a target is proved?",

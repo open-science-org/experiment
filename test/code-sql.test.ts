@@ -255,3 +255,71 @@ test('size for flow-back: a whole function is measured by its body, without its 
   assert.equal(d.size(body), codeSize(body));
   assert.equal(d.size(whole), 4);
 });
+
+// --- Review fixes (2026-12-10): publishing follows what code needs to run, not the reward list; and smaller points.
+
+test('publishing follows what the code needs: a private wrapper under a solved target goes public with it (traditional)', { skip: !sandbox }, async () => {
+  const { Community } = await import('../src/lean/community.ts');
+  const com = new Community({ rules: 'traditional', agents: ['a', 'b'], budget: 1, rounds: 9, repairs: 0, alpha: 1, mint: 0, effort: 'low', knowledge: 'off', domain: 'code', problems: 'tiny' as never });
+  const d = codeDomain('tiny');
+  const add = async (author: number, code: string, target?: string) => {
+    const lib = com.checkLibrary(author);
+    const r = target ? await d.checkAnswer(d.tasks.find((t) => t.publicId === target)!, code, lib) : await d.checkWritten(d.parseWritten(code)!, lib);
+    assert.ok(r.ok, r.errors[0]);
+    const e = { name: target ? `target_${target}` : d.parseWritten(code)!.name, ns: 'tiny', signature: d.parseWritten(code)!.signature, author, public: false, round: 1, uses: r.uses, needs: r.needs, work: r.keep, ...(target ? { target } : {}) };
+    com.library.push(e as never);
+    return e;
+  };
+  // Lab 1 keeps everything private: the reference helpers, its own evaluator, a wrapper around it.
+  for (const short of ['skip_spaces', 'read_number', 'read_name', 'tokenize', 'precedence', 'expect', 'parse_expr', 'parse', 'apply_op', 'eval_tree']) await add(0, source(d, short));
+  await add(0, 'def helper(s: str, env: dict) -> int:\n    """The value of s.\n\n    helper("1 + 2", {}) == 3\n    helper("x", {"x": 4}) == 4\n    """\n    return eval_tree(parse(tokenize(s)), env)\n');
+  const wrap = await add(0, 'def wrap(s: str, env: dict) -> int:\n    """The value of s.\n\n    wrap("1 + 2", {}) == 3\n    wrap("x", {"x": 4}) == 4\n    """\n    return helper(s, env)\n');
+  const target = await add(0, 'def evaluate(s: str, env: dict) -> int:\n    return wrap(s, env) + 0\n', 'T4');
+  // The reward list passes through the wrapper; the list of what it needs to run names the wrapper.
+  assert.deepEqual(target.uses, ['tiny.helper']);
+  assert.deepEqual(target.needs, ['tiny.wrap']);
+  assert.deepEqual(com.checkLibrary(1).map((c) => c.short), [], 'nothing is public yet');
+  com.publishBundle(target as never, 1);
+  assert.ok((wrap as { public: boolean }).public, 'the wrapper is published with the target');
+  assert.ok(com.library.every((e) => e.public), 'and everything under it');
+  // Another lab can now call the target: nothing it rests on is missing.
+  const other = await d.checkWritten(d.parseWritten('def twice(s: str) -> int:\n    """Twice the value of s.\n\n    twice("1 + 2") == 6\n    twice("5") == 10\n    """\n    return 2 * target_T4(s, {})\n')!, com.checkLibrary(1));
+  assert.ok(other.ok, other.errors[0]);
+  // The replay of who could cite what (citable) follows the same list.
+  const { citable } = await import('../src/lean/community.ts');
+  const acts = [{ agent: 0, ok: true, entry: 'helper', uses: [] }, { agent: 0, ok: true, entry: 'wrap', uses: ['tiny.helper'], needs: ['tiny.helper'] }, { agent: 0, ok: true, kind: 'target', entry: 'target_T4', uses: ['tiny.helper'], needs: ['tiny.wrap'] }];
+  assert.ok(citable(acts as never, { rules: 'traditional', agents: ['a', 'b'] })[1].includes('wrap'));
+});
+
+test('uses need the call to come from the function itself: a name in dead code earns nothing even if others call it', { skip: !sandbox }, async () => {
+  const d = codeDomain('tiny');
+  const t = d.tasks.find((x) => x.short === 'evaluate')!;
+  // read_number runs during the tests (tokenize calls it), but evaluate names it only in dead code.
+  const a = await d.checkAnswer(t, 'def evaluate(s: str, env: dict) -> int:\n    if len(s) < 0:\n        read_number(s, 0)\n    return eval_tree(parse(tokenize(s)), env)\n', library(d, ['evaluate']));
+  assert.ok(a.ok, a.errors[0]);
+  assert.deepEqual([...a.uses].sort(), ['tiny.eval_tree', 'tiny.parse', 'tiny.tokenize']);
+  // What it needs to run still lists every name in its code.
+  assert.deepEqual([...a.needs!].sort(), ['tiny.eval_tree', 'tiny.parse', 'tiny.read_number', 'tiny.tokenize']);
+  // A function handed on (not called here) counts when it ran.
+  const lib = [{ name: 's.hub', ns: 's', short: 'hub', signature: '(x)', work: 'def hub(x):\n    return x\n' }, { name: 's.each', ns: 's', short: 'each', signature: '(f, xs)', work: 'def each(f, xs):\n    return [f(x) for x in xs]\n' }];
+  assert.deepEqual(usesOf('def t(xs):\n    return each(hub, xs)\n', lib, new Set(['hub', 'each']), undefined, new Set(['t>each', 'each>hub'])).sort(), ['s.each', 's.hub']);
+  assert.deepEqual(usesOf('def t(xs):\n    if False:\n        hub(1)\n    return each(len, xs)\n', lib, new Set(['hub', 'each']), undefined, new Set(['t>each', 'u>hub'])), ['s.each']);
+});
+
+test('small points: a wrapper with a trailing comma, a # inside a string, name repair in code, the value of a run', async () => {
+  assert.equal(wraps('    return helper(x,)'), 'helper');
+  assert.equal(wraps('    return helper(x, y , )  # same'), 'helper');
+  assert.equal(codeSize('    return "a # b" + x  # note'), codeSize('    return "a # b" + x'));
+  assert.equal(codeSize('    return "a # b" + x'), 8);
+  assert.equal(wraps('    return helper("#", x)'), 'helper');
+  // Name repair: Python code gets the bare name, Lean the namespaced one.
+  const { resolutions } = await import('../src/lean/lookup.ts');
+  const known = [{ name: 'OSO.tokenize_aux', statement: '(s)', own: false }];
+  const errors = ["Not run: the code does not load: NameError: name 'Tokenize_aux' is not defined."];
+  assert.equal(resolutions('    return Tokenize_aux(s)', errors, known, 3, codeDomain('tiny').citeName)[0].code, '    return tokenize_aux(s)');
+  assert.equal(resolutions('    return Tokenize_aux(s)', errors, known)[0].code, '    return OSO.tokenize_aux(s)');
+  // A run's value uses the same bounty rule as its payouts.
+  const { bountyOf } = await import('../src/lean/community.ts');
+  assert.equal(bountyOf({ bounty: 100 }, { depth: 11 }), 100);
+  assert.equal(bountyOf({}, { depth: 3 }), 16);
+});
