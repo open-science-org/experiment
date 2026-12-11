@@ -771,7 +771,7 @@ OSO α 0.2 minus sharing only:
 
 **What it means for the first real run.** With identical labs the simulation predicts no difference between sharing only and OSO on nt3, so that run would most likely repeat what QR showed (4ae, 4ag). The prediction that separates them is: labs of different strength (`--labs`), money following earnings (`--follow 0.5 --epoch 4`), sharing only against OSO α 0.2, with traditional as the baseline. The mix with one strong lab shows the larger predicted gap. Its control is the same labs with `--follow 0 --epoch 4`, where the simulation predicts OSO equal or a little worse.
 
-## 4ag. Coding, sql set, medium and full sizes: one lab alone (calibration, one run each, 2026-12-10)
+## 4ai. Coding, sql set, medium and full sizes: one lab alone (calibration, one run each, 2026-12-10)
 
 Summaries: medium [first](../results/community/code-sql40-haiku-cal/summary.md), [may not stop](../results/community/code-sql40-haiku-cal2/summary.md); full [first](../results/community/code-sql70-haiku-cal/summary.md), [may not stop](../results/community/code-sql70-haiku-cal2/summary.md). One Claude Haiku lab alone, to set the money per lab for the size ladder. **One run each: rough numbers.**
 
