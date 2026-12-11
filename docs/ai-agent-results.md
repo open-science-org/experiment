@@ -771,6 +771,22 @@ OSO α 0.2 minus sharing only:
 
 **What it means for the first real run.** With identical labs the simulation predicts no difference between sharing only and OSO on nt3, so that run would most likely repeat what QR showed (4ae, 4ag). The prediction that separates them is: labs of different strength (`--labs`), money following earnings (`--follow 0.5 --epoch 4`), sharing only against OSO α 0.2, with traditional as the baseline. The mix with one strong lab shows the larger predicted gap. Its control is the same labs with `--follow 0 --epoch 4`, where the simulation predicts OSO equal or a little worse.
 
+## 4ag. Coding, sql set, medium and full sizes: one lab alone (calibration, one run each, 2026-12-10)
+
+Summaries: medium [first](../results/community/code-sql40-haiku-cal/summary.md), [may not stop](../results/community/code-sql40-haiku-cal2/summary.md); full [first](../results/community/code-sql70-haiku-cal/summary.md), [may not stop](../results/community/code-sql70-haiku-cal2/summary.md). One Claude Haiku lab alone, to set the money per lab for the size ladder. **One run each: rough numbers.**
+
+| Run | Size | Offered | Spent | Targets | How it ended |
+| --- | --- | --- | --- | --- | --- |
+| code-sql40-haiku-cal | medium (40) | $3 | $1.30 | 9 | the lab passed |
+| code-sql40-haiku-cal2 | medium (40) | $1.70, may not stop | $1.70 | 31 | money spent |
+| code-sql70-haiku-cal | full (70) | $3 | $0.20 | 11 | the lab passed |
+| code-sql70-haiku-cal2 | full (70) | $2.75, may not stop | $2.75 | 12 | money spent |
+
+- **Medium, the run that kept going:** tokens done by $0.10, expressions by $1.35, one-table queries by $1.45; grouping 7 of 10 and changing data 4 of 10 at $1.70. One lab needs more than $1.70 for the medium size (the small size took $0.78).
+- **A lab left free to stop, stops:** both first runs passed with most of the money left, as the labs did at $0.30 in 4af. Calibrations and comparisons on these sets need `--may-stop no`.
+- **A trap in the bigger sets:** with every target paying the same, a lab goes for targets that look cheap. `uses_aggregate` and `statement_kind` look like token tasks but must refuse text that is not a valid expression or statement, which needs the whole parser. In the full run 42 of 71 failed turns went to the first and 18 to the second, and the lab never tried the expression parser: 12 of 70 for $2.75. The full size's cost for one lab is still not known.
+- **Runs differ a lot:** the two medium runs got 9 and 31 targets.
+
 ## 5. Is the test setup sound? (harness checks)
 
 | Check | Result |
