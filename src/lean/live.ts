@@ -394,6 +394,15 @@ const dropLock = (lock: string) => { rmSync(join(lock, 'pid'), { force: true });
 // A push gives up after about 30 seconds without the network (a Mac waking briefly from sleep), so it cannot hold the lock.
 const NET = ['-c', 'core.sshCommand=ssh -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=2', '-c', 'http.lowSpeedLimit=1000', '-c', 'http.lowSpeedTime=20'];
 
+/** The ids of pages taken off the Live page's list (removed.json in the live checkout). */
+export const removedPages = (live: string): string[] => { try { return JSON.parse(readFileSync(join(live, 'removed.json'), 'utf8')); } catch { return []; } };
+/** Takes pages off the list for good: deletes them and records their ids, so no other copy's push brings them back. */
+export function removePages(live: string, ids: string[]) {
+  if (!ids.length) return;
+  writeFileSync(join(live, 'removed.json'), JSON.stringify([...new Set([...removedPages(live), ...ids])].sort()) + '\n');
+  for (const g of ids) rmSync(join(live, 'experiments', `${g}.json`), { force: true });
+}
+
 /** Writes experiment `id`'s snapshot and the index to the `live` branch and pushes that branch only (one commit,
  *  replaced each time; master is never touched). The branch has one checkout, `.live` in the main folder, shared by
  *  every stream on this machine whichever worktree it runs in, with one lock. Returns what it pushed; throws on failure. */
@@ -422,11 +431,16 @@ export async function pushLive(id: string, { repo = ROOT, runs = RUNS }: { repo?
         const theirs = await sh('git', ['show', `origin/live:${f}`], live), at = (t: string) => { try { return Number(JSON.parse(t).updatedAt) || 0; } catch { return 0; } };
         if (!existsSync(join(live, f)) || at(theirs) > at(readFileSync(join(live, f), 'utf8'))) writeFileSync(join(live, f), theirs);
       }
+      // Pages taken off the list stay off: removed.json names them, here and on the branch, and both lists are joined.
+      const theirGone = await sh('git', ['show', 'origin/live:removed.json'], live).then((t) => JSON.parse(t) as string[], () => []);
+      const gone = [...new Set([...removedPages(live), ...theirGone])].filter((g) => g !== id).sort();
+      if (gone.length) writeFileSync(join(live, 'removed.json'), JSON.stringify(gone) + '\n');
+      for (const g of gone) rmSync(join(live, 'experiments', `${g}.json`), { force: true });
     seen = (await sh('git', ['rev-parse', 'origin/live'], live)).trim();
     }, () => { /* no such branch yet, or no network */ });
     writeFileSync(join(live, 'experiments', `${id}.json`), JSON.stringify(snap) + '\n');
     // Pieces streamed under their own ids before (runs before 2026-12-06) go: this file shows them.
-    for (const p of snap.pieces) if (existsSync(join(live, 'experiments', `${p}.json`))) unlinkSync(join(live, 'experiments', `${p}.json`));
+    removePages(live, snap.pieces.filter((p): p is string => !!p && existsSync(join(live, 'experiments', `${p}.json`))));
     writeIndex(live);
     await sh('git', ['add', '-A', '.'], live);
     const head = await sh('git', ['rev-parse', '-q', '--verify', 'HEAD'], live).then(() => true, () => false);

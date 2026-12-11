@@ -135,7 +135,13 @@ test('a push writes the live branch only, in the shared checkout, and lets go of
     await pushLive(id, { repo });
     assert.ok(git(remote, 'ls-tree', '-r', '--name-only', 'live').split('\n').includes('experiments/elsewhere.json'), 'the other copy\'s experiment is kept');
     assert.equal(git(remote, 'rev-list', '--count', 'live'), '1');
-    rmSync(join(repo, '.live', 'experiments', 'elsewhere.json'));
+    // A page taken off the list stays off, though the other copy still has it and pushes it again.
+    const { removePages } = await import('../src/lean/live.ts');
+    removePages(join(repo, '.live'), ['elsewhere']);
+    await pushLive(id, { repo });
+    git(other, 'push', '-q', '-f', 'origin', 'live');
+    await pushLive(id, { repo });
+    assert.ok(!git(remote, 'ls-tree', '-r', '--name-only', 'live').split('\n').includes('experiments/elsewhere.json'), 'a removed page does not come back');
     const run = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 1500)']);
     const lines: string[] = [];
     assert.equal(await streamLive(id, { every: 1, parent: run.pid, log: (l) => lines.push(l), repo }), 0);
