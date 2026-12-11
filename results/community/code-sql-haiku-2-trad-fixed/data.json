@@ -1,0 +1,71 @@
+{
+ "id": "code-sql-haiku-2-trad-fixed",
+ "k": 2,
+ "counted": [
+  "T1",
+  "T2",
+  "T3",
+  "T4",
+  "T5",
+  "T6",
+  "T7",
+  "T8",
+  "T9",
+  "T10",
+  "T11",
+  "T12",
+  "T13",
+  "T14",
+  "T15",
+  "T16",
+  "T17",
+  "T18",
+  "T19",
+  "T20"
+ ],
+ "runs": [
+  {
+   "society": "traditional",
+   "rep": 1,
+   "runId": "code-sql-haiku-2-trad-fixed-r1-traditional",
+   "stats": {
+    "rules": "traditional",
+    "targetsSolved": 14,
+    "countedSolved": 14,
+    "counted": 20,
+    "conjecturesProved": 0,
+    "sharedAtOnce": 0,
+    "sharedOfChosen": null,
+    "chosen": 0,
+    "chosenShared": 0,
+    "noChoice": 0,
+    "lemmaSize": 105.48387096774194,
+    "citedLater": 91,
+    "builtOnOthers": 20,
+    "deepestTarget": 10,
+    "value": 1400,
+    "spent": 2.0115556729584516,
+    "budget": 2,
+    "actions": 211,
+    "lemmasAccepted": 155,
+    "lemmasDuplicate": 0,
+    "targetsDuplicate": 11,
+    "replies": 376,
+    "repliesCutOff": 0,
+    "errors": 0,
+    "trivial": 0,
+    "failed": 31,
+    "plansUnusable": 0,
+    "published": 64,
+    "neverPublished": 116,
+    "earnings": [
+     100,
+     800,
+     100,
+     400
+    ],
+    "byKind": []
+   }
+  }
+ ]
+}
