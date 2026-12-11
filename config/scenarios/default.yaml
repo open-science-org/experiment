@@ -84,6 +84,7 @@ budget:
 behaviour:
   decider:
     kind: formula        # how agents decide (also: random); formula uses the settings below
+                         # formula also takes race: even (default) or skill, a check: a lab counts its chance of being first by skill
   policy:
     kind: softmax        # choose by expected value, with some randomness
     tau: 0.3             # temperature, relative to the best score

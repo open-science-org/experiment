@@ -40,6 +40,7 @@ Elementary number theory from the same numbers as the deep and QR sets, chapter 
 - **Public:** the gcd's definition ([Problems/NtDefs.lean](Problems/NtDefs.lean)) and the targets ([Problems/NtTargets.lean](Problems/NtTargets.lean)).
 - **Private, like QR's:** the reference proofs (`Reference/NT.lean`, which reuse the deep and QR proofs) and the map (`reference-dag-nt3.md`).
 - **Hubs:** two hidden lemmas that many targets rest on. Bézout feeds 6 targets, unique factorization 5.
+- **In the simulation:** what the rules predict on this tree, before any paid run: [results, section 4ah](../docs/ai-agent-results.md#4ah-before-the-nt3-runs-what-the-simulation-predicts-no-model-runs-2026-12-10).
 - **Later chapters** go below the first three, under the same names, so `nt5` and `nt8` will hold all of `nt3`.
 
 ```sh

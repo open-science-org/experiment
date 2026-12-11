@@ -39,10 +39,11 @@ function delay(s: State, r: number): number {
   return Math.max(1, s.sc.behaviour.roundsPerLevel * (mean - s.world.level[r]));
 }
 
-deciders.register('formula', {
-  description: 'Scores each frontier result by expected value under the rules (docs/simulator.md, section 2.5); behaviour.* sets its parameters',
-  defaults: {},
-  create: () => ({ s, perception }) => {
+deciders.register<{ race: string }>('formula', {
+  description: 'Scores each frontier result by expected value under the rules (docs/simulator.md, section 2.5); behaviour.* sets its parameters. race: even (default) or skill, a check: a lab counts its chance of being first by its skill against the others\', on everything the result would earn it',
+  defaults: { race: 'even' },
+  create: ({ race }) => ({ s, perception }) => {
+    if (race !== 'even' && race !== 'skill') throw new Error(`decider formula: race must be even or skill, not ${race}`);
     const { world, sc } = s;
     // Each agent's noisy perception of attribution value S and of the best bounty below each result.
     const S = attributionValue(world, s.share, sc.rules.mint, sc.rules.mintPerBit, s.share0);
@@ -60,12 +61,18 @@ deciders.register('formula', {
       const { alpha } = sc.rules;
       const t = s.agents[i].traits;
       const pi = Math.min(1, skillIn(s.agents[i], world.area[r], sc.agents.specialist, !world.isTarget[r]) * chanceOf(s, i, r));
-      const win = 1 / (1 + Math.max(0, s.rivalsAt[r] - 1));
+      // race 'skill' (a check, off by default): with rivals, the chance of being first is the lab's skill on this
+      // result over all labs' (a weak lab knows the strong ones will mostly get a hidden lemma first), and it
+      // counts for flow-back too, which only the first prover earns.
+      const bySkill = race === 'skill' && s.rivalsAt[r] > 1;
+      const mine = skillIn(s.agents[i], world.area[r], sc.agents.specialist, !world.isTarget[r]);
+      const win = bySkill ? mine / s.agents.reduce((a, b) => a + skillIn(b, world.area[r], sc.agents.specialist, !world.isTarget[r]), 0)
+        : 1 / (1 + Math.max(0, s.rivalsAt[r] - 1));
       const later = t.horizon ** delay(s, r);
       const bounty = world.isTarget[r] ? alpha * world.bounty[r] * win : 0;
       // A lemma is a stepping stone to a target the agent may win itself, under any rules.
       const step = later * alpha * seenDown[i][r] * win;
-      const flow = later * seenS[i][r];
+      const flow = later * seenS[i][r] * (race === 'skill' ? win : 1);
       const value = keep0(r) + bounty + step + flow;
       return { u: value * (pi - t.risk * Math.sqrt(pi * (1 - pi))), win, later };
     };

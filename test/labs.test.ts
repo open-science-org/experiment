@@ -15,6 +15,7 @@ import { RESULTS_DIR, ROOT } from '../src/paths.ts';
 import { skillIn } from '../src/engine/agents.ts';
 import { loadScenario } from '../src/engine/config.ts';
 import { traceRun } from '../src/engine/model.ts';
+import { t975 } from '../src/report/student.ts';
 
 test('labs: kinds give each lab its model, effort and repairs', () => {
   assert.deepEqual(LAB_KINDS.strong, { effort: 'high', repairs: 2 });
@@ -143,4 +144,34 @@ test('simulation: a weak lab (lemmaSkill below 1) rarely proves a hidden lemma b
   }
   assert.ok(lemmasWeak / lemmas < 0.25, `weak labs first proved ${lemmasWeak} of ${lemmas} hidden lemmas`);
   assert.ok(targetsWeak > 0, 'weak labs prove targets');
+});
+
+test('nt3 simulation: ranges use Student t, one run prints no range, and the four money rules are reported', () => {
+  // The 97.5% points of Student t (tables): 1, 2, 4, 9, 29 and 399 degrees of freedom.
+  for (const [df, t] of [[1, 12.706], [2, 4.303], [4, 2.776], [9, 2.262], [29, 2.045], [399, 1.966]]) assert.ok(Math.abs(t975(df) - t) < 0.001, `df ${df}`);
+  assert.ok(Number.isNaN(t975(0)));
+  const run = (seeds: string) => spawnSync(process.execPath, ['scripts/sim-nt3.ts', '--seeds', seeds, '--x', '300'], { cwd: ROOT, encoding: 'utf8' }).stdout;
+  const one = run('1');
+  assert.match(one, /\| Setup \| f 0\.5, 4 epochs \| f 0, 4 epochs \| all at the start \| equal, each round \|/);
+  const row = (text: string, name: string) => text.split('\n').find((l) => l.startsWith(`| ${name} |`))!;
+  assert.ok(!/\(/.test(row(one, 'Sharing only')), 'one run: no range');
+  assert.ok(!/\(/.test(row(one, 'OSO − sharing')), 'one run: no range on a gap');
+  const two = run('2');
+  assert.match(row(two, 'Sharing only'), /\(.* to .*\)/);
+});
+
+test('simulation: with fixed money the rules change results only through what labs choose; race skill is a check, off by default', () => {
+  const plain = loadScenario('nt3-tree').agents.archetypes.plain;
+  const mixed = (alpha: number, decider: Record<string, unknown>) => loadScenario('nt3-tree', { 'budget.X': 600, 'agents.archetypes.strong': plain, 'agents.archetypes.weak': { ...plain, lemmaSkill: 0.1 },
+    'agents.mix.plain': 0, 'agents.mix.strong': 2, 'agents.mix.weak': 2, 'budget.allocation': { kind: 'earnings-share', rho: 0, smoothing: 0.7, epochs: 1, release: 'epoch' },
+    'behaviour.decider': decider, rules: { alpha, visibility: { kind: 'immediate' } } });
+  const tries = (sc: ReturnType<typeof loadScenario>) => traceRun(sc, 3).events.filter((e) => e.k === 'attempt').map((e) => (e.k === 'attempt' ? `${e.a}:${e.x}:${e.ok}` : '')).join(' ');
+  // Labs that choose at random do the same at α 1 and α 0.2: flow-back moves money, and here money is fixed.
+  assert.equal(tries(mixed(1, { kind: 'random', publish: 1 })), tries(mixed(0.2, { kind: 'random', publish: 1 })));
+  // Labs that choose by expected value do not.
+  assert.notEqual(tries(mixed(1, { kind: 'formula' })), tries(mixed(0.2, { kind: 'formula' })));
+  // The default is race even; race skill changes what weak labs try.
+  assert.equal(tries(mixed(0.2, { kind: 'formula' })), tries(mixed(0.2, { kind: 'formula', race: 'even' })));
+  assert.notEqual(tries(mixed(0.2, { kind: 'formula' })), tries(mixed(0.2, { kind: 'formula', race: 'skill' })));
+  assert.throws(() => traceRun(mixed(0.2, { kind: 'formula', race: 'odd' }), 1), /race must be even or skill/);
 });
