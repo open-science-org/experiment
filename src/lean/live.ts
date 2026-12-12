@@ -403,10 +403,20 @@ export function removePages(live: string, ids: string[]) {
   for (const g of ids) rmSync(join(live, 'experiments', `${g}.json`), { force: true });
 }
 
+/** Whether the remote has a `live` branch: true, false (ls-remote says it has none: exit code 2), or null when that
+ *  cannot be told (no network). */
+const remoteHasLive = (cwd: string) => new Promise<boolean | null>((ok) =>
+  execFile('git', [...NET, 'ls-remote', '--exit-code', '--heads', 'origin', 'live'], { cwd, timeout: 60_000, killSignal: 'SIGKILL' }, (e) => ok(!e ? true : (e as NodeJS.ErrnoException & { code?: number }).code === 2 ? false : null)));
+
+/** How a push may replace the branch (2026-12-11): after a fetch, only if it is still what was fetched (a lease);
+ *  with no fetch, by force only when the remote has no branch yet; otherwise not at all, since a forced push would
+ *  wipe out pages another copy pushed that this checkout never took in. */
+export const pushMode = (fetched: boolean, remote: boolean | null): 'lease' | 'create' | 'stop' => (fetched ? 'lease' : remote === false ? 'create' : 'stop');
+
 /** Writes experiment `id`'s snapshot and the index to the `live` branch and pushes that branch only (one commit,
  *  replaced each time; master is never touched). The branch has one checkout, `.live` in the main folder, shared by
  *  every stream on this machine whichever worktree it runs in, with one lock. Returns what it pushed; throws on failure. */
-export async function pushLive(id: string, { repo = ROOT, runs = RUNS }: { repo?: string; runs?: string } = {}) {
+export async function pushLive(id: string, { repo = ROOT, runs = RUNS, fetchPause = 5000 }: { repo?: string; runs?: string; fetchPause?: number } = {}) {
   const main = (await sh('git', ['worktree', 'list', '--porcelain'], repo)).split('\n')[0].replace(/^worktree /, '');
   const live = join(main, '.live'), lock = join(main, '.live.lock');
   // The snapshot first, outside the lock: on a big run it is the slow part.
@@ -426,18 +436,24 @@ export async function pushLive(id: string, { repo = ROOT, runs = RUNS }: { repo?
     // pushed in between, fetch and merge again, so neither stream erases the other's page. Three tries.
     for (let attempt = 0; ; attempt++) {
     let seen = '';
-    await sh('git', [...NET, 'fetch', '-q', 'origin', '+live:refs/remotes/origin/live'], live).then(async () => {
+    // A failed fetch is tried again twice (a network blip); see pushMode for what happens if it still fails.
+    const fetch = async () => { for (let k = 0; k < 3; k++) { if (await sh('git', [...NET, 'fetch', '-q', 'origin', '+live:refs/remotes/origin/live'], live).then(() => true, () => false)) return; if (k < 2) await sleep(fetchPause); } throw new Error('fetch failed'); };
+    await fetch().then(async () => {
       for (const f of (await sh('git', ['ls-tree', '-r', '--name-only', 'origin/live', 'experiments/'], live)).split('\n').filter((f) => f.endsWith('.json') && f !== `experiments/${id}.json`)) {
         const theirs = await sh('git', ['show', `origin/live:${f}`], live), at = (t: string) => { try { return Number(JSON.parse(t).updatedAt) || 0; } catch { return 0; } };
         if (!existsSync(join(live, f)) || at(theirs) > at(readFileSync(join(live, f), 'utf8'))) writeFileSync(join(live, f), theirs);
       }
       // Pages taken off the list stay off: removed.json names them, here and on the branch, and both lists are joined.
       const theirGone = await sh('git', ['show', 'origin/live:removed.json'], live).then((t) => JSON.parse(t) as string[], () => []);
+      // The page this stream pushes is never taken off here, even if removed.json names it: a page still streaming
+      // stays on by design (taking off a running experiment's page would only last until its next push anyway).
       const gone = [...new Set([...removedPages(live), ...theirGone])].filter((g) => g !== id).sort();
       if (gone.length) writeFileSync(join(live, 'removed.json'), JSON.stringify(gone) + '\n');
       for (const g of gone) rmSync(join(live, 'experiments', `${g}.json`), { force: true });
     seen = (await sh('git', ['rev-parse', 'origin/live'], live)).trim();
-    }, () => { /* no such branch yet, or no network */ });
+    }, () => { /* no such branch yet, or no network: pushMode decides below */ });
+    const mode = pushMode(!!seen, seen ? true : await remoteHasLive(live));
+    if (mode === 'stop') throw new Error('could not fetch the live branch, so not pushing (a forced push could erase pages pushed from elsewhere)');
     writeFileSync(join(live, 'experiments', `${id}.json`), JSON.stringify(snap) + '\n');
     // Pieces streamed under their own ids before (runs before 2026-12-06) go: this file shows them.
     removePages(live, snap.pieces.filter((p): p is string => !!p && existsSync(join(live, 'experiments', `${p}.json`))));
@@ -445,7 +461,7 @@ export async function pushLive(id: string, { repo = ROOT, runs = RUNS }: { repo?
     await sh('git', ['add', '-A', '.'], live);
     const head = await sh('git', ['rev-parse', '-q', '--verify', 'HEAD'], live).then(() => true, () => false);
     await sh('git', ['commit', '-q', ...(head ? ['--amend'] : []), '-m', `live: ${id}`], live);
-    const pushed = await sh('git', [...NET, 'push', '-q', seen ? `--force-with-lease=live:${seen}` : '-f', 'origin', 'live'], live, 90_000).then(() => true, (e: Error) => { if (attempt < 2 && /stale info|rejected|fetch first|failed to push/i.test(e.message)) return false; throw e; });
+    const pushed = await sh('git', [...NET, 'push', '-q', mode === 'lease' ? `--force-with-lease=live:${seen}` : '-f', 'origin', 'live'], live, 90_000).then(() => true, (e: Error) => { if (attempt < 2 && /stale info|rejected|fetch first|failed to push/i.test(e.message)) return false; throw e; });
     if (pushed) break;
     }
   } finally { dropLock(lock); }

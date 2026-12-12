@@ -47,8 +47,8 @@ test('coding checks: wrong answers, answers written to the examples, and unsafe 
   assert.match(await refused('precedence', 'def precedence(op):\n    return ().__class__.__bases__\n'), /not allowed/);
   assert.match(await refused('precedence', 'def precedence(op):\n    import os\n    return 1\n'), /imports are not allowed/);
   assert.match(await refused('precedence', 'def prec(op):\n    return 1\n'), /must be named precedence/);
-  // A function that calls a helper the lab cannot see fails: the library is all it has.
-  assert.match(await refused('tokenize', source('tokenize'), library(['tokenize', 'read_name'])), /NameError/);
+  // A function that calls a helper the lab cannot see is refused before it runs, naming it: the library is all it has.
+  assert.match(await refused('tokenize', source('tokenize'), library(['tokenize', 'read_name'])), /Not run: tokenize calls read_name, but name 'read_name' is not defined/);
 });
 
 test('coding checks: a helper joins the library when its own examples hold', { skip: !sandbox }, async () => {

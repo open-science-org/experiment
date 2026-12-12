@@ -121,7 +121,7 @@ test('a push writes the live branch only, in the shared checkout, and lets go of
     const { pushLive } = await import('../src/lean/live.ts');
     process.env.GIT_CONFIG_GLOBAL = join(tmp, 'gitconfig');
     writeFileSync(process.env.GIT_CONFIG_GLOBAL, '[user]\n\tname = test\n\temail = test@example.com\n[commit]\n\tgpgsign = false\n');
-    assert.match(await pushLive(id, { repo }), /0 of 1 runs done|1 of 1 runs done/);
+    assert.match(await pushLive(id, { repo, fetchPause: 10 }), /0 of 1 runs done|1 of 1 runs done/);
     await pushLive(id, { repo });
     assert.equal(git(remote, 'rev-parse', 'master'), master, 'master untouched');
     assert.equal(git(remote, 'rev-list', '--count', 'live'), '1', 'one commit, replaced each time');
@@ -142,6 +142,13 @@ test('a push writes the live branch only, in the shared checkout, and lets go of
     git(other, 'push', '-q', '-f', 'origin', 'live');
     await pushLive(id, { repo });
     assert.ok(!git(remote, 'ls-tree', '-r', '--name-only', 'live').split('\n').includes('experiments/elsewhere.json'), 'a removed page does not come back');
+    // A fetch that keeps failing while the remote may have the branch: no push at all, never a forced one.
+    const before = git(remote, 'rev-parse', 'live');
+    git(join(repo, '.live'), 'remote', 'set-url', 'origin', join(tmp, 'nowhere.git'));
+    await assert.rejects(pushLive(id, { repo, fetchPause: 10 }), /not pushing/);
+    git(join(repo, '.live'), 'remote', 'set-url', 'origin', remote);
+    assert.equal(git(remote, 'rev-parse', 'live'), before, 'nothing pushed');
+    assert.ok(!existsSync(join(repo, '.live.lock')));
     const run = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 1500)']);
     const lines: string[] = [];
     assert.equal(await streamLive(id, { every: 1, parent: run.pid, log: (l) => lines.push(l), repo }), 0);
@@ -149,6 +156,14 @@ test('a push writes the live branch only, in the shared checkout, and lets go of
     assert.match(lines.at(-1)!, /stream ended/);
     assert.ok(!existsSync(join(repo, '.live.lock')));
   } finally { delete process.env.GIT_CONFIG_GLOBAL; rmSync(tmp, { recursive: true, force: true }); clean(); }
+});
+
+test('a push replaces the live branch only after a fetch, or by force when the remote has no branch yet', async () => {
+  const { pushMode } = await import('../src/lean/live.ts');
+  assert.equal(pushMode(true, true), 'lease');
+  assert.equal(pushMode(false, false), 'create');
+  assert.equal(pushMode(false, true), 'stop');
+  assert.equal(pushMode(false, null), 'stop');
 });
 
 test('a usage limit message gives the time it resets', () => {

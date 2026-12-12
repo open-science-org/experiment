@@ -32,6 +32,13 @@ Under OSO a target's bounty flows back to the functions it used, and on down; ea
 
 **Two lists per result (since 2026-12-10).** The rules above make the reward list (`uses`). What the code needs in order to run is a second list (`needs`): every library function its code names, wrapper, tiny or uncalled. Publishing follows `needs`: under traditional rules a solved target goes public with everything of its author's that it names, and so on down. Before this fix publishing followed the reward list, so a published function could call a private one and fail for every other lab (this held traditional back in code-sql-haiku-2). A helper's reward list comes from its own docstring examples: a function it calls only on inputs the examples never reach earns nothing from it.
 
+**Runner fixes (2026-12-11), after code-sql40-haiku-1 was void.**
+- **Errors carry their message:** a lab sees `raised NameError: name 'parse_or' is not defined`, not only `raised NameError`, and the library lookup can then offer close names. Tests that expect an error still match on its type only.
+- **A call to a name defined nowhere is refused before running:** if a submitted function (helper or target) calls a name that is not in the library, not a Python built-in and not bound in the function, it is not run, and the refusal names it. Before, a helper whose examples never reached such a call was accepted and broke every function built on it.
+- **Calls from a nested def count as the enclosing function's:** a nested def, a lambda or a comprehension inside a function is part of that function, so the function gets credit for the library functions they call.
+
+The simulation does not run code, so its rewards are unchanged.
+
 These are changes to the reward rule for code runs only; Lean runs are unchanged. Every code run's summary says so among its caveats. Value still collects in the leaves of a hub (in the sql stand-in run, `skip_blank`, part of the tokenizer, is a top earner), so results report earnings per hub with its parts.
 
 ## Safety

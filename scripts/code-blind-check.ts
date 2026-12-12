@@ -13,7 +13,7 @@
 // that asks for more than the text says.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { codeDomain, runSandboxed } from '../src/code/domain.ts';
+import { codeDomain, runSandboxed, sameOutcome, type Outcome } from '../src/code/domain.ts';
 
 const [cmd, set, where] = process.argv.slice(2);
 if (!set || !where || (cmd !== 'spec' && cmd !== 'score')) {
@@ -50,8 +50,7 @@ change a result: the unclear sentence or the missing rule, what you chose, and t
   const source = readFileSync(resolve(where), 'utf8');
   const tests = JSON.parse(readFileSync(join('code', set, 'tests.json'), 'utf8')) as Record<string, [unknown[], { ok?: unknown; error?: string }][]>;
   // The same comparison as the harness makes: the value as JSON carries it, or the kind of error.
-  const same = (got: { ok?: unknown; error?: string } | undefined, want: { ok?: unknown; error?: string }) =>
-    !!got && ('error' in want ? got.error === want.error : !('error' in got) && JSON.stringify(got.ok) === JSON.stringify(want.ok));
+  const same = (got: Outcome | undefined, want: Outcome) => !!got && sameOutcome(got, want);
   let failed = 0, total = 0;
   for (const t of posted) {
     const cases = tests[t.short];
