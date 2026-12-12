@@ -15,7 +15,7 @@ import { ROOT } from '../paths.ts';
 
 export const CODE_DIR = join(ROOT, 'code');
 export interface CodeTask extends DomainTask { /** The reference body (stand-in labs play it; labs never see it). */ reference: string }
-type Outcome = { ok: unknown } | { error: string };
+export type Outcome = { ok: unknown } | { error: string };
 
 /** One function's text in its parts: `def name` + signature (parameters, return type and docstring) + body. */
 export function splitDef(code: string): Written | null {
@@ -34,6 +34,10 @@ const renamed = (source: string, to: string) => {
   return from && from !== to ? source.replace(new RegExp(`(?<![\\w.])${from}(?!\\w)`, 'g'), to) : source;
 };
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+/** Whether a test outcome matches what it should be: an error matches on its type only (the runner adds the message,
+ *  "NameError: name 'x' is not defined"; the tests hold the type alone). */
+export const sameOutcome = (got: Outcome, want: Outcome) =>
+  'error' in got && 'error' in want ? got.error.split(':')[0] === want.error.split(':')[0] : same(got, want);
 const show = (v: unknown) => { const s = JSON.stringify(v); return s.length > 160 ? s.slice(0, 160) + '…' : s; };
 
 let runnerDir: string | undefined;
@@ -217,7 +221,7 @@ ${o.conjectureBounty !== undefined ? `- To solve a posted conjecture, start your
       const refused = refusedOr(r);
       if (refused) return { ok: false, errors: refused, uses: [] };
       const got = r.results ?? [];
-      const wrong = cases.map(([args, want], k) => ({ args, want, got: got[k] })).filter((c) => !c.got || !same(c.got, c.want));
+      const wrong = cases.map(([args, want], k) => ({ args, want, got: got[k] })).filter((c) => !c.got || !sameOutcome(c.got, c.want));
       if (wrong.length) {
         // What it was called with and what it did; what it should have given is not shown (the tests stay hidden).
         const lines = wrong.slice(0, 3).map((c) => `${task.short}(${c.args.map(show).join(', ')}) ${!c.got ? 'gave no answer' : 'error' in c.got ? `raised ${c.got.error}` : `returned ${show(c.got.ok)}`}${'error' in c.want ? ', but it should raise an error' : c.got && 'error' in c.got ? ', but it should return a value' : ''}`);
