@@ -1,0 +1,15 @@
+[
+ {
+  "id": "H-01", "name": "digits", "posted": false,
+  "statement": "digits(n) is the list of the decimal digits of a non-negative int n, most significant first: digits(305) == [3, 0, 5]",
+  "reference": "def digits(n):\n    return [int(c) for c in str(n)]",
+  "examples": [["digits(305)", [3, 0, 5]], ["digits(0)", [0]]]
+ },
+ {
+  "id": "T1", "name": "digit_sum", "uses": ["H-01"],
+  "title": "the sum of a number's digits",
+  "statement": "Write digit_sum(n): the sum of the decimal digits of a non-negative int n. digit_sum(305) == 8.",
+  "reference": "def digit_sum(n):\n    return sum(digits(n))",
+  "tests": [["digit_sum(305)", 8], ["digit_sum(0)", 0], ["digit_sum(99999)", 45]]
+ }
+]

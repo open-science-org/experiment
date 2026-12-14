@@ -1,0 +1,19 @@
+{
+  "id": "patch-demo",
+  "about": "A tiny Python package with bugs and missing features, fixed by patches: an offline, SWE-bench-shaped example subject.",
+  "work": "fixing bugs and adding features in a small Python package (textstats.py), by writing patches",
+  "checker": "Tests",
+  "fence": "diff",
+  "comment": "#",
+  "definitions": { "file": "definitions.md" },
+  "rules": "Give a unified diff (--- a/textstats.py, +++ b/textstats.py, then @@ hunks with three lines of context) against the package as it is after the patches you name in USES. The repository's own tests must keep passing. Plain Python 3, no new files and no imports beyond the standard library.",
+  "tasks": "tasks.json",
+  "check": { "command": ["python3", "check.py"], "timeout": 120, "parallel": 4, "sandbox": "docker", "image": "python:3.13-slim" },
+  "helpers": true,
+  "helperClaim": "what the patch changes, in one line",
+  "size": "lines",
+  "brief": false,
+  "searchExample": "words punctuation",
+  "files": ["repo/textstats.py", "repo/tests/test_base.py", "make_tasks.py"],
+  "caveats": ["patch-demo is a plumbing example (4 targets on one small file): its results say nothing about research"]
+}

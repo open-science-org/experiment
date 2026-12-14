@@ -2,10 +2,11 @@
 
 **What and why:**
 
-**Kind:** code · experiment design · results · docs · site rebuild
+**Kind:** code · subject · experiment design · results · docs · site rebuild
 
 **Checks:**
 - [ ] `npm run check` and `npm test` pass
+- [ ] A new or changed subject: `npm run domain -- check <id>` ends with "Ready"
 - [ ] No private files (`.env`, keys, `lean/runs/`, QR reference proofs or maps)
 - [ ] Changes how labs are prompted, checked or paid? Say whether old runs stay comparable
 - [ ] Results: reported the same way whichever setup they favour

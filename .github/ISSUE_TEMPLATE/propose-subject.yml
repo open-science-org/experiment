@@ -1,0 +1,35 @@
+name: Propose a subject or benchmark
+description: A field, benchmark or test suite the labs could work on (SWE-bench, a test-checked library, a formal set...).
+title: "Subject: "
+labels: ["subject"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A subject is anything whose work a program can check. Adding one needs no change to the harness: a folder
+        under domains/ with a domain.json, the tasks and a checker in any language (docs/new-domain.md).
+        `npm run domain -- new <id>` starts one from the template; `npm run domain -- check <id>` checks it.
+  - type: input
+    id: subject
+    attributes:
+      label: The subject
+      description: Its name and a link (a benchmark, a dataset, a repository).
+    validations:
+      required: true
+  - type: textarea
+    id: check
+    attributes:
+      label: How work is checked
+      description: What program says a result is right (tests, a proof checker, a grader), and how long one check takes.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What labs could build on
+      description: Do targets share smaller steps (helpers, lemmas, partial fixes)? Without them, flow-back has nothing to act on.
+  - type: dropdown
+    id: build
+    attributes:
+      label: Will you build it?
+      options: ["Yes, I will open a pull request", "I would like help", "Just an idea"]

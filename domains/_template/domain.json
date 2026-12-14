@@ -1,0 +1,17 @@
+{
+  "id": "my-subject",
+  "about": "One line on what the community builds, for the Live page.",
+  "work": "writing small Python functions checked by hidden tests",
+  "checker": "Tests",
+  "fence": "python",
+  "comment": "#",
+  "definitions": "# Shown to every lab: the rules of the subject, the data formats, what is given.\n# A result is a Python function. A target is accepted when it passes the target's hidden tests.",
+  "rules": "Plain Python 3 functions, no imports. Call a library result by its name after naming it in USES.",
+  "tasks": "tasks.json",
+  "check": { "command": ["python3", "check.py"], "timeout": 60, "parallel": 4, "sandbox": "docker", "image": "python:3.13-slim" },
+  "helpers": true,
+  "helperClaim": "what the function does, with one example",
+  "size": "tokens",
+  "cite": "mention",
+  "searchExample": "parse number"
+}

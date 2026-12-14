@@ -4,7 +4,7 @@
 
 Two ways to test it, with the same design:
 - **Simulation:** made-up idea graphs, simple formula agents, thousands of runs in minutes.
-- **AI models:** real models prove Lean theorems, and Lean checks every proof.
+- **AI models:** real models do checked work together: they prove Lean theorems (Lean checks every proof), write Python functions (hidden tests check them), or fix real GitHub issues ([SWE-bench](domains/swebench/README.md)). Any subject whose work a program can check can be added as a folder, with no change to the harness: [docs/new-domain.md](docs/new-domain.md).
 
 Traditional research is one setting of OSO's rules (α = 1, β = 0), so one model covers both. [How it works](docs/README.md) explains it in plain words; the [Equations](docs/equations.md) define it.
 
@@ -77,6 +77,8 @@ The [code guide](docs/simulator.md) covers configuration, plugins and tests.
 | [results/](results/), [reports/](reports/) | Saved results, and one full report per preset |
 | [src/](src/) | The model (`engine/`), experiments, reports, the AI-model tests (`lean/`) and the app (`viewer/`) |
 | [lean/](lean/) | The Lean problem set (definitions, targets and reference proofs) |
+| [code/](code/) | The coding problem sets (Python functions, hidden tests) |
+| [domains/](domains/) | Subjects added as plug-ins: [SWE-bench](domains/swebench/README.md), an offline example, and the template for a new one ([how](docs/new-domain.md)) |
 | [vendor/oso-ledger/](vendor/oso-ledger/) | A pinned copy of the OSO ledger; the tests check the simulator pays exactly what it pays |
 
 ## Take part

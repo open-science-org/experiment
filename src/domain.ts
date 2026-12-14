@@ -4,8 +4,13 @@
 //
 // Lean theorem proving is the first domain (src/lean/domain.ts). A coding domain gives the same things for functions
 // checked by hidden tests: a result is a function, its statement is its signature and contract, its "proof" its body.
+import { existsSync, readdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { join, resolve } from 'node:path';
 import { codeDomain } from './code/domain.ts';
+import { commandDomain } from './command/domain.ts';
 import { leanDomain } from './lean/domain.ts';
+import { ROOT } from './paths.ts';
 
 /** One problem of a set: a posted target, or a hidden step of the reference solution. */
 export interface DomainTask {
@@ -62,6 +67,12 @@ export interface Domain<T extends DomainTask = DomainTask> {
   checker: string;
   /** Words a lab might search the library for, as an example in the prompt. */
   searchExample: string;
+  /** For subjects whose statements are long (a bug report with the code around it): the full text of a posted target,
+   *  which a lab asks for with ACTION: open <ID>; the target list then shows only `statementLine`. Unset: every
+   *  statement is short enough to be shown whole each turn (Lean, code). */
+  detail?: (publicId: string) => string | null;
+  /** Caveats every run on this subject carries in its summary (rules that differ from the Lean runs). */
+  caveats?: string[];
 
   // --- Reading a reply ---
   parseReply(text: string): { action: RegExpExecArray | null; code: string | null };
@@ -100,11 +111,47 @@ export interface Domain<T extends DomainTask = DomainTask> {
   writtenCode(task: T, work: string): string;
 }
 
-/** The domain a run uses. Runs without the option are Lean runs (every run before 2026-12). */
+/** Where subjects added as plug-ins live: one folder each, `domains/<id>/` (docs/new-domain.md). */
+export const DOMAINS_DIR = join(ROOT, 'domains');
+/** The subjects built into the harness; every other one is a folder under domains/. */
+export const BUILT_IN = ['lean', 'code'] as const;
+
+/** Every subject a run can name: the built-in ones, then each folder under domains/ with a domain.json or domain.ts
+ *  (folders starting with _ or . are not subjects: _template is the starting point for a new one). */
+export function listDomains(): string[] {
+  const plugins = existsSync(DOMAINS_DIR) ? readdirSync(DOMAINS_DIR, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && !/^[_.]/.test(d.name) && (existsSync(join(DOMAINS_DIR, d.name, 'domain.json')) || existsSync(join(DOMAINS_DIR, d.name, 'domain.ts'))))
+    .map((d) => d.name).sort() : [];
+  return [...BUILT_IN, ...plugins];
+}
+
+/** What a subject folder's domain.ts exports: a function from the run's options to the subject. */
+export type DomainFactory = (o: { problems?: string; maxSize?: number; dir: string }) => Domain;
+
+const loaded = new Map<string, Domain>();
+/** The domain a run uses. Runs without the option are Lean runs (every run before 2026-12). A subject that is not
+ *  built in is loaded from domains/<id>/: its domain.ts if it has one (full control, in TypeScript), otherwise its
+ *  domain.json (a subject described as data, checked by any program: src/command/domain.ts). Loaded once per set. */
 export function domainFor(o: { domain?: string; problems?: string; maxSize?: number }): Domain {
   const id = o.domain ?? 'lean';
   if (id === 'lean') return leanDomain(o.problems as never) as unknown as Domain;
   // A run with no set named is the smallest one ('main' is the Lean default the harness fills in).
   if (id === 'code') return codeDomain(o.problems && o.problems !== 'main' ? o.problems : 'tiny', o.maxSize) as unknown as Domain;
-  throw new Error(`unknown domain ${id}; known: lean, code`);
+  // A path (./my-subject, /abs/path) loads a subject folder from anywhere: for working on one before it joins domains/.
+  const isPath = /^(?:\.{1,2}[\\/]|[\\/]|[A-Za-z]:[\\/])/.test(id);
+  if (!isPath && !/^[a-z0-9][a-z0-9_-]*$/.test(id)) throw new Error(`unknown domain ${id}: a subject's id is lower-case letters, digits, - and _ (or a path to its folder)`);
+  const dir = isPath ? resolve(id) : join(DOMAINS_DIR, id), problems = o.problems && o.problems !== 'main' ? o.problems : undefined;
+  const key = `${id}|${problems ?? ''}|${o.maxSize ?? ''}`;
+  if (loaded.has(key)) return loaded.get(key)!;
+  let d: Domain;
+  if (existsSync(join(dir, 'domain.ts'))) {
+    // Loaded synchronously (require of an ES module, Node 22.12+), so every caller can stay synchronous.
+    const mod = createRequire(import.meta.url)(join(dir, 'domain.ts')) as { default?: DomainFactory };
+    if (typeof mod.default !== 'function') throw new Error(`domains/${id}/domain.ts must export a default function (options) => Domain`);
+    d = mod.default({ ...(problems ? { problems } : {}), ...(o.maxSize !== undefined ? { maxSize: o.maxSize } : {}), dir });
+  } else if (existsSync(join(dir, 'domain.json'))) d = commandDomain(dir, problems) as unknown as Domain;
+  else throw new Error(isPath ? `${dir} has no domain.json or domain.ts` : `unknown domain ${id}; known: ${listDomains().join(', ')} (a new one is a folder domains/<id>/: see docs/new-domain.md)`);
+  if (!isPath && d.id !== id) throw new Error(`domains/${id}: the subject says its id is ${d.id}; it must be the folder's name, ${id}`);
+  loaded.set(key, d);
+  return d;
 }

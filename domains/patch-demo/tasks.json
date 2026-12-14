@@ -1,0 +1,51 @@
+[
+ {
+  "id": "H-01",
+  "name": "normalize_words",
+  "posted": false,
+  "title": "words() splits on any whitespace, strips punctuation at either end, lower-cases, and drops empty words",
+  "statement": "words() splits on any whitespace, strips punctuation at either end, lower-cases, and drops empty words",
+  "reference": "--- a/textstats.py\n+++ b/textstats.py\n@@ -2,8 +2,13 @@\n \n \n def words(text):\n-    \"\"\"The words of a text.\"\"\"\n-    return text.split(' ')\n+    \"\"\"The words of a text: split on any whitespace, punctuation at either end removed, lower-case; empty ones dropped.\"\"\"\n+    out = []\n+    for w in text.split():\n+        w = w.strip('.,;:!?\"\\'()').lower()\n+        if w:\n+            out.append(w)\n+    return out\n \n \n def word_count(text):\n"
+ },
+ {
+  "id": "T1",
+  "name": "empty_average",
+  "uses": [
+   "H-01"
+  ],
+  "title": "average_word_length fails on text with no words",
+  "statement": "average_word_length(\"\") raises ZeroDivisionError, and so does a text of only spaces or punctuation. It should return 0.0 when the text has no words. Words are split on any whitespace (tabs and newlines too), with punctuation at either end not counted, so average_word_length(\"Hi, you!\") is 2.5.",
+  "reference": "--- a/textstats.py\n+++ b/textstats.py\n@@ -19,4 +19,6 @@\n def average_word_length(text):\n     \"\"\"The mean length of a text's words.\"\"\"\n     ws = words(text)\n+    if not ws:\n+        return 0.0\n     return sum(len(w) for w in ws) / len(ws)\n",
+  "tests": "import unittest\n\nimport textstats as t\n\n\nclass Task(unittest.TestCase):\n    def test_empty(self):\n        self.assertEqual(t.average_word_length(''), 0.0)\n        self.assertEqual(t.average_word_length('  \\n\\t '), 0.0)\n        self.assertEqual(t.average_word_length('... !!'), 0.0)\n\n    def test_punctuation(self):\n        self.assertEqual(t.average_word_length('Hi, you!'), 2.5)\n        self.assertEqual(t.average_word_length('a\\tbcd'), 2.0)\n"
+ },
+ {
+  "id": "T2",
+  "name": "top_words",
+  "uses": [
+   "H-01"
+  ],
+  "title": "add top_words(text, n)",
+  "statement": "Add top_words(text, n) to textstats.py: the n most common words of the text, most common first, ties in alphabetical order. Words are compared without case and without punctuation at either end, and split on any whitespace: top_words(\"The cat. the DOG, a cat\", 2) == [\"cat\", \"the\"].",
+  "reference": "--- a/textstats.py\n+++ b/textstats.py\n@@ -20,3 +20,11 @@\n     \"\"\"The mean length of a text's words.\"\"\"\n     ws = words(text)\n     return sum(len(w) for w in ws) / len(ws)\n+\n+\n+def top_words(text, n):\n+    \"\"\"The n most common words, most common first; ties in alphabetical order.\"\"\"\n+    counts = {}\n+    for w in words(text):\n+        counts[w] = counts.get(w, 0) + 1\n+    return sorted(counts, key=lambda w: (-counts[w], w))[:n]\n",
+  "tests": "import unittest\n\nimport textstats as t\n\n\nclass Task(unittest.TestCase):\n    def test_top(self):\n        self.assertEqual(t.top_words('The cat. the DOG, a cat', 2), ['cat', 'the'])\n        self.assertEqual(t.top_words('b a b\\na', 5), ['a', 'b'])\n        self.assertEqual(t.top_words('', 3), [])\n"
+ },
+ {
+  "id": "T3",
+  "name": "top_report",
+  "uses": [
+   "T2"
+  ],
+  "title": "add top_report(text, n)",
+  "statement": "Add top_report(text, n) to textstats.py: one line \"word: count\" for each of the n most common words, as top_words orders them, joined by newlines: top_report(\"a b a\", 2) == \"a: 2\\nb: 1\".",
+  "reference": "--- a/textstats.py\n+++ b/textstats.py\n@@ -28,3 +28,9 @@\n     for w in words(text):\n         counts[w] = counts.get(w, 0) + 1\n     return sorted(counts, key=lambda w: (-counts[w], w))[:n]\n+\n+\n+def top_report(text, n):\n+    \"\"\"One line 'word: count' for each of the n most common words.\"\"\"\n+    ws = words(text)\n+    return '\\n'.join(f'{w}: {ws.count(w)}' for w in top_words(text, n))\n",
+  "tests": "import unittest\n\nimport textstats as t\n\n\nclass Task(unittest.TestCase):\n    def test_report(self):\n        self.assertEqual(t.top_report('a b a', 2), 'a: 2\\nb: 1')\n        self.assertEqual(t.top_report('Go, go GO stop', 1), 'go: 3')\n        self.assertEqual(t.top_report('', 2), '')\n"
+ },
+ {
+  "id": "T4",
+  "name": "char_count",
+  "title": "add char_count(text)",
+  "statement": "Add char_count(text) to textstats.py: how many characters the text has, not counting whitespace: char_count(\"a b\\tc!\") == 4.",
+  "reference": "--- a/textstats.py\n+++ b/textstats.py\n@@ -15,3 +15,8 @@\n     \"\"\"The mean length of a text's words.\"\"\"\n     ws = words(text)\n     return sum(len(w) for w in ws) / len(ws)\n+\n+\n+def char_count(text):\n+    \"\"\"How many characters a text has, not counting whitespace.\"\"\"\n+    return sum(1 for c in text if not c.isspace())\n",
+  "tests": "import unittest\n\nimport textstats as t\n\n\nclass Task(unittest.TestCase):\n    def test_chars(self):\n        self.assertEqual(t.char_count('a b\\tc!'), 4)\n        self.assertEqual(t.char_count(''), 0)\n"
+ }
+]

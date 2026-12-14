@@ -190,7 +190,7 @@ export function liveSnapshot(id: string, runs = RUNS) {
           // Proved again what another lab holds and this one cannot see: accepted, but work done twice.
           if (a.ok && /duplicate of lab \d+'s/.test(a.reason ?? '')) why.repeats++;
           for (const t of a.transcript ?? []) {
-            if ((t as { search?: string }).search !== undefined) why.searches++; else why.tries++;
+            if ((t as { search?: string }).search !== undefined || (t as { opened?: string }).opened !== undefined) why.searches++; else why.tries++;
             if (t.errors?.some((e) => e.startsWith('Already in the library'))) why.retries++;
           }
         }

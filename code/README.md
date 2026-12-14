@@ -43,7 +43,7 @@ These are changes to the reward rule for code runs only; Lean runs are unchanged
 
 ## Safety
 
-Model-written code runs under macOS `sandbox-exec`: no network, no writes outside a temporary folder, no reading under `/Users`. The runner also refuses imports, `open`, `eval`, `exec`, classes and underscore attributes, and stops after 10 seconds of computing. On a machine without `sandbox-exec` nothing runs unless `OSO_CODE_UNSANDBOXED=1` is set.
+Model-written code runs under macOS `sandbox-exec`: no network, no writes outside a temporary folder, no reading under `/Users`. Elsewhere (Linux, CI) it runs in Docker (since 2026-12-14): no network, a read-only system, the runner mounted read-only, writes only to a small `/tmp`, 1 GB of memory (image `python:3.13-slim`, or `OSO_CODE_IMAGE`). The runner also refuses imports, `open`, `eval`, `exec`, classes and underscore attributes, and stops after 10 seconds of computing. With neither, nothing runs unless `OSO_CODE_UNSANDBOXED=1` is set. `OSO_CODE_SANDBOX=sandbox-exec|docker|none` picks one.
 
 ## Running
 
