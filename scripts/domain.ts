@@ -2,7 +2,9 @@
 //
 //   npm run domain -- list                     every subject a run can name, with its sets and targets
 //   npm run domain -- new <id>                 a new subject in domains/<id>/, copied from domains/_template
-//   npm run domain -- check-all                every subject under domains/ whose tasks are here (CI runs this)
+//   npm run domain -- check-all                every subject under domains/ whose tasks are here (CI runs this);
+//        a subject whose checker runs lab work is skipped, with a note, on a machine with no sandbox (src/sandbox.ts),
+//        unless OSO_REQUIRE_SANDBOX=1 (CI), where that is a failure
 //   npm run domain -- check <id|path> [--problems SET] [--run no]
 //        loads the subject and says plainly what is wrong with it; plays every task's reference through its checker
 //        (each must be accepted, in the order they build on each other); sends each target a piece of nonsense (it must
@@ -12,6 +14,8 @@ import { cpSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { domainFor, DOMAINS_DIR, listDomains, type Citable } from '../src/domain.ts';
+import { subjectBox } from '../src/command/domain.ts';
+import { noBoxHelp } from '../src/sandbox.ts';
 
 const [cmd, arg, ...rest] = process.argv.slice(2);
 const flag = (name: string, fallback: string) => { const k = rest.indexOf(`--${name}`); return k >= 0 && rest[k + 1] ? rest[k + 1] : fallback; };
@@ -57,6 +61,14 @@ if (cmd === 'check-all') {
       if (/is missing/.test((e as Error).message)) { console.log(`${id}: skipped (${(e as Error).message})`); continue; }
       console.log(`${id}: FAIL ${(e as Error).message}`); bad++; continue;
     }
+    // No box on this machine for a checker that runs lab work: not this subject's fault, so a note, not a failure
+    // (CI sets OSO_REQUIRE_SANDBOX=1: there it must run).
+    const specFile = join(DOMAINS_DIR, id, 'domain.json');
+    const check = existsSync(specFile) ? (JSON.parse(readFileSync(specFile, 'utf8')) as { check?: Parameters<typeof subjectBox>[0] }).check : undefined;
+    if (check && subjectBox(check) === 'none' && !process.env.OSO_UNSANDBOXED) {
+      if (process.env.OSO_REQUIRE_SANDBOX) { console.log(`${id}: FAIL ${noBoxHelp()}`); bad++; } else console.log(`${id}: skipped (${noBoxHelp()})`);
+      continue;
+    }
     const r = spawnSync(process.execPath, [new URL(import.meta.url).pathname, 'check', id], { encoding: 'utf8' });
     console.log(r.stdout.trimEnd());
     if (r.status !== 0) bad++;
@@ -79,6 +91,7 @@ try { d = domainFor({ domain, ...(problems ? { problems } : {}) }); } catch (e) 
 const targets = d.tasks.filter((t) => t.posted), steps = d.tasks.filter((t) => !t.posted);
 console.log(`${d.id}${problems ? ` (${problems})` : ''}: ${targets.length} targets, ${steps.length} hidden steps, depth up to ${Math.max(...d.tasks.map((t) => t.depth))}`);
 console.log(`  labs are told they are ${d.work}; the checker is "${d.checker}", work goes in \`\`\`${d.fence} blocks`);
+if (d.box) console.log(`  lab work is checked in: ${{ docker: 'Docker', 'sandbox-exec': 'the macOS sandbox', bwrap: 'bubblewrap', none: 'no sandbox (OSO_UNSANDBOXED=1)', checker: 'the checker\'s own isolation' }[d.box()] ?? d.box()}`);
 
 // 1. The reference, task by task, in the order they build on each other: each must be accepted.
 console.log('\n1. Each task\'s reference through the checker');

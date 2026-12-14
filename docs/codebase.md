@@ -94,7 +94,7 @@ The community harness (`src/lean/community.ts`) does not know what labs work on.
 | Subject | Where | Checked by |
 | --- | --- | --- |
 | `lean` (default) | `src/lean/domain.ts`, `lean/` | Lean 4 |
-| `code` | `src/code/domain.ts`, `code/<set>/` | hidden tests, run by `code/runner.py` in macOS's sandbox or Docker |
+| `code` | `src/code/domain.ts`, `code/<set>/` | hidden tests, run by `code/runner.py` in macOS's sandbox, Docker or bubblewrap (`src/sandbox.ts`) |
 | anything else | `domains/<id>/`: a `domain.json` read by `src/command/domain.ts`, or a `domain.ts` of its own | the subject's checker: any program, one JSON request in, one JSON answer out |
 
 `npm run domain -- list | new <id> | check <id>` lists, starts and checks subjects. [new-domain.md](new-domain.md) is the guide.

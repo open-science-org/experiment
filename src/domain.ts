@@ -73,6 +73,9 @@ export interface Domain<T extends DomainTask = DomainTask> {
   detail?: (publicId: string) => string | null;
   /** Caveats every run on this subject carries in its summary (rules that differ from the Lean runs). */
   caveats?: string[];
+  /** Where lab work runs while it is checked on this machine (src/sandbox.ts): docker, sandbox-exec, bwrap, none, or
+   *  checker (the checker isolates it itself). A run's manifest records it. Lean proofs are only type-checked: unset. */
+  box?: () => string;
 
   // --- Reading a reply ---
   parseReply(text: string): { action: RegExpExecArray | null; code: string | null };

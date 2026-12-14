@@ -64,14 +64,14 @@ npm run domain -- new my-subject      # domains/my-subject/ from the template
 npm run domain -- check my-subject    # plays the reference, refuses nonsense, runs stand-in labs: must end with "Ready"
 ```
 
-[docs/new-domain.md](docs/new-domain.md) explains every field and the checker protocol. `domains/patch-demo` (patches to a small package, offline) and `domains/swebench` (SWE-bench) are examples to copy. Subjects that run a lab's work need Docker (`check.sandbox: "docker"`); CI has it. A subject's pull request needs `npm run domain -- check <id>` to pass, and a line in its README on what it can and cannot test.
+[docs/new-domain.md](docs/new-domain.md) explains every field and the checker protocol. `domains/patch-demo` (patches to a small package, offline) and `domains/swebench` (SWE-bench) are examples to copy. Subjects that run a lab's work need a sandbox (`check.sandbox: "docker"`): Docker, macOS's own sandbox, or bubblewrap on Linux, whichever the machine has ([docs/new-domain.md](docs/new-domain.md#where-checks-run)); CI has Docker. A subject's pull request needs `npm run domain -- check <id>` to pass, and a line in its README on what it can and cannot test.
 
 ## Code
 
 ```sh
 npm install
 npm run check   # type check
-npm test        # the tests, about five minutes (with Docker running, the coding and subject tests run in it; without it, those are skipped)
+npm test        # the tests, about five minutes (coding and subject tests run in whichever sandbox the machine has: Docker, macOS's, or bubblewrap; with none, they are skipped)
 ```
 
 The [code guide](docs/codebase.md) maps the repository; [docs/simulator.md](docs/simulator.md) covers the simulator. Add a test for any change to how labs are prompted, checked or paid: a small change there can quietly change every result. A change to a prompt should leave old runs comparable, or say in the pull request that it does not.

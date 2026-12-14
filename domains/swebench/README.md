@@ -12,6 +12,9 @@ Real GitHub issues from [SWE-bench](https://www.swebench.com): each posted targe
 
 ## Set it up once
 
+SWE-bench runs only on a machine with Docker (Docker Desktop, Colima or OrbStack on a Mac, Docker on Linux): its own harness builds a container for each issue. A Mac's own sandbox or bubblewrap is not enough. Collaborators without Docker, including most cloud sessions, can work on the other subjects.
+
+
 1. Docker running, and the evaluation harness installed: `pip install swebench` (into the `python3` on your PATH, or set `OSO_SWEBENCH_PYTHON` to the interpreter that has it).
 2. Get the instances. Either download a SWE-bench file (`.jsonl`, `.json` or `.parquet`) and use `--from`, or let the importer fetch it from Hugging Face (`pip install datasets`):
 

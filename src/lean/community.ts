@@ -1161,7 +1161,8 @@ export async function runCommunity(opts: CommunityOptions, chatFor: (com: Commun
   // The exact instructions each lab gets, as sent (the viewer shows these; the code's wording may change later).
   const prompts = opts.agents.map((_, i) => com.systemPrompt(i));
   writeFileSync(join(dir, 'prompts.json'), JSON.stringify(prompts, null, 1));
-  writeFileSync(join(dir, 'manifest.json'), JSON.stringify(runManifest(runId, opts, prompts, undefined, (opts.domain ?? 'lean') === 'lean' ? undefined : com.domain.files), null, 1));
+  // Where lab work was run while checked (src/sandbox.ts): a run checked with no box can be told apart.
+  writeFileSync(join(dir, 'manifest.json'), JSON.stringify({ ...runManifest(runId, opts, prompts, undefined, (opts.domain ?? 'lean') === 'lean' ? undefined : com.domain.files), ...(com.domain.box ? { sandbox: com.domain.box() } : {}) }, null, 1));
   const file = join(dir, 'actions.jsonl');
   writeFileSync(file, com.actions.map((x) => JSON.stringify(x) + '\n').join(''));
   if (from && existsSync(join(from, 'reasoning.jsonl'))) writeFileSync(join(dir, 'reasoning.jsonl'), readFileSync(join(from, 'reasoning.jsonl')));

@@ -32,3 +32,5 @@ jobs:
       - run: npm test
       # Every subject under domains/ (docs/new-domain.md) plays its reference, refuses nonsense and passes stand-in labs.
       - run: npm run domain -- check-all
+        env:
+          OSO_REQUIRE_SANDBOX: "1"

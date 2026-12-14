@@ -33,7 +33,7 @@ Only `work`, `tasks` and `check` are required.
 | `check.command` | The checker, run from the subject's folder. | `["python3", "check.py"]` |
 | `check.timeout` | Seconds before a check is stopped and refused (600). | `120` |
 | `check.parallel` | Checks at once at most (4). | `2` |
-| `check.sandbox`, `check.image` | `"docker"`: the checker runs inside `image` with no network and the folder read-only at `/domain`. Use it whenever the checker runs the lab's work. `"none"` (default): the checker isolates the work itself, as SWE-bench's harness does. | `"docker"`, `"python:3.13-slim"` |
+| `check.sandbox`, `check.image` | `"docker"`: the checker runs in a box, whichever the machine has (see *Where checks run* below): inside `image` with Docker, otherwise in macOS's sandbox or Linux's bubblewrap around the host's own command. No network, the subject read-only, writes only to a scratch folder. Use it whenever the checker runs the lab's work. `"none"` (default): the checker isolates the work itself, as SWE-bench's harness does. | `"docker"`, `"python:3.13-slim"` |
 | `check.env` | Environment variables passed to the checker. Nothing else is passed, so API keys stay out. | `["DOCKER_HOST"]` |
 | `definitions` | What every lab is shown: text, a list of lines, or `{"file": "definitions.md"}`. | |
 | `rules` | One paragraph on what a submission may and may not do. | |
@@ -95,6 +95,20 @@ The answer:
 
 A checker that crashes, hangs past `check.timeout` or prints no answer refuses the work, and says why. The run goes on.
 
+
+## Where checks run
+
+Collaborators run OSO on Macs, on Linux machines and in cloud sessions, so a subject whose checker runs lab work (`check.sandbox: "docker"`) uses whichever box the machine has, in this order (`src/sandbox.ts`):
+
+| Box | Where | Notes |
+| --- | --- | --- |
+| Docker | Docker Desktop, Colima or OrbStack on a Mac; Docker on Linux; CI | Runs `check.image`, so results do not depend on the machine's own Python |
+| macOS sandbox (`sandbox-exec`) | every Mac | Runs the machine's own `python3`; it must not live under `/Users` (Homebrew's or the system's is fine) |
+| bubblewrap (`bwrap`) | Linux, including many cloud containers that cannot run Docker (`apt install bubblewrap`) | Runs the machine's own `python3` |
+
+With none of them, the check is not run: the error says what to install, and `npm run domain -- check-all` skips the subject with a note (CI sets `OSO_REQUIRE_SANDBOX=1`, so there it fails instead). `OSO_UNSANDBOXED=1` runs the checker as it is, for work you trust (a subject's own references); a run checked that way says so in its summary. `OSO_SANDBOX=docker|sandbox-exec|bwrap|none` picks a box by hand. Every run's `manifest.json` records the box its checks ran in (`sandbox`).
+
+A subject that needs Docker itself (SWE-bench: its harness builds a container per issue) can run only where Docker is; collaborators without it can work on the other subjects.
 ## What labs see and write
 
 Labs get the subject's `work`, `definitions`, `rules` and the reply format, then each turn the posted targets and the library. A reply is:

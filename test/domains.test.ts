@@ -4,17 +4,21 @@
 // official evaluator's reports into answers (with a stand-in evaluator: no Docker images or dataset needed).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { domainFor, DOMAINS_DIR, listDomains, type Citable } from '../src/domain.ts';
 import { commandDomain, splitHeader } from '../src/command/domain.ts';
 import { ROOT } from '../src/paths.ts';
+import { pickBox } from '../src/sandbox.ts';
 
-// Subjects that run lab code do it inside Docker; where Docker is not running the tests run the (trusted) reference
-// code without it, as a contributor would with OSO_UNSANDBOXED=1.
-if (spawnSync('docker', ['info'], { stdio: 'ignore', timeout: 20_000 }).status !== 0) process.env.OSO_UNSANDBOXED = '1';
+// Subjects that run lab code do it in a box (src/sandbox.ts: Docker, macOS's sandbox or bubblewrap); on a machine with
+// none the tests run the (trusted) reference code without one, as a contributor would with OSO_UNSANDBOXED=1.
+// The tests take the fastest box first (a container per check is slow where Docker runs in a small VM, as on a Mac);
+// runs keep Docker first. CI has neither local box, so there the tests check Docker.
+if (!process.env.OSO_SANDBOX) process.env.OSO_SANDBOX = pickBox(['sandbox-exec', 'bwrap', 'docker']);
+if (process.env.OSO_SANDBOX === 'none') { delete process.env.OSO_SANDBOX; process.env.OSO_UNSANDBOXED = '1'; }
 const FAKE_EVAL = `python3 ${join(ROOT, 'test', 'fixtures', 'swebench', 'fake_eval.py')}`;
 const base = { agents: ['a', 'b', 'c', 'd'], budget: 5, rounds: 12, repairs: 1, alpha: 0.2, mint: 1, knowledge: 'off' as const, split: 'lines-saved' as const, effort: 'medium' as const };
 

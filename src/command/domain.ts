@@ -10,10 +10,12 @@
 // by whatever the checker asks of helpers. A submission says which library results it builds on with a USES line;
 // the checker receives their work, and of everything they in turn build on, so it can apply them first.
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import type { Checked, Citable, Domain, DomainTask, Written } from '../domain.ts';
 import { ROOT } from '../paths.ts';
+import { hasBox, localBoxed, noBoxHelp, pickBox, type Box } from '../sandbox.ts';
 
 /** domain.json. Only `work`, `tasks` (or `sets`) and `check` are required. */
 export interface DomainSpec {
@@ -31,8 +33,10 @@ export interface DomainSpec {
     /** Seconds before a check is stopped and refused. Default 600. */ timeout?: number;
     /** Checks run at once at most (a check may be heavy: a container, a test suite). Default 4. */ parallel?: number;
     /** Where the checker runs. "none": as it is (it must isolate the lab's work itself, as SWE-bench's own harness does
-     *  in containers; or set OSO_UNSANDBOXED=1 for a subject you trust). "docker": inside `image`, with no network, the
-     *  subject's folder read-only at /domain. Default: none. */ sandbox?: 'none' | 'docker'; image?: string;
+     *  in containers). "docker": in a box (src/sandbox.ts), whichever this machine has: inside `image` with Docker
+     *  (no network, the subject's folder read-only at /domain); otherwise macOS's sandbox-exec or Linux's bubblewrap
+     *  around the host's own command (no network, the subject read-only, writes only to a scratch folder); with none,
+     *  refused, unless OSO_UNSANDBOXED=1 (a subject you trust; the run then says so). Default: none. */ sandbox?: 'none' | 'docker'; image?: string;
     /** Environment variables passed on to the checker (everything else is left out). */ env?: string[];
   };
   /** May labs add results of their own (helpers)? Default true. Without them only targets are tried. */ helpers?: boolean;
@@ -131,8 +135,14 @@ function limiter(n: number) {
   };
 }
 
-let dockerOk: boolean | undefined;
-const hasDocker = () => (dockerOk ??= spawnSync('docker', ['info'], { stdio: 'ignore', timeout: 20_000 }).status === 0);
+/** Where a subject's checker runs on this machine: "checker" when it isolates the work itself (sandbox "none"),
+ *  otherwise the box (src/sandbox.ts): Docker first, then sandbox-exec or bubblewrap; "none" only if OSO_UNSANDBOXED
+ *  is set or the machine has no box (then nothing is run). */
+export function subjectBox(check: DomainSpec['check']): Box | 'checker' {
+  if ((check.sandbox ?? 'none') !== 'docker') return 'checker';
+  if (process.env.OSO_UNSANDBOXED) return 'none';
+  return pickBox(['docker', 'sandbox-exec', 'bwrap']);
+}
 
 /** Run the checker on one request. Never throws: a checker that fails, hangs or answers nonsense refuses the work,
  *  and says why (the run goes on). */
@@ -140,9 +150,16 @@ export function runChecker(dir: string, check: DomainSpec['check'], request: Che
   const seconds = check.timeout ?? 600;
   const env: Record<string, string> = { PATH: process.env.PATH ?? '/usr/bin:/bin', HOME: process.env.HOME ?? '/tmp', LANG: 'C.UTF-8', PYTHONDONTWRITEBYTECODE: '1' };
   for (const k of check.env ?? []) if (process.env[k] !== undefined) env[k] = process.env[k]!;
-  let cmd: string, args: string[];
-  if ((check.sandbox ?? 'none') === 'docker' && !process.env.OSO_UNSANDBOXED) {
-    if (!hasDocker()) return Promise.resolve({ ok: false, errors: ['Not run: this subject checks work inside Docker, and Docker is not running on this machine (start it, or set OSO_UNSANDBOXED=1 to run the checker without it).'] });
+  let cmd: string, args: string[], scratch: string | undefined;
+  const box = subjectBox(check);
+  if (box === 'none' && !process.env.OSO_UNSANDBOXED) return Promise.resolve({ ok: false, errors: [`Not run: this subject's checker runs lab work, and there is ${noBoxHelp()}.`] });
+  if (box === 'docker' && !hasBox('docker')) return Promise.resolve({ ok: false, errors: ['Not run: OSO_SANDBOX=docker, and Docker is not running on this machine.'] });
+  if (box === 'sandbox-exec' || box === 'bwrap') {
+    // The host's own command in a local box; it may write only to a scratch folder, removed after the check.
+    scratch = mkdtempSync(join(tmpdir(), 'oso-check-'));
+    env.HOME = env.TMPDIR = scratch;
+    [cmd, args] = localBoxed(box, check.command, { read: dir, write: scratch });
+  } else if (box === 'docker') {
     if (!check.image) return Promise.resolve({ ok: false, errors: ['Not run: domain.json sets check.sandbox "docker" but no check.image.'] });
     cmd = 'docker';
     args = ['run', '--rm', '-i', '--network', 'none', '--memory', '2g', '--pids-limit', '256', '--read-only', '--tmpfs', '/tmp:exec,size=512m', '-e', 'HOME=/tmp', '-e', 'TMPDIR=/tmp', '-e', 'PYTHONDONTWRITEBYTECODE=1',
@@ -150,7 +167,7 @@ export function runChecker(dir: string, check: DomainSpec['check'], request: Che
   } else [cmd, ...args] = check.command;
   return new Promise((resolve) => {
     let out = '', err = '', done = false;
-    const finish = (a: CheckAnswer) => { if (!done) { done = true; clearTimeout(timer); resolve(a); } };
+    const finish = (a: CheckAnswer) => { if (!done) { done = true; clearTimeout(timer); if (scratch) rmSync(scratch, { recursive: true, force: true }); resolve(a); } };
     const p = spawn(cmd, args, { cwd: dir, env, stdio: ['pipe', 'pipe', 'pipe'] });
     const timer = setTimeout(() => { p.kill('SIGKILL'); finish({ ok: false, errors: [`Not accepted: the check did not finish within ${seconds} seconds.`] }); }, seconds * 1000);
     p.stdout.on('data', (d) => { if (out.length < 4e6) out += d; });
@@ -268,6 +285,7 @@ export function commandDomain(dir: string, set?: string): Domain<CommandTask> {
     return { ok: true, errors: [], uses, needs, keep: header({ uses: said }) + h.body };
   };
 
+  const unboxed = (spec.check.sandbox ?? 'none') === 'docker' && !!process.env.OSO_UNSANDBOXED;
   return {
     id,
     tasks,
@@ -278,7 +296,9 @@ export function commandDomain(dir: string, set?: string): Domain<CommandTask> {
     reserved,
     ...(spec.bounty !== undefined ? { bounty: spec.bounty } : {}),
     citeName: (name) => name.split('.').pop()!,
-    ...(spec.caveats?.length ? { caveats: spec.caveats } : {}),
+    // A run says where its checks ran (its manifest), and one checked with no box says so in its summary.
+    box: () => subjectBox(spec.check),
+    ...(spec.caveats?.length || unboxed ? { caveats: [...(spec.caveats ?? []), ...(unboxed ? ['Checked with no sandbox (OSO_UNSANDBOXED=1): the lab work ran on the machine as it is. Fine for references and trusted work; not a safe setting for model-written work.'] : [])] } : {}),
 
     work: spec.work,
     fence, comment, checker,

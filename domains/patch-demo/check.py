@@ -134,7 +134,13 @@ def check(req):
         if ok:
             return {'ok': True}
         hidden = [f for f in failed if f.startswith('test_') and req['kind'] == 'target']
-        return {'ok': False, 'errors': [f'{len(failed) or "Some"} test{"s" if len(failed) != 1 else ""} failed ({", ".join(failed) or "see below"}). {"These include the task's hidden tests. " if hidden else ""}Last lines of the output:\n{tail}']}
+        # Plain concatenation, not nested quotes in an f-string: those need Python 3.12, and a local box runs the
+        # machine's own python3 (3.10 or 3.11 on many Linux machines).
+        count = str(len(failed)) if failed else 'Some'
+        plural = '' if len(failed) == 1 else 's'
+        names = ', '.join(failed) or 'see below'
+        note = "These include the task's hidden tests. " if hidden else ''
+        return {'ok': False, 'errors': [count + ' test' + plural + ' failed (' + names + '). ' + note + 'Last lines of the output:\n' + tail]}
     finally:
         shutil.rmtree(work, ignore_errors=True)
 

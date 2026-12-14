@@ -6,12 +6,13 @@
 // A problem set is a folder under code/: reference.py (one function per task; the functions a body calls are what it
 // uses), tests.json (hidden test inputs with the reference's answers, written by make_tests.py) and set.json (which
 // functions are posted as targets, the definitions labs are shown, and what the community is building).
-import { spawn, spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Checked, Citable, Domain, DomainTask, Written } from '../domain.ts';
 import { ROOT } from '../paths.ts';
+import { localBoxed, noBoxHelp, pickBox, type Box } from '../sandbox.ts';
 
 export const CODE_DIR = join(ROOT, 'code');
 export interface CodeTask extends DomainTask { /** The reference body (stand-in labs play it; labs never see it). */ reference: string }
@@ -42,13 +43,10 @@ const show = (v: unknown) => { const s = JSON.stringify(v); return s.length > 16
 
 /** The image model-written code runs in where there is no sandbox-exec (OSO_CODE_IMAGE overrides it). */
 export const CODE_IMAGE = process.env.OSO_CODE_IMAGE ?? 'python:3.13-slim';
-let sandboxKind: 'sandbox-exec' | 'docker' | 'none' | undefined;
-/** Where model-written code runs: macOS's sandbox-exec; otherwise Docker, if it is running; otherwise nowhere safe.
- *  OSO_CODE_SANDBOX=sandbox-exec|docker|none picks one. Decided once per process. */
-export function codeSandbox(): 'sandbox-exec' | 'docker' | 'none' {
-  const want = process.env.OSO_CODE_SANDBOX;
-  if (want === 'sandbox-exec' || want === 'docker' || want === 'none') return want;
-  return (sandboxKind ??= existsSync('/usr/bin/sandbox-exec') ? 'sandbox-exec' : spawnSync('docker', ['info'], { stdio: 'ignore', timeout: 20_000 }).status === 0 ? 'docker' : 'none');
+/** Where model-written code runs (src/sandbox.ts): macOS's sandbox-exec first (every Mac run so far), then Docker,
+ *  then bubblewrap on Linux; otherwise nowhere safe. OSO_CODE_SANDBOX (or OSO_SANDBOX) picks one. */
+export function codeSandbox(): Box {
+  return pickBox(['sandbox-exec', 'docker', 'bwrap'], process.env.OSO_CODE_SANDBOX ?? process.env.OSO_SANDBOX);
 }
 let runnerDir: string | undefined;
 /** Runs one job in the sandbox and returns the runner's answer; a job that does not finish in time is refused. */
@@ -59,12 +57,14 @@ export function runSandboxed(job: { source: string; function: string; cases?: un
   const profile = `(version 1)(allow default)(deny network*)(deny file-write*)(allow file-write* (subpath "${dir}"))(deny file-read* (subpath "/Users"))(deny file-read* (subpath "/Volumes"))`;
   const box = codeSandbox();
   // With no sandbox the runner's own screen and limits are the only guard: set OSO_CODE_UNSANDBOXED=1 to allow that.
-  if (box === 'none' && !process.env.OSO_CODE_UNSANDBOXED) return Promise.resolve({ refused: ['no sandbox on this machine (neither macOS sandbox-exec nor a running Docker); start Docker, or set OSO_CODE_UNSANDBOXED=1 to run without one'] });
+  if (box === 'none' && !process.env.OSO_CODE_UNSANDBOXED && !process.env.OSO_UNSANDBOXED) return Promise.resolve({ refused: [noBoxHelp()] });
   return new Promise((resolve) => {
     const args = ['-I', join(dir, 'runner.py')];
     const p = box === 'sandbox-exec' ? spawn('/usr/bin/sandbox-exec', ['-p', profile, 'python3', ...args], { cwd: dir, stdio: ['pipe', 'pipe', 'pipe'] })
       // Elsewhere (Linux, CI), Docker: no network, a read-only system, the runner read-only, writes only to a small /tmp.
       : box === 'docker' ? spawn('docker', ['run', '--rm', '-i', '--network', 'none', '--read-only', '--tmpfs', '/tmp:size=64m', '--memory', '1g', '--pids-limit', '64', '-v', `${dir}:/runner:ro`, '-w', '/tmp', CODE_IMAGE, 'python3', '-I', '/runner/runner.py'], { stdio: ['pipe', 'pipe', 'pipe'] })
+      // On Linux without Docker (many cloud sessions), bubblewrap: no network, the system read-only, homes hidden.
+      : box === 'bwrap' ? spawn(...localBoxed('bwrap', ['python3', ...args], { read: dir, write: dir }), { stdio: ['pipe', 'pipe', 'pipe'] })
       : spawn('python3', args, { cwd: dir, stdio: ['pipe', 'pipe', 'pipe'] });
     let out = '', err = '';
     p.stdout.on('data', (d) => { if (out.length < 8e6) out += d; }); p.stderr.on('data', (d) => { if (err.length < 4000) err += d; });
@@ -173,6 +173,7 @@ export function codeDomain(set = 'tiny', maxSize?: number): Domain<CodeTask> {
 
   return {
     id: 'code',
+    box: () => codeSandbox(),
     caveats: ['code runs (since 2026-12-09): a function counts as used only if it ran while the work was checked, a wrapper passes its share to what it wraps, and a set may fold tiny functions into their users and pay every target the same bounty (code/README.md)'],
     bounty: meta.bounty,
     // In Python a library function is called by its bare name, not by its namespaced one.
