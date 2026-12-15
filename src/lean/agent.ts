@@ -178,7 +178,10 @@ export const codePrice = (u: Usage) => u.cost ?? (u.input + 0.1 * u.cacheRead + 
  *  earlier replies and Lean's answers this turn) is written out in it. */
 /** The arguments of one `claude -p` call. `effort` (labs of different strength) is passed as --effort; unset, Claude
  *  Code's own default, as in every run before 2026-12-10. */
-export const codeArgs = (model: string, system: string, effort?: string) => ['-p', '--model', model, ...(effort ? ['--effort', effort] : []), '--system-prompt', system, '--tools', '', '--strict-mcp-config', '--no-session-persistence', '--output-format', 'json'];
+/** Since 2026-12-14 a lab's call runs none of the user's Claude Code hooks (`disableAllHooks`): in code-sql40-haiku-3 a
+ *  session-end hook of the user's terminal was cancelled on many calls, which then came back with no reply. */
+export const LAB_SETTINGS = JSON.stringify({ disableAllHooks: true });
+export const codeArgs = (model: string, system: string, effort?: string) => ['-p', '--model', model, ...(effort ? ['--effort', effort] : []), '--system-prompt', system, '--settings', LAB_SETTINGS, '--tools', '', '--strict-mcp-config', '--no-session-persistence', '--output-format', 'json'];
 export function codeChat(settings: ModelSettings, effort?: 'low' | 'medium' | 'high'): Chat {
   const cwd = mkdtempSync(join(tmpdir(), 'oso-code-'));
   return (system, messages) => new Promise((resolve, reject) => {

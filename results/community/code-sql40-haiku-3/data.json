@@ -1,0 +1,510 @@
+{
+ "id": "code-sql40-haiku-3",
+ "k": 2,
+ "counted": [
+  "T1",
+  "T2",
+  "T3",
+  "T4",
+  "T5",
+  "T6",
+  "T7",
+  "T8",
+  "T9",
+  "T10",
+  "T11",
+  "T12",
+  "T13",
+  "T14",
+  "T15",
+  "T16",
+  "T17",
+  "T18",
+  "T19",
+  "T20",
+  "T21",
+  "T22",
+  "T23",
+  "T24",
+  "T25",
+  "T26",
+  "T27",
+  "T28",
+  "T29",
+  "T30",
+  "T31",
+  "T32",
+  "T33",
+  "T34",
+  "T35",
+  "T36",
+  "T37",
+  "T38",
+  "T39",
+  "T40"
+ ],
+ "runs": [
+  {
+   "society": "traditional",
+   "rep": 1,
+   "runId": "code-sql40-haiku-3-r1-traditional",
+   "stats": {
+    "rules": "traditional",
+    "targetsSolved": 38,
+    "countedSolved": 38,
+    "counted": 40,
+    "conjecturesProved": 0,
+    "sharedAtOnce": 0,
+    "sharedOfChosen": null,
+    "chosen": 0,
+    "chosenShared": 0,
+    "noChoice": 0,
+    "lemmaSize": 87.01912568306011,
+    "citedLater": 166,
+    "builtOnOthers": 64,
+    "deepestTarget": 13,
+    "value": 3800,
+    "spent": 6.0187422522124825,
+    "budget": 6,
+    "actions": 831,
+    "lemmasAccepted": 366,
+    "lemmasDuplicate": 0,
+    "targetsDuplicate": 45,
+    "replies": 993,
+    "repliesCutOff": 0,
+    "errors": 2,
+    "trivial": 0,
+    "failed": 380,
+    "plansUnusable": 0,
+    "published": 117,
+    "neverPublished": 332,
+    "earnings": [
+     1400,
+     1300,
+     200,
+     0,
+     0,
+     500,
+     400,
+     0
+    ],
+    "byKind": [
+     {
+      "kind": "strong",
+      "labs": 2,
+      "targets": 27,
+      "lemmas": 95,
+      "earnings": 2700,
+      "spent": 2.434661147522498,
+      "money": 2.4166666666666665,
+      "moneyShare": [
+       0.25,
+       0.2916666666666667,
+       0.5,
+       0.5694444444444445
+      ]
+     },
+     {
+      "kind": "weak",
+      "labs": 6,
+      "targets": 11,
+      "lemmas": 271,
+      "earnings": 1100,
+      "spent": 3.584081104689991,
+      "money": 3.583333333333333,
+      "moneyShare": [
+       0.75,
+       0.7083333333333335,
+       0.5,
+       0.4305555555555556
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "society": "shared",
+   "rep": 1,
+   "runId": "code-sql40-haiku-3-r1-shared",
+   "stats": {
+    "rules": "shared",
+    "targetsSolved": 7,
+    "countedSolved": 7,
+    "counted": 40,
+    "conjecturesProved": 0,
+    "sharedAtOnce": 1,
+    "sharedOfChosen": null,
+    "chosen": 0,
+    "chosenShared": 0,
+    "noChoice": 0,
+    "lemmaSize": 75.85714285714286,
+    "citedLater": 82,
+    "builtOnOthers": 106,
+    "deepestTarget": 9,
+    "value": 700,
+    "spent": 6.002408119068224,
+    "budget": 6,
+    "actions": 816,
+    "lemmasAccepted": 189,
+    "lemmasDuplicate": 2,
+    "targetsDuplicate": 24,
+    "replies": 907,
+    "repliesCutOff": 0,
+    "errors": 1,
+    "trivial": 0,
+    "failed": 593,
+    "plansUnusable": 0,
+    "published": 196,
+    "neverPublished": 24,
+    "earnings": [
+     0,
+     0,
+     0,
+     0,
+     600,
+     0,
+     0,
+     100
+    ],
+    "byKind": [
+     {
+      "kind": "strong",
+      "labs": 2,
+      "targets": 0,
+      "lemmas": 30,
+      "earnings": 0,
+      "spent": 1.170363317063659,
+      "money": 1.125,
+      "moneyShare": [
+       0.25,
+       0.125,
+       0.125,
+       0.25
+      ]
+     },
+     {
+      "kind": "weak",
+      "labs": 6,
+      "targets": 7,
+      "lemmas": 159,
+      "earnings": 700,
+      "spent": 4.832044802004563,
+      "money": 4.875,
+      "moneyShare": [
+       0.75,
+       0.875,
+       0.875,
+       0.75
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "society": "oso-0.2",
+   "rep": 1,
+   "runId": "code-sql40-haiku-3-r1-oso-0.2",
+   "stats": {
+    "rules": "oso",
+    "targetsSolved": 20,
+    "countedSolved": 20,
+    "counted": 40,
+    "conjecturesProved": 0,
+    "sharedAtOnce": 1,
+    "sharedOfChosen": null,
+    "chosen": 0,
+    "chosenShared": 0,
+    "noChoice": 0,
+    "lemmaSize": 90.48076923076923,
+    "citedLater": 96,
+    "builtOnOthers": 122,
+    "deepestTarget": 10,
+    "value": 2000,
+    "spent": 6.005447845901514,
+    "budget": 6,
+    "actions": 697,
+    "lemmasAccepted": 208,
+    "lemmasDuplicate": 0,
+    "targetsDuplicate": 17,
+    "replies": 854,
+    "repliesCutOff": 0,
+    "errors": 5,
+    "trivial": 0,
+    "failed": 447,
+    "plansUnusable": 0,
+    "published": 228,
+    "neverPublished": 17,
+    "earnings": [
+     491.792070287152,
+     943.1584926033524,
+     37.356499920018514,
+     99.8114174335297,
+     235.8551430318847,
+     43.01944499992701,
+     89.00693172413492,
+     60
+    ],
+    "byKind": [
+     {
+      "kind": "strong",
+      "labs": 2,
+      "targets": 11,
+      "lemmas": 91,
+      "earnings": 1434.9505628905044,
+      "spent": 2.5764342180365234,
+      "money": 2.56262683174225,
+      "moneyShare": [
+       0.25,
+       0.48055537361683937,
+       0.4835695544328833,
+       0.4942929597784444
+      ]
+     },
+     {
+      "kind": "weak",
+      "labs": 6,
+      "targets": 9,
+      "lemmas": 117,
+      "earnings": 565.0494371094949,
+      "spent": 3.4290136278649928,
+      "money": 3.437373168257749,
+      "moneyShare": [
+       0.75,
+       0.5194446263831608,
+       0.5164304455671166,
+       0.5057070402215557
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "society": "traditional",
+   "rep": 2,
+   "runId": "code-sql40-haiku-3-r2-traditional",
+   "stats": {
+    "rules": "traditional",
+    "targetsSolved": 25,
+    "countedSolved": 25,
+    "counted": 40,
+    "conjecturesProved": 0,
+    "sharedAtOnce": 0,
+    "sharedOfChosen": null,
+    "chosen": 0,
+    "chosenShared": 0,
+    "noChoice": 0,
+    "lemmaSize": 78.5677570093458,
+    "citedLater": 205,
+    "builtOnOthers": 34,
+    "deepestTarget": 11,
+    "value": 2500,
+    "spent": 6.00058744451658,
+    "budget": 6,
+    "actions": 959,
+    "lemmasAccepted": 428,
+    "lemmasDuplicate": 3,
+    "targetsDuplicate": 14,
+    "replies": 1056,
+    "repliesCutOff": 0,
+    "errors": 29,
+    "trivial": 0,
+    "failed": 463,
+    "plansUnusable": 0,
+    "published": 109,
+    "neverPublished": 358,
+    "earnings": [
+     100,
+     1000,
+     0,
+     100,
+     100,
+     1100,
+     100,
+     0
+    ],
+    "byKind": [
+     {
+      "kind": "strong",
+      "labs": 2,
+      "targets": 11,
+      "lemmas": 78,
+      "earnings": 1100,
+      "spent": 1.6113462771803688,
+      "money": 1.5625,
+      "moneyShare": [
+       0.25,
+       0.29166666666666663,
+       0.125,
+       0.375
+      ]
+     },
+     {
+      "kind": "weak",
+      "labs": 6,
+      "targets": 14,
+      "lemmas": 347,
+      "earnings": 1400,
+      "spent": 4.38924116733622,
+      "money": 4.4375,
+      "moneyShare": [
+       0.75,
+       0.7083333333333334,
+       0.875,
+       0.625
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "society": "shared",
+   "rep": 2,
+   "runId": "code-sql40-haiku-3-r2-shared",
+   "stats": {
+    "rules": "shared",
+    "targetsSolved": 6,
+    "countedSolved": 6,
+    "counted": 40,
+    "conjecturesProved": 0,
+    "sharedAtOnce": 1,
+    "sharedOfChosen": null,
+    "chosen": 0,
+    "chosenShared": 0,
+    "noChoice": 0,
+    "lemmaSize": 82.14953271028037,
+    "citedLater": 50,
+    "builtOnOthers": 68,
+    "deepestTarget": 5,
+    "value": 600,
+    "spent": 1.0571156926487035,
+    "budget": 6,
+    "actions": 191,
+    "lemmasAccepted": 107,
+    "lemmasDuplicate": 0,
+    "targetsDuplicate": 17,
+    "replies": 181,
+    "repliesCutOff": 0,
+    "errors": 18,
+    "trivial": 0,
+    "failed": 43,
+    "plansUnusable": 0,
+    "published": 113,
+    "neverPublished": 17,
+    "earnings": [
+     0,
+     100,
+     0,
+     200,
+     200,
+     100,
+     0,
+     0
+    ],
+    "byKind": [
+     {
+      "kind": "strong",
+      "labs": 2,
+      "targets": 1,
+      "lemmas": 24,
+      "earnings": 100,
+      "spent": 0.3063357277165736,
+      "money": 0.375,
+      "moneyShare": [
+       0.25
+      ]
+     },
+     {
+      "kind": "weak",
+      "labs": 6,
+      "targets": 5,
+      "lemmas": 83,
+      "earnings": 500,
+      "spent": 0.7507799649321298,
+      "money": 1.125,
+      "moneyShare": [
+       0.75
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "society": "oso-0.2",
+   "rep": 2,
+   "runId": "code-sql40-haiku-3-r2-oso-0.2",
+   "stats": {
+    "rules": "oso",
+    "targetsSolved": 8,
+    "countedSolved": 8,
+    "counted": 40,
+    "conjecturesProved": 0,
+    "sharedAtOnce": 1,
+    "sharedOfChosen": null,
+    "chosen": 0,
+    "chosenShared": 0,
+    "noChoice": 0,
+    "lemmaSize": 77.39097744360902,
+    "citedLater": 114,
+    "builtOnOthers": 157,
+    "deepestTarget": 9,
+    "value": 800,
+    "spent": 6.002402345673103,
+    "budget": 6,
+    "actions": 802,
+    "lemmasAccepted": 266,
+    "lemmasDuplicate": 0,
+    "targetsDuplicate": 16,
+    "replies": 942,
+    "repliesCutOff": 0,
+    "errors": 35,
+    "trivial": 0,
+    "failed": 477,
+    "plansUnusable": 0,
+    "published": 274,
+    "neverPublished": 16,
+    "earnings": [
+     370.8515832144254,
+     234.72548186397552,
+     62.76368660126406,
+     42.068341355641735,
+     24.549967154492425,
+     37.699514036760846,
+     24.51818808419483,
+     2.8232376892452757
+    ],
+    "byKind": [
+     {
+      "kind": "strong",
+      "labs": 2,
+      "targets": 3,
+      "lemmas": 77,
+      "earnings": 605.5770650784009,
+      "spent": 2.13391710373713,
+      "money": 2.114103784487072,
+      "moneyShare": [
+       0.25,
+       0.5197471337334373,
+       0.38965538925794396,
+       0.25
+      ]
+     },
+     {
+      "kind": "weak",
+      "labs": 6,
+      "targets": 5,
+      "lemmas": 189,
+      "earnings": 194.42293492159916,
+      "spent": 3.868485241935979,
+      "money": 3.8858962155129277,
+      "moneyShare": [
+       0.75,
+       0.4802528662665629,
+       0.6103446107420561,
+       0.75
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
