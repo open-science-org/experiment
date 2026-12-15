@@ -38,6 +38,9 @@ test('labs: kinds give each lab its model, effort and repairs', () => {
   // Claude Code labs: the kind's effort is passed on; without kinds the call is as before.
   assert.deepEqual(codeArgs('haiku', 's', 'low').slice(0, 5), ['-p', '--model', 'haiku', '--effort', 'low']);
   assert.ok(!codeArgs('haiku', 's').includes('--effort'));
+  // No hook of the user's runs in a lab's call: the settings passed turn them all off.
+  const args = codeArgs('haiku', 's', 'high');
+  assert.deepEqual(JSON.parse(args[args.indexOf('--settings') + 1]), { disableAllHooks: true });
 });
 
 const base: CommunityOptions = { rules: 'shared', alpha: 1, agents: ['a'], budget: 0.2, rounds: 4, repairs: 1, mint: 0, effort: 'medium', knowledge: 'off', domain: 'code', problems: 'tiny' as never, mayStop: false, follow: 0.5, epoch: 2 };
