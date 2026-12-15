@@ -5,11 +5,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { hasBox, localBoxed, pickBox } from '../src/sandbox.ts';
 import { commandDomain, runChecker } from '../src/command/domain.ts';
-import { ROOT } from '../src/paths.ts';
 
 /** Runs a short Python program in a local box; its exit status and output. */
 function boxed(box: 'sandbox-exec' | 'bwrap', program: string, read: string, write: string) {
@@ -27,8 +26,15 @@ for (const box of ['sandbox-exec', 'bwrap'] as const) {
       assert.ok(boxed(box, `open(${JSON.stringify(join(write, 'x'))}, 'w').write('ok')`, read, write).ok, 'writes its scratch folder');
       assert.ok(!boxed(box, `open(${JSON.stringify(join(read, 'y'))}, 'w').write('no')`, read, write).ok, 'the subject is read-only');
       assert.ok(!boxed(box, `open(${JSON.stringify(join(outside, 'z'))}, 'w').write('no')`, read, write).ok, 'no writes outside its scratch folder');
-      // The repository sits among the user's files (/Users on a Mac, /home on Linux): hidden.
-      assert.ok(!boxed(box, `open(${JSON.stringify(join(ROOT, 'package.json'))}).read()`, read, write).ok, "the user's files are hidden");
+      // The user's own files (a probe in their home folder: /Users on a Mac, /home or /root on Linux) are hidden.
+      // Not the repository: a collaborator may clone it anywhere, /tmp or /workspace included.
+      if (/^\/(Users|home|root)(\/|$)/.test(homedir())) {
+        const probe = mkdtempSync(join(homedir(), '.oso-box-probe-'));
+        try {
+          writeFileSync(join(probe, 'secret.txt'), 'private');
+          assert.ok(!boxed(box, `open(${JSON.stringify(join(probe, 'secret.txt'))}).read()`, read, write).ok, "the user's files are hidden");
+        } finally { rmSync(probe, { recursive: true, force: true }); }
+      }
       assert.ok(!boxed(box, 'import socket; socket.create_connection(("1.1.1.1", 53), timeout=3)', read, write).ok, 'no network');
     } finally { for (const d of [read, write, outside]) rmSync(d, { recursive: true, force: true }); }
   });
