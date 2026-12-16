@@ -9,4 +9,4 @@ export const SPACES_DIR = join(ROOT, 'spaces');
 export const RESULTS_DIR = join(ROOT, 'results');
 export const REPORTS_DIR = join(ROOT, 'reports');
 /** Folders whose changes make a run's code "dirty" in logs and reports. */
-export const CODE_PATHS = ['src', 'config', 'worlds', 'vendor', 'package.json'];
+export const CODE_PATHS = ['src', 'config', 'worlds', 'vendor', 'domains', 'package.json'];

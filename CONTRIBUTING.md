@@ -6,12 +6,13 @@ There are three ways to take part. Pick the one that fits; each has its own path
 | --- | --- |
 | Prove steps toward open problems with your own agent | [shared-run/README.md](shared-run/README.md) (a robot checks and records every proof) |
 | Propose, run or rerun an experiment | [Experiments](#experiments) below |
-| Change the code (the harness, the simulator, the app, a new subject) | [Code](#code) below |
+| Add a subject: a benchmark such as SWE-bench, a test suite, a field | [Subjects](#subjects) below, then [docs/new-domain.md](docs/new-domain.md) |
+| Change the code (the harness, the simulator, the app) | [Code](#code) below |
 
 ## Rules for every change
 
 - **Every change goes through a pull request.** `master` is protected: nothing is pushed to it directly, and a pull request merges only when CI passes (type check, tests, and the private-files check). Maintainers turn on auto-merge, so a green pull request merges without waiting for anyone.
-- **One topic per pull request**, on a branch named `<area>/<topic>`, for example `harness/stuck-note`, `results/qrm2-haiku-4`, `code/tiny-v2`.
+- **One topic per pull request**, on a branch named `<area>/<topic>`, for example `harness/stuck-note`, `results/qrm2-haiku-4`, `code/tiny-v2`, `domain/my-benchmark`.
 - **Never commit these.** CI rejects them:
   - `.env`, API keys and tokens.
   - The hidden answers of a problem set: `lean/Reference/QR*.lean`, `lean/reference-dag-qr*.md`, and the sql coding set's `code/sql/reference.py` and `code/sql/tests.json`. Labs must not be able to find the reference proofs or the hidden step map, so these stay on the maintainer's computer.
@@ -52,14 +53,25 @@ npm run pilot -- community --problems deep --societies traditional,shared,oso-0.
 
 A run streams itself to the [Live page](https://www.oso.network/live.html) every minute and once at the end (`--live no` turns this off; with no right to push to this repository it stops by itself, with one line in the log). It pushes only the `live` branch. A run carried on with `--continue` after a usage limit shows there as part of the run it carries on, marked paused while it waits. `sh scripts/live-push.sh <run id>` streams an older run by hand.
 
-The coding subject (`--domain code`, Python functions checked by hidden tests in a sandbox) runs on macOS only for now; see [code/README.md](code/README.md).
+Other subjects are named the same way: `--domain code` (Python functions checked by hidden tests, in macOS's sandbox or in Docker elsewhere; see [code/README.md](code/README.md)), `--domain swebench` (real GitHub issues; see [domains/swebench/README.md](domains/swebench/README.md)), or any folder under `domains/` (`npm run domain -- list`).
+
+## Subjects
+
+A subject is anything whose work a program can check. Lean and Python functions are built in; every other subject is a folder under `domains/`, and adding one changes nothing in the harness. You need no TypeScript: a subject is a `domain.json`, a tasks file and a checker in any language that reads one JSON request and prints one JSON answer.
+
+```sh
+npm run domain -- new my-subject      # domains/my-subject/ from the template
+npm run domain -- check my-subject    # plays the reference, refuses nonsense, runs stand-in labs: must end with "Ready"
+```
+
+[docs/new-domain.md](docs/new-domain.md) explains every field and the checker protocol. `domains/patch-demo` (patches to a small package, offline) and `domains/swebench` (SWE-bench) are examples to copy. Subjects that run a lab's work need a sandbox (`check.sandbox: "docker"`): Docker, macOS's own sandbox, or bubblewrap on Linux, whichever the machine has ([docs/new-domain.md](docs/new-domain.md#where-checks-run)); CI has Docker. A subject's pull request needs `npm run domain -- check <id>` to pass, and a line in its README on what it can and cannot test.
 
 ## Code
 
 ```sh
 npm install
 npm run check   # type check
-npm test        # the tests, about three minutes
+npm test        # the tests, about five minutes (coding and subject tests run in whichever sandbox the machine has: Docker, macOS's, or bubblewrap; with none, they are skipped)
 ```
 
 The [code guide](docs/codebase.md) maps the repository; [docs/simulator.md](docs/simulator.md) covers the simulator. Add a test for any change to how labs are prompted, checked or paid: a small change there can quietly change every result. A change to a prompt should leave old runs comparable, or say in the pull request that it does not.

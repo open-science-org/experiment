@@ -5,11 +5,12 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { codeDomain, splitDef } from '../src/code/domain.ts';
+import { codeDomain, codeSandbox, splitDef } from '../src/code/domain.ts';
 import type { Citable } from '../src/domain.ts';
 
 // Model-written code runs only inside the macOS sandbox; elsewhere these tests are skipped.
-const sandbox = existsSync('/usr/bin/sandbox-exec');
+// Model-written code runs in the macOS sandbox, or in Docker elsewhere (src/code/domain.ts); with neither, these are skipped.
+const sandbox = codeSandbox() !== 'none';
 const d = codeDomain('tiny');
 const source = (short: string) => d.referenceWork(d.tasks.find((t) => t.short === short)!, new Map());
 const library = (without: string[] = []): Citable[] => d.tasks.filter((t) => !without.includes(t.short)).map((t) => ({ name: t.name, ns: t.ns, short: t.short, signature: t.signature, work: source(t.short) }));

@@ -86,3 +86,15 @@ flowchart TB
 | Simulation | `npm run sim` | a generated idea tree | formulas | a dice roll | free |
 | Our Lean problems | `npm run pilot` | our theorems in `lean/` | AI models | Lean checks it | money, or free on this Mac |
 | Harness check | `npm run bench` | FormalMATH-Lite with Mathlib | one AI model | Lean checks it | money, or free on this Mac |
+
+## Subjects
+
+The community harness (`src/lean/community.ts`) does not know what labs work on. It asks a subject, a `Domain` (`src/domain.ts`), for the problems, the words in the prompts, how a reply is read and how work is checked. `domainFor` picks the subject a run names:
+
+| Subject | Where | Checked by |
+| --- | --- | --- |
+| `lean` (default) | `src/lean/domain.ts`, `lean/` | Lean 4 |
+| `code` | `src/code/domain.ts`, `code/<set>/` | hidden tests, run by `code/runner.py` in macOS's sandbox, Docker or bubblewrap (`src/sandbox.ts`) |
+| anything else | `domains/<id>/`: a `domain.json` read by `src/command/domain.ts`, or a `domain.ts` of its own | the subject's checker: any program, one JSON request in, one JSON answer out |
+
+`npm run domain -- list | new <id> | check <id>` lists, starts and checks subjects. [new-domain.md](new-domain.md) is the guide.

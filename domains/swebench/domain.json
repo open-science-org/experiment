@@ -1,0 +1,24 @@
+{
+  "id": "swebench",
+  "about": "Real GitHub issues from SWE-bench: each target is an issue in a Python project, solved by a patch that makes the project's hidden tests pass, checked by SWE-bench's own harness in Docker.",
+  "work": "fixing real GitHub issues in open-source Python projects (SWE-bench), by writing patches",
+  "checker": "SWE-bench",
+  "fence": "diff",
+  "comment": "#",
+  "definitions": { "file": "definitions.md" },
+  "rules": "Give a unified diff against the repository at the target's base commit (paths a/... and b/... from the repository's root, as git diff writes them, with three lines of context). It is applied after the patches you name in USES, then the project's tests run in SWE-bench's container for that issue: the issue's own tests must pass and every test that passed before must still pass. Do not change the tests. You do not see the tests; a failure says how many tests failed.",
+  "sets": { "lite": "tasks/lite.jsonl", "verified": "tasks/verified.jsonl", "full": "tasks/full.jsonl" },
+  "check": { "command": ["python3", "check.py"], "timeout": 3600, "parallel": 2, "sandbox": "none", "env": ["DOCKER_HOST", "OSO_SWEBENCH_PYTHON", "OSO_SWEBENCH_FEEDBACK", "OSO_SWEBENCH_EVAL", "OSO_SWEBENCH_ARGS", "OSO_SWEBENCH_TIMEOUT"] },
+  "helpers": true,
+  "helperClaim": "the target it is for, then what the patch does, e.g. T3: parse the header before the body",
+  "size": "lines",
+  "bounty": 100,
+  "brief": true,
+  "searchExample": "T3 header",
+  "files": ["import.py", "definitions.md"],
+  "caveats": [
+    "SWE-bench targets are separate issues in separate projects: a lab can build only on patches for the same target (its partial fixes), so flow-back has less to act on than in the Lean and code sets",
+    "SWE-bench issues, gold patches and tests are public and may be in a model's training data",
+    "labs see the issue and the files the reference patch changes (the \"oracle\" context of the SWE-bench paper, set by import.py --context), and get no other access to the repository: no tool use, unlike agents on the SWE-bench leaderboard"
+  ]
+}

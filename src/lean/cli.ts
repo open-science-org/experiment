@@ -46,6 +46,10 @@
 //                                 at the end; off for --stub, in tests, and with no git remote (src/lean/live.ts)
 //     --small-steps yes|no (no)   ask labs for one small lemma a turn
 //     --max-size N                coding: the most code tokens a function's body may have (default: the set's own limit)
+//     --domain lean|code|<id> (lean)  the subject: Lean proofs, Python functions (code/), or a subject added as a folder
+//                                 domains/<id>/ (docs/new-domain.md; `npm run domain -- list` lists them, e.g. swebench)
+//     --problems SET              the problem set within the subject (Lean: main, hard, big, deep, qr...; code: tiny, db...;
+//                                 a domains/ subject: one of the sets in its domain.json, default its first)
 //     --show-failures N (0)       show labs the last N failed tries they can see, and why (replay test 4o used 20)
 //     --stuck-note N (4)          a target that has failed N times with no success gets a note in the prompt, with the
 //                                 checker's last answer in full. 0: no note (runs before 2026-12-01)
@@ -179,8 +183,10 @@ if (cmd === 'community') {
     counted: (cfg.counted as string[] | undefined) ?? (value('counted', '') ? value('counted', '').split(',') : []),
     only: (cfg.only as string[] | undefined) ?? (value('only', '') ? value('only', '').split(',') : []),
     // --domain code: labs write Python functions checked by hidden tests (src/code/domain.ts); --problems then names a
-    // set under code/ (tiny). Unset: Lean.
-    ...(pick('domain', 'lean') !== 'lean' ? { domain: pick('domain', 'lean'), problems: pick('problems', 'tiny') as never } : {}),
+    // set under code/ (tiny). --domain <id>: a subject added as a folder domains/<id>/ (docs/new-domain.md); --problems
+    // then names one of its sets (default: its first). Unset: Lean.
+    ...(pick('domain', 'lean') === 'code' ? { domain: 'code', problems: pick('problems', 'tiny') as never } : {}),
+    ...(!['lean', 'code'].includes(pick('domain', 'lean')) ? { domain: pick('domain', 'lean'), ...(pick('problems', '') ? { problems: pick('problems', '') as never } : {}) } : {}),
     ...(pick('domain', 'lean') === 'lean' && ['hard', 'big', 'deep', 'qr', 'qrm', 'qrm2', 'qrm3', 'nt3'].includes(pick('problems', process.env.OSO_PROBLEMS ?? 'main')) ? { problems: pick('problems', process.env.OSO_PROBLEMS ?? 'main') as 'qrm2' | 'qrm' | 'hard' | 'big' | 'deep' | 'qr' | 'nt3' } : {}),
   };
   const rules = pick('rules', 'traditional,oso').split(',') as ('traditional' | 'oso')[];

@@ -9,11 +9,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { codeDomain, codeSize, usesOf, wraps } from '../src/code/domain.ts';
+import { codeDomain, codeSandbox, codeSize, usesOf, wraps } from '../src/code/domain.ts';
 import type { Citable } from '../src/domain.ts';
 import type { CodeTask } from '../src/code/domain.ts';
 
-const sandbox = existsSync('/usr/bin/sandbox-exec');
+// Model-written code runs in the macOS sandbox, or in Docker elsewhere (src/code/domain.ts); with neither, these are skipped.
+const sandbox = codeSandbox() !== 'none';
 const ready = existsSync('code/sql/reference.py') && existsSync('code/sql/tests.json');
 const meta = JSON.parse(readFileSync('code/sql/set.json', 'utf8')) as { maxSize: number; bounty?: number; foldUnder?: number; hubs: string[]; layers: Record<string, string[]>; targets: Record<string, string> };
 

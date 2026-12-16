@@ -43,3 +43,6 @@ code/sql70/layers.py
 lean/Reference/NT*.lean
 lean/reference-dag-nt*.md
 worlds/*.names.json
+# Subjects added as plug-ins (domains/): sets made by a script from data downloaded on the user's machine.
+domains/swebench/tasks/
+domains/*/logs/

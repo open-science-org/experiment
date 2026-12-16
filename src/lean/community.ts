@@ -19,7 +19,7 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { type CheckOptions } from './checker.ts';
-import { domainFor, type Domain, type Written } from '../domain.ts';
+import { domainFor, listDomains, type Domain, type Written } from '../domain.ts';
 import { search, statementKey } from './search.ts';
 import { candidates as nameCandidates, libraryIndex, resolutions, tokenEstimate, unknownNames, type Known } from './lookup.ts';
 import { fitNotes, NOTEBOOK_TOKENS, notebooksFrom, splitNotes } from './notebook.ts';
@@ -42,8 +42,9 @@ export type Rules = 'traditional' | 'oso' | 'shared' | 'independent' | 'planner'
  */
 export const LEAN_REWARDS = {
   checkedAgainst: 6,
-  gaps: (o: Pick<CommunityOptions, 'knowledge' | 'split'> & Partial<Pick<CommunityOptions, 'follow' | 'epoch' | 'domain' | 'labKinds'>>): string[] => [
-    ...(o.domain === 'code' ? ['code runs (since 2026-12-09): a function counts as used only if it ran while the work was checked, a wrapper passes its share to what it wraps, and a set may fold tiny functions into their users and pay every target the same bounty (code/README.md)'] : []),
+  gaps: (o: Pick<CommunityOptions, 'knowledge' | 'split'> & Partial<Pick<CommunityOptions, 'follow' | 'epoch' | 'domain' | 'labKinds' | 'problems' | 'maxSize'>>): string[] => [
+    // A subject other than Lean says how its rules differ (Domain.caveats): code runs, and each plug-in subject.
+    ...(o.domain && o.domain !== 'lean' ? domainFor(o as { domain: string }).caveats ?? [] : []),
     o.knowledge === 'off'
       ? 'the knowledge reward is off (the simulation pays 1 per new bit since v5): Lean has no agreed measure of a result\'s new knowledge yet, see docs/design.md'
       : o.knowledge === 'proof-size'
@@ -210,7 +211,8 @@ export interface CommunityOptions {
   freeSearchTokens?: number;
   /** The subject the labs work in (src/domain.ts). Unset: Lean, as in every run before the harness was split from it. */
   domain?: string;
-  /** Which problem set: the main 8 targets (default) or those plus the harder targets (see lean/reference-dag-hard.md). */
+  /** Which problem set: the main 8 targets (default) or those plus the harder targets (see lean/reference-dag-hard.md).
+   *  For another subject, the name of one of its sets. */
   problems?: Problems;
   /** Enforced persona features, per lab: repairs per action, reasoning effort, and whether it sees others' results. */
   repairsByLab?: number[];
@@ -245,8 +247,10 @@ export function checkOptions(o: CommunityOptions): string[] {
   oneOf('knowledge', o.knowledge, ['off', 'flat-mint', 'proof-size']);
   oneOf('effort', o.effort, ['low', 'medium', 'high']);
   oneOf('pricing', o.pricing, ['reference', 'charged']);
-  oneOf('domain', o.domain, ['lean', 'code']);
+  if (!/^(?:\.{1,2}[\\/]|[\\/])/.test(o.domain ?? '')) oneOf('domain', o.domain, listDomains());
   if ((o.domain ?? 'lean') === 'lean') oneOf('problems', o.problems, [...PROBLEM_SETS]);
+  // A subject that cannot load (a missing tasks file, a mistake in its domain.json) is a bad option, said plainly.
+  try { domainFor(o); } catch (e) { bad.push((e as Error).message); return bad; }
   oneOf('publishing', o.publishing, ['rules', 'choose']);
   oneOf('aim', o.aim, ['earn', 'prove']);
   if (o.aim === 'prove' && (o.follow !== undefined || o.publishing === 'choose' || o.conjectures?.length)) bad.push('aim prove hides rewards, so it cannot be combined with money following earnings, labs choosing, or conjecture bounties');
@@ -313,7 +317,7 @@ export interface Action {
   servedBy?: string[];
   /** Each reply: the model's thinking (saved since 2026-11-07, where the provider returns it), why it ended and its output
    *  tokens (since 2026-11-24; 'length' is cut off), its answer, the proof and Lean's errors. */
-  transcript: { reasoning?: string; stop?: string; output?: number; text: string; proof: string | null; errors: string[]; /** A library search (librarySearch) and how many it found. */ search?: string; found?: number; /** Lookup: names the harness matched to the library before the checker accepted. */ resolved?: string[]; /** Notebook: the lab's notebook as this reply set it (after the size limit), and how many of its lines were dropped. */ notebook?: string; notebookCut?: number }[];
+  transcript: { reasoning?: string; stop?: string; output?: number; text: string; proof: string | null; errors: string[]; /** A library search (librarySearch) and how many it found. */ search?: string; found?: number; /** A target the lab opened to read in full (subjects with long statements: Domain.detail). */ opened?: string; /** Lookup: names the harness matched to the library before the checker accepted. */ resolved?: string[]; /** Notebook: the lab's notebook as this reply set it (after the size limit), and how many of its lines were dropped. */ notebook?: string; notebookCut?: number }[];
   t: number;
 }
 
@@ -722,7 +726,7 @@ ${last.length && !this.opts.plainPlanner ? `Last round:\n${last.join('\n')}\n\n`
     // With round funding, eligibility is decided at the start. Every reply is charged,
     // and a lab that overspends waits for its balance to recover before another turn.
     const finishTurn = this.opts.follow !== undefined;
-    let searches = 0, dupRetries = 0, coordCost = 0;
+    let searches = 0, opens = 0, dupRetries = 0, coordCost = 0;
     const coordUsage: Usage = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, cost: 0 };
     // Lookup: a proof the checker refused for a name it does not know is tried again with the library's result of the
     // same usual name, by the checker alone (no model call). The first version the checker accepts stands.
@@ -780,6 +784,18 @@ ${last.length && !this.opts.plainPlanner ? `Last round:\n${last.join('\n')}\n\n`
         if (!finishTurn && this.spent[i] >= this.budgetOf(i)) { reason = 'budget spent'; break; }
         messages.push({ role: 'assistant', content: reply.content });
         messages.push({ role: 'user', content: `${found.length ? '```' + this.domain.fence + '\n' + found.map((e) => this.libLine(e, i)).join('\n') + '\n```' : 'No matches.'}\n\n${searches < 3 ? 'Search again, or take' : 'No more searches this turn. Take'} your action in the same format.` });
+        continue;
+      }
+      // Subjects with long statements (Domain.detail): a reply that only opens a target gets its full text, up to 3 a turn.
+      // Reading is part of the work, so the lab pays for the reply, as for any other; it does not use up a repair.
+      const open = this.domain.detail ? /ACTION:\s*open\b[ \t]*([A-Za-z0-9_-]*)/i.exec(said) : null;
+      if (open && opens < 3 && !/ACTION:\s*(target|conjecture|lemma|helper)\b/i.test(said)) {
+        opens++; k--;
+        const full = open[1] ? this.domain.detail!(open[1]) : null;
+        transcript.push({ ...(reply.reasoning ? { reasoning: reply.reasoning } : {}), stop: reply.stop, output: reply.usage.output, text, proof: null, errors: full ? [] : [`no target ${open[1]}`], opened: open[1] });
+        if (!finishTurn && this.spent[i] >= this.budgetOf(i)) { reason = 'budget spent'; break; }
+        messages.push({ role: 'assistant', content: reply.content });
+        messages.push({ role: 'user', content: `${full ?? `There is no target ${open[1] || '(no ID given)'}: open one of the posted targets by its ID.`}\n\n${opens < 3 ? 'Open another target, or take' : 'No more opening this turn. Take'} your action in the same format.` });
         continue;
       }
       // Notebook: notes replace the lab's notebook, whatever becomes of the answer (a failed proof's notes say what
@@ -1145,7 +1161,8 @@ export async function runCommunity(opts: CommunityOptions, chatFor: (com: Commun
   // The exact instructions each lab gets, as sent (the viewer shows these; the code's wording may change later).
   const prompts = opts.agents.map((_, i) => com.systemPrompt(i));
   writeFileSync(join(dir, 'prompts.json'), JSON.stringify(prompts, null, 1));
-  writeFileSync(join(dir, 'manifest.json'), JSON.stringify(runManifest(runId, opts, prompts, undefined, (opts.domain ?? 'lean') === 'lean' ? undefined : com.domain.files), null, 1));
+  // Where lab work was run while checked (src/sandbox.ts): a run checked with no box can be told apart.
+  writeFileSync(join(dir, 'manifest.json'), JSON.stringify({ ...runManifest(runId, opts, prompts, undefined, (opts.domain ?? 'lean') === 'lean' ? undefined : com.domain.files), ...(com.domain.box ? { sandbox: com.domain.box() } : {}) }, null, 1));
   const file = join(dir, 'actions.jsonl');
   writeFileSync(file, com.actions.map((x) => JSON.stringify(x) + '\n').join(''));
   if (from && existsSync(join(from, 'reasoning.jsonl'))) writeFileSync(join(dir, 'reasoning.jsonl'), readFileSync(join(from, 'reasoning.jsonl')));
