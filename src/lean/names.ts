@@ -2,7 +2,7 @@
 // An experiment without a name here shows its id; ids starting with "stub" are pipeline tests with stand-in agents.
 
 export const EXPERIMENT_NAMES: Record<string, string> = {
-  'code-sql40-haiku-3': "SQL database in layers, medium size (40 targets), strong and weak labs, money follows earnings: traditional, shared library, OSO α 0.2, 2 strong and 6 weak Claude Haiku labs, $0.75 a lab, f 0.5 in 4 epochs, five runs each, one repeat at a time (Dec 13)",
+  'code-sql40-haiku-3': "SQL database in layers, medium size (40 targets), strong and weak labs, money follows earnings: traditional, shared library, OSO α 0.2, 2 strong and 6 weak Claude Haiku labs, $0.75 a lab, f 0.5 in 4 epochs, five runs each, one repeat at a time (Dec 13 to 15)",
   'code-sql40-haiku-2': "SQL database in layers, medium size (40 targets), strong and weak labs, money follows earnings: STOPPED, no result, 12 runs at once overloaded the Mac (Dec 12)",
   'code-sql40-haiku-1': "SQL database in layers, medium size (40 targets), strong and weak labs, money follows earnings: VOID, repeat 1 only, a runner fault (Dec 11)",
   'code-sql-haiku-2-trad-fixed': "SQL database in layers, small size (20 targets): traditional again after the publishing fix, 4 Claude Haiku labs, $0.50 a lab, one run (Dec 11)",
@@ -124,6 +124,7 @@ export const isTest = (id: string) => id.startsWith('stub') || id.startsWith('te
 // The answer to each finished experiment's question, in a few plain lines, shown at the top of its Live page.
 // Written with its write-up (docs/ai-agent-results.md); a measure fixed in advance comes first, leads after.
 export const EXPERIMENT_ANSWERS: Record<string, string> = {
+  'code-sql40-haiku-3': "Working alone did best. Targets of 40 (5 runs each): traditional 33.6 (95% range 24.8 to 42.4), sharing only 14.4 (2.9 to 25.9), OSO α 0.2 20.0 (4.3 to 35.7). Sharing only minus traditional −19.2 (−33.7 to −4.7); OSO minus sharing only +5.6 (−13.9 to +25.1). Flow-back kept money with the strong labs (66% of earnings, 21% under sharing only) but did not clearly add targets. Under sharing only the weak labs took the easy targets and the money, then spent it failing at the parser. Runs differ a lot (OSO 8 to 39).",
   'code-sql40-haiku-2': "Stopped, no result. Repeats 1 to 4 of all three setups ran at once (12 runs). After the first half hour about half of all lab turns got no reply from Claude Code on the Mac (1,164 failed calls, 40 to 55% of each run's turns), so labs lost turns while rounds and money went on, and the setups no longer got money on equal terms. Stopped after about 15 hours at rounds 14 to 21 of 400; $4.53 spent. To be rerun one repeat at a time.",
   'code-sql40-haiku-1': "Void: a fault in the code runner, not a result. One run each: traditional 38 of 40, sharing only 28, OSO α 0.2 20. Under OSO a public helper called a function that did not exist; errors showed only \"NameError\", so no lab could see which name was missing: 438 of OSO's 517 failed turns ($3.29 of its $6) were lost to it. Fixed 2026-12-11 and rerun as code-sql40-haiku-2.",
   'code-sql-haiku-2-trad-fixed': "14 of 20 for $2.01, the same as before the fix. No published function named a private one. So the fault did not lower traditional's score here: the sharing − traditional gap in code-sql-haiku-2 stays +6 (one run each; sharing and OSO from the earlier run).",

@@ -1,20 +1,20 @@
 # SQL database in layers, medium size (40 targets), strong and weak labs, money follows earnings: traditional, shared library, OSO α 0.2, 2 strong and 6 weak Claude Haiku labs, $0.75 a lab, f 0.5 in 4 epochs, five runs each, one repeat at a time (Dec 13)
 
-> **In progress (2026-12-14): repeat 1 only counts so far.** Repeat 2 (Dec 13) was stopped by the no-reply guard and is not counted: in sharing only, 11 of the last 50 model calls came back empty at round 24 (most were the user's terminal session-end hook being cancelled; lab calls now run with hooks off). Its traditional (25 of 40) and OSO (8 of 40) runs ran to the end but are thrown out with it, since a run where money follows earnings cannot be carried on. The numbers below include that stopped repeat and will be replaced: repeat 2 is rerun from the start, then repeats 3 to 5. Repeat 1: traditional 38, sharing only 7, OSO α 0.2 20 of 40, $6 each.
+> Repeat 2 was first stopped by the no-reply guard (Dec 13: the user's terminal hook was cancelled on many calls) and was run again from the start with hooks off (Dec 14); only the rerun counts. Write-up: [docs/ai-agent-results.md, 4aj](../../../docs/ai-agent-results.md#4aj-coding-sql-set-medium-size-strong-and-weak-labs-money-follows-earnings-five-runs-each-2026-12-11-to-15).
 
 **Question:** For the same agents, checker and money, does a community prove more targets when value flows back (OSO) than when results are only shared, or kept private until a target is proved?
 
-**Answer:** OSO, α 0.2 proved 14.00 (95% range -62.26 to 90.26) targets of 40 a run; Shared library 6.50 (95% range 0.14 to 12.86). Difference: 7.50 (95% range -69.02 to 84.02).
+**Answer:** OSO, α 0.2 proved 20.00 (95% range 4.25 to 35.75) targets of 40 a run; Shared library 14.40 (95% range 2.92 to 25.88). Difference: 5.60 (95% range -13.89 to 25.09).
 
 ![SQL database in layers, medium size (40 targets), strong and weak labs, money follows earnings: traditional, shared library, OSO α 0.2, 2 strong and 6 weak Claude Haiku labs, $0.75 a lab, f 0.5 in 4 epochs, five runs each, one repeat at a time (Dec 13)](figures/progress.svg)
 
 | society | OSO parameters | targets proved | money to 2 targets | spent | lemmas proved | built on another lab | lemmas proved twice | targets proved twice | turns lost to errors |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Traditional | public when a target is proved · α 1 · m 0 · m_bit 0 · f 0.5 · money in 4 epochs | 31.50 ± 9.19 of 40 | $0.21 (2 of 2 got there) | $6.01 | 397.00 | 49.00 | 1.50 | 29.50 | 15.50 |
-| Shared library | public at once · α 1 · m 0 · m_bit 0 · f 0.5 · money in 4 epochs | 6.50 ± 0.71 of 40 | $0.18 (2 of 2 got there) | $3.53 | 148.00 | 87.00 | 1.00 | 20.50 | 9.50 |
-| OSO, α 0.2 | public at once · α 0.2 · m 0 · m_bit 0 · f 0.5 · money in 4 epochs | 14.00 ± 8.49 of 40 | $0.22 (2 of 2 got there) | $6.00 | 237.00 | 139.50 | 0.00 | 16.50 | 20.00 |
+| Traditional | public when a target is proved · α 1 · m 0 · m_bit 0 · f 0.5 · money in 4 epochs | 33.60 ± 7.13 of 40 | $0.20 (5 of 5 got there) | $5.85 | 382.40 | 79.60 | 0.40 | 35.20 | 0.40 |
+| Shared library | public at once · α 1 · m 0 · m_bit 0 · f 0.5 · money in 4 epochs | 14.40 ± 9.24 of 40 | $0.17 (5 of 5 got there) | $6.01 | 287.00 | 148.40 | 0.40 | 26.80 | 0.20 |
+| OSO, α 0.2 | public at once · α 0.2 · m 0 · m_bit 0 · f 0.5 · money in 4 epochs | 20.00 ± 12.67 of 40 | $0.16 (5 of 5 got there) | $6.02 | 256.20 | 154.60 | 0.20 | 38.80 | 1.00 |
 
-**Design** (fixed before the run): compared Traditional, Shared library, OSO, α 0.2 · held the same: the same 8 agents (the single agent: the first, with all the money), $6.00 in all, Lean checks every proof · measure: targets proved by the end of a run, of 40; money to reach 2 targets is shown beside it, higher is better · 2 runs per setup, not paired. Cost: $31.09 as charged.
+**Design** (fixed before the run): compared Traditional, Shared library, OSO, α 0.2 · held the same: the same 8 agents (the single agent: the first, with all the money), $6.00 in all, Lean checks every proof · measure: targets proved by the end of a run, of 40; money to reach 2 targets is shown beside it, higher is better · 5 runs per setup, not paired. Cost: $89.41 as charged.
 
 **Caveats:**
 - Labs could not stop early: each worked until its money or the rounds ran out, so setups are compared at the same money spent.
@@ -36,12 +36,12 @@ Means a run, all labs of the kind together. Targets: first proofs. Money: what t
 
 | setup | kind | labs | targets first proved | lemmas or helpers | earnings | spent | money given | share of money by epoch |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Traditional | strong | 2 | 19.00 | 86.50 | 1900.00 | $2.02 | $1.99 | 25% → 29% → 31% → 47% |
-| Traditional | weak | 6 | 12.50 | 309.00 | 1250.00 | $3.99 | $4.01 | 75% → 71% → 69% → 53% |
-| Shared library | strong | 2 | 0.50 | 27.00 | 50.00 | $0.74 | $0.75 | 25% → 13% → 13% → 25% |
-| Shared library | weak | 6 | 6.00 | 121.00 | 600.00 | $2.79 | $3.00 | 75% → 88% → 88% → 75% |
-| OSO, α 0.2 | strong | 2 | 7.00 | 84.00 | 1020.26 | $2.36 | $2.34 | 25% → 50% → 44% → 37% |
-| OSO, α 0.2 | weak | 6 | 7.00 | 153.00 | 379.74 | $3.65 | $3.66 | 75% → 50% → 56% → 63% |
+| Traditional | strong | 2 | 20.80 | 110.20 | 2080.00 | $2.27 | $2.35 | 25% → 32% → 55% → 45% |
+| Traditional | weak | 6 | 12.80 | 272.00 | 1280.00 | $3.58 | $3.65 | 75% → 68% → 45% → 55% |
+| Shared library | strong | 2 | 3.60 | 61.60 | 360.00 | $1.51 | $1.49 | 25% → 17% → 23% → 33% |
+| Shared library | weak | 6 | 10.80 | 225.40 | 1080.00 | $4.50 | $4.51 | 75% → 83% → 77% → 67% |
+| OSO, α 0.2 | strong | 2 | 7.00 | 95.40 | 1356.66 | $2.23 | $2.20 | 25% → 44% → 37% → 40% |
+| OSO, α 0.2 | weak | 6 | 13.00 | 160.80 | 643.34 | $3.79 | $3.80 | 75% → 56% → 63% → 60% |
 
 Transcripts are not in this repository.
 
