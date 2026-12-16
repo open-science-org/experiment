@@ -76,6 +76,17 @@ export function leanReady(): boolean {
   return leanAvailable() && existsSync(join(LEAN_DIR, '.lake', 'build', 'bin', 'axcheck'));
 }
 
+/** The problem library is compiled: every attempt's statement imports `Problems.*`, so without it every check fails
+ * with "unknown module prefix 'Problems'" before the proof is read. `lake build axcheck` alone does not build it. */
+export function problemsBuilt(dir: string = LEAN_DIR): boolean {
+  return existsSync(join(dir, '.lake', 'build', 'lib', 'lean', 'Problems.olean'));
+}
+
+/** Why a run that checks proofs cannot start for want of a build, or null when it can. */
+export function leanBuildMissing(dir: string = LEAN_DIR): string | null {
+  return problemsBuilt(dir) ? null : 'the problem library is not compiled (lean/.lake/build/lib/lean/Problems.olean is missing): run `lake build Problems axcheck` in lean/';
+}
+
 export function leanAvailable(): boolean {
   return existsSync(join(LEAN_DIR, 'Reference', 'A.lean')) && existsSync(join(LEAN_DIR, 'reference-dag.md'));
 }

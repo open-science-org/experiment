@@ -64,7 +64,7 @@ import { stayAwake } from './awake.ts';
 import { selftest } from './selftest.ts';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { LEAN_DIR, leanAvailable, loadTasks } from './tasks.ts';
+import { LEAN_DIR, leanAvailable, leanBuildMissing, loadTasks } from './tasks.ts';
 
 const args = process.argv.slice(2);
 const [cmd, arg] = args;
@@ -110,6 +110,9 @@ if (cmd === 'calibrate') {
         maxTokens: Number(value('max-tokens', provider === 'local' ? '8000' : String(DEFAULT_MODEL.maxTokens))), ...(flag('think') ? { thinkTokens: Number(value('think', '0')) } : {}) };
     })(),
   };
+  // Every attempt is checked against the compiled problem library: without it nothing can be proved.
+  const missing = leanBuildMissing();
+  if (missing) { console.error(`Not started:\n- ${missing}`); process.exit(1); }
   const e = estimate(opts);
   console.log(`${e.attempts} attempts; at most ${e.maxCalls} model calls; first prompts about ${Math.round(e.firstPromptTokens / 1000)}k tokens in all (repairs and thinking add more).`);
   if (flag('dry-run')) process.exit(0);
@@ -191,6 +194,8 @@ if (cmd === 'community') {
   const { societyOptions } = await import('./societies.ts');
   const bad = [
     ...unknown.map((a) => `unknown option ${a}`),
+    // Lean runs check every attempt against the compiled problem library: without it every attempt fails unchecked.
+    ...(pick('domain', 'lean') === 'lean' ? [leanBuildMissing()].filter((x): x is string => x !== null) : []),
     ...(['yes', 'no'].includes(pick('live', 'yes')) ? [] : [`live must be yes or no (got ${pick('live', 'yes')})`]),
     ...(['yes', 'no'].includes(pick('may-stop', 'yes')) ? [] : [`may-stop must be yes or no (got ${pick('may-stop', 'yes')})`]),
     ...(['yes', 'no'].includes(pick('small-steps', 'no')) ? [] : [`small-steps must be yes or no (got ${pick('small-steps', 'no')})`]),
