@@ -12,7 +12,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Checked, Citable, Domain, DomainTask, Written } from '../domain.ts';
 import { ROOT } from '../paths.ts';
-import { localBoxed, noBoxHelp, pickBox, type Box } from '../sandbox.ts';
+import { containerName, track, localBoxed, noBoxHelp, pickBox, stopWork, type Box } from '../sandbox.ts';
 
 export const CODE_DIR = join(ROOT, 'code');
 export interface CodeTask extends DomainTask { /** The reference body (stand-in labs play it; labs never see it). */ reference: string }
@@ -59,16 +59,17 @@ export function runSandboxed(job: { source: string; function: string; cases?: un
   // With no sandbox the runner's own screen and limits are the only guard: set OSO_CODE_UNSANDBOXED=1 to allow that.
   if (box === 'none' && !process.env.OSO_CODE_UNSANDBOXED && !process.env.OSO_UNSANDBOXED) return Promise.resolve({ refused: [noBoxHelp()] });
   return new Promise((resolve) => {
-    const args = ['-I', join(dir, 'runner.py')];
-    const p = box === 'sandbox-exec' ? spawn('/usr/bin/sandbox-exec', ['-p', profile, 'python3', ...args], { cwd: dir, stdio: ['pipe', 'pipe', 'pipe'] })
+    const args = ['-I', join(dir, 'runner.py')], container = box === 'docker' ? containerName() : undefined;
+    const p = track(box === 'sandbox-exec' ? spawn('/usr/bin/sandbox-exec', ['-p', profile, 'python3', ...args], { cwd: dir, stdio: ['pipe', 'pipe', 'pipe'], detached: true })
       // Elsewhere (Linux, CI), Docker: no network, a read-only system, the runner read-only, writes only to a small /tmp.
-      : box === 'docker' ? spawn('docker', ['run', '--rm', '-i', '--network', 'none', '--read-only', '--tmpfs', '/tmp:size=64m', '--memory', '1g', '--pids-limit', '64', '-v', `${dir}:/runner:ro`, '-w', '/tmp', CODE_IMAGE, 'python3', '-I', '/runner/runner.py'], { stdio: ['pipe', 'pipe', 'pipe'] })
+      : box === 'docker' ? spawn('docker', ['run', '--rm', '-i', '--name', container!, '--network', 'none', '--read-only', '--tmpfs', '/tmp:size=64m', '--memory', '1g', '--pids-limit', '64', '-v', `${dir}:/runner:ro`, '-w', '/tmp', CODE_IMAGE, 'python3', '-I', '/runner/runner.py'], { stdio: ['pipe', 'pipe', 'pipe'] })
       // On Linux without Docker (many cloud sessions), bubblewrap: no network, the system read-only, homes hidden.
-      : box === 'bwrap' ? spawn(...localBoxed('bwrap', ['python3', ...args], { read: dir, write: dir }), { stdio: ['pipe', 'pipe', 'pipe'] })
-      : spawn('python3', args, { cwd: dir, stdio: ['pipe', 'pipe', 'pipe'] });
+      : box === 'bwrap' ? spawn(...localBoxed('bwrap', ['python3', ...args], { read: dir, write: dir }), { stdio: ['pipe', 'pipe', 'pipe'], detached: true })
+      : spawn('python3', args, { cwd: dir, stdio: ['pipe', 'pipe', 'pipe'], detached: true }), container);
     let out = '', err = '';
     p.stdout.on('data', (d) => { if (out.length < 8e6) out += d; }); p.stderr.on('data', (d) => { if (err.length < 4000) err += d; });
-    const timer = setTimeout(() => p.kill('SIGKILL'), (seconds + 5) * 1000);
+    // A job past its time: its process group, or its container by name (killing the docker client leaves it running).
+    const timer = setTimeout(() => stopWork(p, container), (seconds + 5) * 1000);
     p.on('error', (e) => { clearTimeout(timer); resolve({ refused: [`the sandbox could not start: ${e.message}`] }); });
     p.on('close', () => {
       clearTimeout(timer);

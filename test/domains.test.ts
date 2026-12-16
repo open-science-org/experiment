@@ -154,6 +154,10 @@ test('swebench: import keeps the instance private and shows the issue; the check
   const helper = await d.checkWritten({ name: 'half', signature: 'T1: rounds the first half', proof: '--- a/m\n+++ b/m\n+half' }, []);
   assert.equal(helper.ok, true, helper.errors.join());
   assert.match((await d.checkWritten({ name: 'half', signature: 'rounds', proof: '+x' }, [])).errors[0], /Start the CLAIM with the target/);
+  // A helper needs evidence its regression tests ran and passed: a report with no test results, or one missing a
+  // test that passed before, is not accepted.
+  assert.match((await d.checkWritten({ name: 'half', signature: 'T1: x', proof: '--- a/m\n+++ b/m\n+NO_STATUS' }, [])).errors[0], /no test results/);
+  assert.match((await d.checkWritten({ name: 'half', signature: 'T1: x', proof: '--- a/m\n+++ b/m\n+SKIPS_TEST' }, [])).errors[0], /did not report 1 test that should still pass/);
   const lib = [{ name: 'swebench.half', ns: 'swebench', short: 'half', signature: 'T1: rounds the first half', work: helper.keep }];
   const built = await answer('USES: half\n+FIXES_ISSUE', lib);
   assert.deepEqual([built.ok, built.uses], [true, ['swebench.half']]);
@@ -195,4 +199,37 @@ test('npm run domain: a new subject from the template passes its own check', { t
     assert.throws(() => execFileSync('node', [join(ROOT, 'scripts', 'domain.ts'), 'new', id], { stdio: 'pipe' }), /exists already/);
   } finally { rmSync(join(DOMAINS_DIR, id), { recursive: true, force: true }); }
   mkdirSync(DOMAINS_DIR, { recursive: true });
+});
+
+test('a patch keeps a trailing context line that holds a single space (an unchanged blank line counts in its hunk)', () => {
+  const work = 'USES: none\n--- a/m.py\n+++ b/m.py\n@@ -1,2 +1,2 @@\n-x = 1\n+x = 2\n \n\n';
+  assert.equal(splitHeader(work).body, '--- a/m.py\n+++ b/m.py\n@@ -1,2 +1,2 @@\n-x = 1\n+x = 2\n ');
+});
+
+test('a target is found by its name before its statement: two targets may share a statement', async () => {
+  const dir = subject({}, [{ id: 'T1', statement: 'same words', reference: 'one' }, { id: 'T2', statement: 'same words', reference: 'two' }],
+    'import json, sys\nreq = json.load(sys.stdin)\nprint(json.dumps({"ok": req["task"]["id"] == "T2" and "two" in req["work"]}))\n');
+  const d = commandDomain(dir);
+  const t2 = d.tasks.find((t) => t.publicId === 'T2')!;
+  assert.equal((await d.checkAnswer(t2, 'two', [])).ok, true, 'checked as T2, not as T1 with the same statement');
+});
+
+test('patch-demo: a hunk with no old lines inserts after the line it names', () => {
+  const work = mkdtempSync(join(tmpdir(), 'oso-hunk-'));
+  writeFileSync(join(work, 'f.txt'), 'a\nb\nc\n');
+  const program = `import sys, pathlib; sys.path.insert(0, ${JSON.stringify(join(DOMAINS_DIR, 'patch-demo'))}); import check
+check.apply(pathlib.Path(${JSON.stringify(work)}), "--- a/f.txt\\n+++ b/f.txt\\n@@ -2,0 +3,1 @@\\n+new\\n")
+print(open(${JSON.stringify(join(work, 'f.txt'))}).read(), end="")`;
+  assert.equal(execFileSync('python3', ['-c', program], { encoding: 'utf8', env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } }), 'a\nb\nnew\nc\n');
+});
+
+test('a check past its time limit stops its own children too, not only the checker', { timeout: 60_000 }, async () => {
+  const pidFile = join(mkdtempSync(join(tmpdir(), 'oso-timeout-')), 'child.pid');
+  const dir = subject({ check: { command: ['python3', 'check.py'], timeout: 2 } }, [{ id: 'T1', statement: 'wait', reference: 'x' }],
+    `import subprocess, time\np = subprocess.Popen(["sleep", "60"])\nopen(${JSON.stringify(pidFile)}, "w").write(str(p.pid))\ntime.sleep(60)\n`);
+  const r = await commandDomain(dir).checkAnswer(commandDomain(dir).tasks[0], 'x', []);
+  assert.match(r.errors.join(' '), /did not finish within 2 seconds/);
+  await new Promise((res) => setTimeout(res, 500));
+  const pid = Number(readFileSync(pidFile, 'utf8'));
+  assert.throws(() => process.kill(pid, 0), 'the checker\'s child is gone');
 });

@@ -118,12 +118,18 @@ def check(req):
         return {'ok': False, 'errors': [f'Not run: the test environment failed ({report.get("infra_failure_reason", "unknown")}), not the patch. Try again.']}
     if not report.get('patch_successfully_applied'):
         return {'ok': False, 'errors': [f'The patch does not apply at {task["id"]}\'s commit, or the tests could not run after it. {tail(log, 8)}']}
-    status = report.get('tests_status', {})
+    status = report.get('tests_status')
+    if not isinstance(status, dict) or 'PASS_TO_PASS' not in status or 'FAIL_TO_PASS' not in status:
+        return {'ok': False, 'errors': ['Not run: SWE-bench\'s report has no test results, so nothing shows the tests ran. Try again.']}
     f2p, p2p = status.get('FAIL_TO_PASS', {}), status.get('PASS_TO_PASS', {})
     show = os.environ.get('OSO_SWEBENCH_FEEDBACK', 'summary') == 'tests'
     names = lambda xs: (': ' + ', '.join(xs[:8]) + (' ...' if len(xs) > 8 else '')) if show and xs else ''
     broke = p2p.get('failure', [])
+    # Every test that passed before must be reported as passing now: a test missing from the report did not run.
+    unseen = [t for t in tests(task['instance'].get('PASS_TO_PASS')) if t not in p2p.get('success', []) and t not in broke]
     if req['kind'] == 'helper':
+        if unseen:
+            return {'ok': False, 'errors': [f'Not run: SWE-bench did not report {len(unseen)} test{"s" if len(unseen) != 1 else ""} that should still pass{names(unseen)}. Try again.']}
         if broke:
             return {'ok': False, 'errors': [f'The patch breaks {len(broke)} test{"s" if len(broke) != 1 else ""} that passed before{names(broke)}.']}
         return {'ok': True}

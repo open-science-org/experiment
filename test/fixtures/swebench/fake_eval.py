@@ -3,6 +3,8 @@ decided by markers in the patch, so the swebench subject's checker can be tested
   a line containing BROKEN   the patch does not apply (no report, a log line as SWE-bench writes it)
   FIXES_ISSUE                the issue's FAIL_TO_PASS tests pass
   BREAKS_OTHER               one PASS_TO_PASS test fails
+  NO_STATUS                  the report has no tests_status (the tests did not run)
+  SKIPS_TEST                 one PASS_TO_PASS test is missing from the report (neither passed nor failed)
 It also checks the prediction and dataset files have the shape SWE-bench reads."""
 import argparse
 import json
@@ -32,5 +34,9 @@ report = {pred['instance_id']: {
         'PASS_TO_PASS': {'success': p2p[1:] if broke else p2p, 'failure': p2p[:1] if broke else []},
     },
 }}
+if 'NO_STATUS' in patch:
+    del report[pred['instance_id']]['tests_status']
+if 'SKIPS_TEST' in patch:
+    report[pred['instance_id']]['tests_status']['PASS_TO_PASS']['success'] = p2p[1:]
 (logs / 'report.json').write_text(json.dumps(report))
 (logs / 'run_instance.log').write_text('done\n')

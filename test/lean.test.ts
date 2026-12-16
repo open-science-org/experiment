@@ -243,6 +243,12 @@ test('no reply from the model: 8 in a row, or more than 20% of the last 50 turns
   const r2 = await runCommunity({ rules: 'shared', agents: ['a'], budget: 1, rounds: 12, repairs: 0, alpha: 1, mint: 0, effort: 'low', knowledge: 'off' }, () => boom, () => 0, 'test-noreply-500', () => {}, root);
   assert.equal(r2.stopped, undefined);
   assert.equal(calls, 12);
+  // Scattered no-replies with the 50th turn coming back: that turn's note stops the run too.
+  calls = 0;
+  const some = (async () => { const k = calls++; if (k % 4 === 0 && k < 44) throw new Error('Claude Code gave no reply: '); return { text: 'no action', content: 'no action', usage: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }, stop: 'end_turn' }; }) as never;
+  const r3 = await runCommunity({ rules: 'shared', agents: ['a'], budget: 1, rounds: 80, repairs: 0, alpha: 1, mint: 0, effort: 'low', knowledge: 'off' }, () => some, () => 0, 'test-noreply-late', () => {}, root);
+  assert.match(r3.stopped ?? '', /11 of the last 50 model calls/);
+  assert.equal(calls, 50, 'stops after the 50th turn, which came back');
 });
 
 test('a turn that throws is kept in the log as an error, and not counted as a failed proof', async () => {
