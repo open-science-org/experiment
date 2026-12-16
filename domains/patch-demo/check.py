@@ -82,7 +82,8 @@ def apply(root, patch):
         for start, body in hunks:
             want = [t for s, t in body if s in ' -']
             put = [t for s, t in body if s in ' +']
-            guess = max(0, start - 1 + offset)
+            # A hunk with no old lines (@@ -3,0 ...) inserts after line `start`; any other starts at line `start`.
+            guess = max(0, (start if not want else start - 1) + offset)
             spots = [i for i in range(0, len(lines) - len(want) + 1) if lines[i:i + len(want)] == want]
             if not spots:
                 raise PatchError(f'{new}: a hunk at line {start} does not match the file there' + (f' (it expects: {want[0]!r})' if want else ''))

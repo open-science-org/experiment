@@ -8,7 +8,8 @@
 //   none          no box: refused unless the user says the work is trusted (OSO_UNSANDBOXED=1), and a run checked
 //                 that way says so in its manifest and summary.
 // OSO_SANDBOX=docker|sandbox-exec|bwrap|none picks one by hand.
-import { spawnSync } from 'node:child_process';
+import { spawnSync, type ChildProcess } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { existsSync, realpathSync } from 'node:fs';
 
 export type Box = 'docker' | 'sandbox-exec' | 'bwrap' | 'none';
@@ -60,4 +61,36 @@ export function localBoxed(box: 'sandbox-exec' | 'bwrap', command: string[], o: 
   return ['bwrap', ['--ro-bind', '/', '/', '--dev', '/dev', '--proc', '/proc', '--tmpfs', '/tmp', ...hide,
     '--ro-bind', read, read, '--bind', write, write, '--unshare-all', '--die-with-parent', '--new-session',
     '--setenv', 'HOME', write, '--setenv', 'TMPDIR', write, '--chdir', read, ...command]];
+}
+
+/** A name for a Docker container, so a timed-out check can stop it: killing the `docker run` client leaves the
+ *  container running. */
+export const containerName = () => `oso-check-${process.pid}-${randomUUID().slice(0, 8)}`;
+
+/** Work still running, so it can be stopped if the harness itself ends: it runs in its own process group, which
+ *  Ctrl-C on the harness no longer reaches. */
+const live = new Map<ChildProcess, string | undefined>();
+let hooked = false;
+const stopAll = () => { for (const [p, c] of live) stopWork(p, c); };
+/** Keeps track of a check's process (and container) until it closes; started with `detached: true`. */
+export function track<P extends ChildProcess>(p: P, container?: string): P {
+  live.set(p, container);
+  p.on('close', () => live.delete(p));
+  if (!hooked) {
+    hooked = true;
+    process.on('exit', stopAll);
+    // On Ctrl-C or a kill, stop the work, then end as the signal would have (exit code 128 + its number).
+    for (const [sig, n] of [['SIGINT', 2], ['SIGTERM', 15], ['SIGHUP', 1]] as const) {
+      process.on(sig, () => { stopAll(); if (process.listenerCount(sig) === 1) process.exit(128 + n); });
+    }
+  }
+  return p;
+}
+
+/** Stops a timed-out check's work: its container, if it has one, and the whole process group of the command (spawned
+ *  with `detached: true`), so a checker's own children stop too. Never throws. */
+export function stopWork(p: ChildProcess, container?: string): void {
+  live.delete(p);
+  if (container) { try { spawnSync('docker', ['rm', '-f', container], { stdio: 'ignore', timeout: 10_000 }); } catch { /* no docker */ } }
+  try { if (p.pid) process.kill(-p.pid, 'SIGKILL'); else p.kill('SIGKILL'); } catch { try { p.kill('SIGKILL'); } catch { /* gone */ } }
 }

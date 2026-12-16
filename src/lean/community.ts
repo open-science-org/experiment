@@ -1200,7 +1200,7 @@ export async function runCommunity(opts: CommunityOptions, chatFor: (com: Commun
       appendFileSync(file, JSON.stringify(a) + '\n');
       const solved = com.targets.filter((t) => com.solved(t.publicId)).length;
       log(`  round ${round} · agent ${i + 1} (${a.model.split('/').pop()}): ${a.kind === 'target' ? `target ${a.target}` : a.kind === 'conjecture' ? `conjecture ${a.target}` : a.kind === 'lemma' ? `lemma ${a.name ?? '?'}` : a.kind === 'pass' ? 'passed' : 'no action'} ${a.ok ? 'accepted' : 'failed'}${a.reason ? ` (${a.reason})` : ''} · $${costOf(a).toFixed(3)} · ${solved}/${com.targets.length} targets solved`);
-    }).then(() => { guard.note(false); }, (e) => {
+    }).then(() => { stopped = guard.note(false) ?? stopped; }, (e) => {
       const msg = (e as Error).message;
       log(`  round ${round} · agent ${i + 1}: error ${msg}`);
       // Kept in the log, so a lost turn is counted, not silently missing.

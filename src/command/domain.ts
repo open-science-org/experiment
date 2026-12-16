@@ -15,7 +15,7 @@ import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import type { Checked, Citable, Domain, DomainTask, Written } from '../domain.ts';
 import { ROOT } from '../paths.ts';
-import { hasBox, localBoxed, noBoxHelp, pickBox, type Box } from '../sandbox.ts';
+import { containerName, hasBox, track, localBoxed, noBoxHelp, pickBox, stopWork, type Box } from '../sandbox.ts';
 
 /** domain.json. Only `work`, `tasks` (or `sets`) and `check` are required. */
 export interface DomainSpec {
@@ -101,7 +101,9 @@ export function splitHeader(code: string): { name?: string; claim?: string; uses
     else if (key === 'CLAIM') out.claim = v;
     else out.uses.push(...v.split(/[,\s]+/).map((x) => x.replace(/[`'"]/g, '')).filter((x) => x && !/^(none|-)$/i.test(x)));
   }
-  return { ...out, body: lines.slice(k).join('\n').replace(/^\n+/, '').replace(/\s+$/, '') };
+  // Only blank lines go at either end: a trailing line holding a single space is an unchanged blank line of a diff
+  // and counts in its hunk.
+  return { ...out, body: lines.slice(k).join('\n').replace(/^\n+/, '').replace(/\n+$/, '') };
 }
 const header = (h: { name?: string; claim?: string; uses: string[] }) =>
   `${h.name ? `NAME: ${h.name}\n` : ''}${h.claim ? `CLAIM: ${h.claim}\n` : ''}${h.uses.length ? `USES: ${h.uses.join(', ')}\n` : ''}`;
@@ -150,7 +152,7 @@ export function runChecker(dir: string, check: DomainSpec['check'], request: Che
   const seconds = check.timeout ?? 600;
   const env: Record<string, string> = { PATH: process.env.PATH ?? '/usr/bin:/bin', HOME: process.env.HOME ?? '/tmp', LANG: 'C.UTF-8', PYTHONDONTWRITEBYTECODE: '1' };
   for (const k of check.env ?? []) if (process.env[k] !== undefined) env[k] = process.env[k]!;
-  let cmd: string, args: string[], scratch: string | undefined;
+  let cmd: string, args: string[], scratch: string | undefined, container: string | undefined;
   const box = subjectBox(check);
   if (box === 'none' && !process.env.OSO_UNSANDBOXED) return Promise.resolve({ ok: false, errors: [`Not run: this subject's checker runs lab work, and there is ${noBoxHelp()}.`] });
   if (box === 'docker' && !hasBox('docker')) return Promise.resolve({ ok: false, errors: ['Not run: OSO_SANDBOX=docker, and Docker is not running on this machine.'] });
@@ -162,14 +164,16 @@ export function runChecker(dir: string, check: DomainSpec['check'], request: Che
   } else if (box === 'docker') {
     if (!check.image) return Promise.resolve({ ok: false, errors: ['Not run: domain.json sets check.sandbox "docker" but no check.image.'] });
     cmd = 'docker';
-    args = ['run', '--rm', '-i', '--network', 'none', '--memory', '2g', '--pids-limit', '256', '--read-only', '--tmpfs', '/tmp:exec,size=512m', '-e', 'HOME=/tmp', '-e', 'TMPDIR=/tmp', '-e', 'PYTHONDONTWRITEBYTECODE=1',
+    container = containerName();
+    args = ['run', '--rm', '-i', '--name', container, '--network', 'none', '--memory', '2g', '--pids-limit', '256', '--read-only', '--tmpfs', '/tmp:exec,size=512m', '-e', 'HOME=/tmp', '-e', 'TMPDIR=/tmp', '-e', 'PYTHONDONTWRITEBYTECODE=1',
       ...(check.env ?? []).flatMap((k) => (process.env[k] !== undefined ? ['-e', k] : [])), '-v', `${dir}:/domain:ro`, '-w', '/domain', check.image, ...check.command];
   } else [cmd, ...args] = check.command;
   return new Promise((resolve) => {
     let out = '', err = '', done = false;
     const finish = (a: CheckAnswer) => { if (!done) { done = true; clearTimeout(timer); if (scratch) rmSync(scratch, { recursive: true, force: true }); resolve(a); } };
-    const p = spawn(cmd, args, { cwd: dir, env, stdio: ['pipe', 'pipe', 'pipe'] });
-    const timer = setTimeout(() => { p.kill('SIGKILL'); finish({ ok: false, errors: [`Not accepted: the check did not finish within ${seconds} seconds.`] }); }, seconds * 1000);
+    // Its own process group (detached), so a timeout stops the checker's children too, and the container by name.
+    const p = track(spawn(cmd, args, { cwd: dir, env, stdio: ['pipe', 'pipe', 'pipe'], detached: true }), container);
+    const timer = setTimeout(() => { stopWork(p, container); finish({ ok: false, errors: [`Not accepted: the check did not finish within ${seconds} seconds.`] }); }, seconds * 1000);
     p.stdout.on('data', (d) => { if (out.length < 4e6) out += d; });
     p.stderr.on('data', (d) => { if (err.length < 20_000) err += d; });
     p.on('error', (e) => finish({ ok: false, errors: [`Not run: the checker could not start (${cmd}: ${e.message}).`] }));
@@ -353,7 +357,8 @@ ${o.conjectureBounty !== undefined ? `- To solve a posted conjecture, start with
     size,
 
     checkAnswer: (statement, work, library) => {
-      const task = tasks.find((t) => t.posted && (t.short === statement.short || t.signature === statement.signature)) ?? tasks.find((t) => t.short === statement.short);
+      // By name first: two targets could share a statement but not a name. The statement only when no name matches.
+      const task = tasks.find((t) => t.posted && t.short === statement.short) ?? tasks.find((t) => t.posted && t.signature === statement.signature) ?? tasks.find((t) => t.short === statement.short);
       if (!task) return Promise.resolve({ ok: false, errors: ['That is not a posted target.'], uses: [] });
       return checkOne(task, { code: work }, library);
     },
