@@ -114,9 +114,12 @@ export function usesOf(source: string, library: Citable[], called: Set<string>, 
   const handsOn = (code: string, name: string) => new RegExp(`(?<![\\w.])${name}(?!\\w)(?!\\s*\\()`).test(uncommented(code).replace(/"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/g, ''));
   const ran = (code: string, self: string | undefined, name: string) => (edges ? edges.has(`${self}>${name}`) || (handsOn(code, name) && called.has(name)) : called.has(name));
   const transparent = (work: string) => { const body = splitDef(work)?.proof ?? ''; return wraps(body) !== null || (!!foldUnder && codeSize(body) < foldUnder); };
+  // A solved target is called by its entry name or its posted name (alias); at run time it is the entry name.
+  const named = (code: string, c: Citable) => mentions(code, c.short) || (!!c.alias && mentions(code, c.alias));
+  const ranAs = (code: string, self: string | undefined, c: Citable) => ran(code, self, c.short) || (!!c.alias && !!edges && handsOn(code, c.alias) && called.has(c.short));
   const visit = (code: string, self: string | undefined, seen: Set<string>) => {
     for (const c of library) {
-      if (c.short === self || seen.has(c.short) || !mentions(code, c.short) || !ran(code, self, c.short)) continue;
+      if (c.short === self || seen.has(c.short) || !named(code, c) || !ranAs(code, self, c)) continue;
       seen.add(c.short);
       if (c.work && transparent(c.work)) visit(c.work, c.short, seen);
       else out.add(c.name);
@@ -128,7 +131,7 @@ export function usesOf(source: string, library: Citable[], called: Set<string>, 
 
 /** What a piece of code needs in order to run: every library function it names, called or not, wrapper or not.
  *  Publishing follows this list (nothing public may rest on something private); rewards follow `usesOf`. */
-export const needsOf = (source: string, library: Citable[]): string[] => { const self = splitDef(source)?.name; return library.filter((c) => c.short !== self && mentions(source, c.short)).map((c) => c.name); };
+export const needsOf = (source: string, library: Citable[]): string[] => { const self = splitDef(source)?.name; return library.filter((c) => c.short !== self && (mentions(source, c.short) || (!!c.alias && c.alias !== self && mentions(source, c.alias)))).map((c) => c.name); };
 
 /** maxSize: the most code tokens a function's body may have; unset, the set's own limit (set.json maxSize), if any. */
 export function codeDomain(set = 'tiny', maxSize?: number): Domain<CodeTask> {
@@ -167,7 +170,8 @@ export function codeDomain(set = 'tiny', maxSize?: number): Domain<CodeTask> {
   const tooLong = (w: Written) => { const n = codeSize(w.proof); return limit && n > limit ? `The body of ${w.name} is ${n} code tokens long; the limit is ${limit} (names, numbers and symbols, not counting the docstring or comments). Move parts of it into helper functions and call them.` : null; };
 
   /** The module a submission runs in: every library function it may call, under the name the library shows, then itself. */
-  const moduleOf = (source: string, library: Citable[]) => [...library.filter((c) => c.work).map((c) => renamed(c.work!, c.short)), source].join('\n\n');
+  // A solved target is defined under its entry name and bound to its posted name too (alias), so both calls run it.
+  const moduleOf = (source: string, library: Citable[]) => [...library.filter((c) => c.work).map((c) => renamed(c.work!, c.short) + (c.alias && c.alias !== c.short ? `\n${c.alias} = ${c.short}` : '')), source].join('\n\n');
   // What it uses: named and called while it ran (see usesOf); tiny functions fold into their users when the set says so.
   const called = (source: string, library: Citable[], r: { called?: string[]; edges?: [string, string][] }) => usesOf(source, library, new Set(r.called ?? []), meta.foldUnder, r.edges && new Set(r.edges.map(([a, b]) => `${a}>${b}`)));
   const refusedOr = (r: { refused?: string[] }): string[] | null => (r.refused ? r.refused.map((x) => `Not run: ${x}.`) : null);
@@ -192,7 +196,7 @@ export function codeDomain(set = 'tiny', maxSize?: number): Domain<CodeTask> {
     fence: 'python',
     comment: '#',
     definitions: meta.definitions.join('\n'),
-    rules: () => `Code rules: plain Python 3. Not allowed: imports, classes, file or network access, eval or exec, global state, names that start with an underscore on an object, and these built-in names: type, object, super, getattr, setattr, delattr, vars, globals, locals, compile, open, input (use isinstance to tell kinds of values apart). Call library functions by the names shown; you see what each one promises, not its body. A function must finish within a few seconds.${limit ? ` Every function's body may have at most ${limit} code tokens (names, numbers and symbols; the docstring and comments do not count), about ${Math.round(limit / 8)} short lines: a bigger task must be built from helper functions.` : ''}`,
+    rules: () => `Code rules: plain Python 3. Not allowed: imports, classes, file or network access, eval or exec, global state, names that start with an underscore on an object, and these built-in names: type, object, super, getattr, setattr, delattr, vars, globals, locals, compile, open, input (use isinstance to tell kinds of values apart). Call library functions by the names shown; a solved target may be called by its library name (target_T5) or by the name it was posted with. You see what each one promises, not its body. A function must finish within a few seconds.${limit ? ` Every function's body may have at most ${limit} code tokens (names, numbers and symbols; the docstring and comments do not count), about ${Math.round(limit / 8)} short lines: a bigger task must be built from helper functions.` : ''}`,
     replyFormat: (o) => `Each turn, take exactly one action, and reply with exactly one \`\`\`python code block holding exactly one function. A reply looks like this:
 ACTION: target <ID>
 \`\`\`python
@@ -202,7 +206,8 @@ def name(x: int) -> int:
 - To solve a posted target, start your reply with the line ACTION: target <ID>, and give the whole function, with the name and parameters as posted. It is run against hidden tests and accepted when it passes all of them.
 ${o.conjectureBounty !== undefined ? `- To solve a posted conjecture, start your reply with the line ACTION: conjecture <ID>, and give the whole function as posted. A conjecture is a helper the community wants; it earns a bounty of ${o.conjectureBounty} when it is published, and can then be called by the name shown.\n` : ''}- To add a helper function of your own (called a lemma here), start with ACTION: lemma, and give the whole function. Its docstring must say exactly what it does and hold at least two example lines of the form \`name(arguments) == value\`; the examples are run, and the helper joins the library when they all hold. Choose helpers that bring a target within reach.${o.smallSteps ? ' Add one small helper each turn, one you can finish in a few lines. Do not write a whole target in one reply when it needs helpers that are not there yet: the library keeps what you add, and you can build on it next turn.' : ''}`,
     statementLine: (t) => `def ${t.short ?? 'function'}${t.signature}`,
-    libraryLine: (e) => `def ${e.name}${e.signature}`,
+    // A solved target's line names its posted name too: it may be called by either.
+    libraryLine: (e) => { const short = e.target ? tasks.find((t) => t.publicId === e.target)?.short : undefined; const [head, ...rest] = e.signature.split('\n'); return `def ${e.name}${head}${short && short !== e.name ? `  # also callable as ${short}` : ''}${rest.length ? '\n' + rest.join('\n') : ''}`; },
     triedLine: (name, signature) => `def ${name ?? '?'}${signature.split('\n')[0]}`,
     plannerLemmaForm: 'lemma `def <name>(<parameters>)` and what it should do',
     checker: 'Tests',

@@ -450,7 +450,16 @@ export class Community {
     return this.library.filter((e) => e.author === i || (e.public && reuse));
   }
   checkLibrary(i: number): CheckOptions['library'] {
-    return [...this.free, ...this.visible(i).map((e) => ({ name: `${e.ns}.${e.name}`, ns: e.ns, short: e.name, signature: e.signature, ...(e.work ? { work: e.work } : {}) }))];
+    // A solved target may also be called by its posted name (since 2026-12-17): the first one lab i can see of each
+    // target carries that name as an alias, so a call by either name runs, and credits, the same entry.
+    const aliased = new Set<string>();
+    const alias = (e: Entry) => {
+      const short = e.target ? this.targets.find((t) => t.publicId === e.target)?.short : undefined;
+      if (!short || short === e.name || aliased.has(short)) return {};
+      aliased.add(short);
+      return { alias: short };
+    };
+    return [...this.free, ...this.visible(i).map((e) => ({ name: `${e.ns}.${e.name}`, ns: e.ns, short: e.name, signature: e.signature, ...(e.work ? { work: e.work } : {}), ...alias(e) }))];
   }
   uniqueName(base: string) {
     const taken = new Set([...this.library.map((e) => e.name), ...this.targets.map((t) => t.short), 'attempt', ...this.domain.freeNames, ...this.reserved]);
