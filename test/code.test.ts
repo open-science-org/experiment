@@ -168,3 +168,31 @@ test('the code rules name every built-in the sandbox refuses, so a lab does not 
   const unlikely = ['__import__', 'breakpoint', 'exit', 'quit', 'help', 'memoryview'];
   for (const name of banned) if (!unlikely.includes(name)) assert.match(rules, new RegExp(`\\b${name}\\b`), `${name} is refused by the sandbox but not named in the rules`);
 });
+
+test('a solved target can be called by its posted name or its library name, and either credits the same entry', { skip: !sandbox }, async () => {
+  // tokenize (T1) solved by another lab: in the library as target_T1, with its posted name as an alias.
+  const solved = { name: 'OSO.target_T1', ns: 'OSO', short: 'target_T1', signature: task('tokenize').signature, work: source('tokenize'), alias: 'tokenize' };
+  const lib = [...library(['tokenize', 'evaluate']), solved];
+  for (const call of ['tokenize', 'target_T1']) {
+    const code = source('evaluate').replace(/(?<![\w.])tokenize\(/g, `${call}(`);
+    const r = await d.checkAnswer(task('evaluate'), code, lib);
+    assert.ok(r.ok, `${call}: ${r.errors[0]}`);
+    assert.ok(r.uses.includes('OSO.target_T1'), `${call}: credited`);
+    assert.ok(r.needs!.includes('OSO.target_T1'), `${call}: needed, so it is published with it`);
+  }
+  // Without the alias the posted name is refused by the missing-name check, naming it.
+  const { alias: _a, ...bare } = solved;
+  const r = await d.checkAnswer(task('evaluate'), source('evaluate'), [...library(['tokenize', 'evaluate']), bare]);
+  assert.match(r.errors[0], /calls tokenize, but name 'tokenize' is not defined/);
+  // What a lab sees: the library line names both.
+  assert.match(d.libraryLine({ ns: 'OSO', name: 'target_T1', signature: solved.signature, target: 'T1' }), /^def target_T1\(.*# also callable as tokenize/);
+});
+
+test('the library a lab checks against gives a solved target its posted name, once per target', async () => {
+  const { Community } = await import('../src/lean/community.ts');
+  const com = new Community({ rules: 'shared', agents: ['a', 'b'], budget: 1, rounds: 4, repairs: 0, alpha: 1, mint: 0, effort: 'low', knowledge: 'off', domain: 'code', problems: 'tiny' as never });
+  const entry = (name: string, author: number) => ({ name, ns: 'OSO', signature: task('tokenize').signature, author, target: 'T1', public: true, round: 1, uses: [], work: source('tokenize') });
+  com.library.push(entry('target_T1', 0) as never, entry('target_T1_2', 1) as never);
+  const lib = com.checkLibrary(1).filter((c) => c.short.startsWith('target_T1'));
+  assert.deepEqual(lib.map((c) => [c.short, (c as { alias?: string }).alias]), [['target_T1', 'tokenize'], ['target_T1_2', undefined]]);
+});

@@ -23,7 +23,7 @@ export interface DomainTask {
   /** The part of the set it belongs to (a short key; the map on the Live page groups by it). */ area?: string;
 }
 /** A result a submission may cite: something from the library, or given for free. */
-export interface Citable { name: string; ns: string; short: string; signature: string; /** The result's own text, where a submission needs it to run (code; Lean cites by statement alone). */ work?: string }
+export interface Citable { name: string; ns: string; short: string; signature: string; /** The result's own text, where a submission needs it to run (code; Lean cites by statement alone). */ work?: string; /** A second name it may be called by (code, since 2026-12-17: a solved target by its posted name, e.g. `balanced` for `target_T5`). */ alias?: string }
 /** A new result as a lab wrote it: its name, statement, and the work that establishes it. */
 export interface Written { name: string; signature: string; proof: string }
 export interface Checked { ok: boolean; errors: string[]; /** Full names of the library results it used: the list rewards flow back along. */ uses: string[]; /** Full names of every library result it needs in order to run, when that is more than `uses` (code: wrappers and folded tiny functions earn nothing but must be there). Publishing follows this list. */ needs?: string[]; /** Text the library must keep with the result so later submissions can run with it. */ keep?: string }
@@ -58,7 +58,7 @@ export interface Domain<T extends DomainTask = DomainTask> {
   /** A posted statement as labs see it. */
   statementLine(t: { ns: string; signature: string; short?: string }): string;
   /** A library result as labs see it (who holds it is added by the harness). */
-  libraryLine(e: { ns: string; name: string; signature: string }): string;
+  libraryLine(e: { ns: string; name: string; signature: string; target?: string }): string;
   /** A failed try at a new result, for the list of recent failures. */
   triedLine(name: string | undefined, signature: string): string;
   /** The planner's line for assigning a new result. */
