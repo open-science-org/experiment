@@ -9,7 +9,7 @@
 // whether money moves to hub authors.
 //
 //   node scripts/sim-nt3.ts [--seeds 400] [--eta 0.6] [--x <money>] [--cap <per round>] [--hubs T-14,T-29,T-24,T-05] [--save]
-//                           [--labs 2s2w] [--gap 0.1] [--race skill]
+//                           [--labs 2s2w] [--gap 0.1] [--race skill] [--used]
 //
 // --labs 2s2w: 2 strong and 2 weak labs (1s3w: 1 and 3) in place of 4 identical ones. A weak lab's success chance on
 // results that are not posted targets is multiplied by --gap (lemmaSkill, docs/equations.md section 4): it rarely
@@ -56,6 +56,11 @@ const SETUPS = [
   { label: 'Traditional', rules: { alpha: 1, visibility: { kind: 'finished-only' } } },
   { label: 'Sharing only', rules: { alpha: 1, visibility: { kind: 'immediate' } } },
   { label: 'OSO α 0.2', rules: { alpha: 0.2, visibility: { kind: 'immediate' } } },
+  // --used: public when used (a lemma is public once a target of its author rests on it), alone and with flow-back.
+  ...(args.includes('--used') ? [
+    { label: 'Public when used', rules: { alpha: 1, visibility: { kind: 'when-used' } } },
+    { label: 'OSO α 0.2, public when used', rules: { alpha: 0.2, visibility: { kind: 'when-used' } } },
+  ] : []),
 ];
 const MONEY = [
   { label: 'f 0.5, 4 epochs', allocation: { kind: 'earnings-share', rho: 0.5, smoothing: 0.7, epochs: 4, release: 'epoch' } },
@@ -182,11 +187,11 @@ for (const id of hubIds) for (const s of SETUPS) {
   L.push(`| ${id} | ${s.label} | ${pct(get(MONEY[0].label, 'moneyShareAfter'))} | ${pct(get(MONEY[0].label, 'earnShare'))} | ${pct(get(MONEY[1].label, 'moneyShareAfter'))} |`);
 }
 L.push('', `Richest lab's share of all money: ${SETUPS.map((s) => `${s.label} ${pct(out[`${s.label} | ${MONEY[0].label}`].map((r) => r.topMoneyShare))}`).join('; ')} (f 0.5, 4 epochs).`);
-L.push('', `Command: \`node scripts/sim-nt3.ts --seeds ${seeds} --eta ${eta}${opt('x', '') ? ` --x ${X}` : ''}${opt('cap', '') ? ` --cap ${opt('cap', '')}` : ''}${mix ? ` --labs ${mixArg} --gap ${lemmaGap}` : ''}${race !== 'even' ? ` --race ${race}` : ''}\`.`);
+L.push('', `Command: \`node scripts/sim-nt3.ts --seeds ${seeds} --eta ${eta}${opt('x', '') ? ` --x ${X}` : ''}${opt('cap', '') ? ` --cap ${opt('cap', '')}` : ''}${mix ? ` --labs ${mixArg} --gap ${lemmaGap}` : ''}${race !== 'even' ? ` --race ${race}` : ''}${args.includes('--used') ? ' --used' : ''}\`.`);
 const text = L.join('\n') + '\n';
 console.log(text);
 if (args.includes('--save')) {
-  const dir = join(RESULTS_DIR, 'sim-nt3', ...(mix ? [`labs-${mixArg}-gap-${lemmaGap}`] : []), `eta-${eta}-x-${X}${cap ? '' : '-nocap'}${race !== 'even' ? `-race-${race}` : ''}`);
+  const dir = join(RESULTS_DIR, 'sim-nt3', ...(mix ? [`labs-${mixArg}-gap-${lemmaGap}`] : []), `eta-${eta}-x-${X}${cap ? '' : '-nocap'}${race !== 'even' ? `-race-${race}` : ''}${args.includes('--used') ? '-used' : ''}`);
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'summary.md'), text);
   const brief = Object.fromEntries(Object.entries(out).map(([k, rs]) => [k, rs.map((r) => [r.targets, ...hubIds.map((id) => r.hubs[id].author)])]));

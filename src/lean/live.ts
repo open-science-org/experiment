@@ -241,7 +241,7 @@ export function liveSnapshot(id: string, runs = RUNS) {
         combined: Object.keys(combos).filter((step) => !Object.values(covers).some((c) => c.includes(step))),
         // Where results are private, no lab holds the union: the steps each lab can cite (one lemma gives the step),
         // from its own lemmas and those other labs have published (with a proved target, or by choice).
-        labSteps: opts && !(atOnce(opts.rules) && opts.publishing !== 'choose')
+        labSteps: opts && !(atOnce(opts.rules) && opts.publishing !== 'choose' && opts.publishing !== 'used')
           ? citable(actions, opts).map((names) => new Set(names.flatMap((n) => covers[n] ?? [])).size) : undefined,
         library: (() => {
           const got = actions.filter((a) => a.ok && a.entry);

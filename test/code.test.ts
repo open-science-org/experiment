@@ -196,3 +196,37 @@ test('the library a lab checks against gives a solved target its posted name, on
   const lib = com.checkLibrary(1).filter((c) => c.short.startsWith('target_T1'));
   assert.deepEqual(lib.map((c) => [c.short, (c as { alias?: string }).alias]), [['target_T1', 'tokenize'], ['target_T1_2', undefined]]);
 });
+
+test('public when used: a helper goes public only once a solved target of its author rests on it; flow-back as under OSO', { skip: !sandbox, timeout: 120_000 }, async () => {
+  const { runCommunity, referenceAgent, citable } = await import('../src/lean/community.ts');
+  const { societyOptions, osoParams } = await import('../src/lean/societies.ts');
+  const root = mkdtempSync(join(tmpdir(), 'oso-code-used-'));
+  const base = { domain: 'code', problems: 'tiny' as never, agents: ['a', 'b', 'c', 'd'], budget: 5, rounds: 12, repairs: 2, alpha: 1, mint: 0, knowledge: 'off' as const, split: 'lines-saved' as const, effort: 'medium' as const, rules: 'shared' as const };
+  for (const key of ['shared-used', 'oso-0.2-used']) {
+    const o = societyOptions(key, base);
+    assert.equal(o.publishing, 'used');
+    assert.match(osoParams(o), /^public when used in a solved target · α (1|0\.2)/);
+    const r = await runCommunity(o, (com, i) => referenceAgent(com, i), () => 0.01, `code-${key}`, () => {}, root);
+    assert.deepEqual([...new Set(r.library.filter((e) => e.target).map((e) => e.target))].sort(), ['T1', 'T2', 'T3', 'T4']);
+    // Every public helper is needed by a solved target of its own author, and was published in that target's round.
+    const needed = new Map<string, number>();
+    const walk = (e: (typeof r.library)[number], author: number, round: number) => {
+      for (const n of e.needs ?? e.uses) { const u = r.library.find((y) => `${y.ns}.${y.name}` === n); if (u && u.author === author && !needed.has(u.name)) { needed.set(u.name, round); walk(u, author, round); } }
+    };
+    for (const t of r.library.filter((e) => e.target && !e.known)) walk(t, t.author, t.round);
+    for (const e of r.library.filter((x) => !x.target)) {
+      if (needed.has(e.name)) { assert.ok(e.public, `${key}: ${e.name} used, so public`); assert.equal(e.publishedRound, needed.get(e.name)); }
+      else assert.ok(!e.public, `${key}: ${e.name} never used in a solved target, so private`);
+    }
+    // The replay of who could cite what agrees with the run: a lab's own results, and the public ones.
+    const pub = new Set(r.library.filter((e) => e.public).map((e) => e.name));
+    citable(r.actions, o).forEach((names, lab) => { for (const n of names) assert.ok(pub.has(n) || r.library.find((x) => x.name === n)?.author === lab, `${key}: ${n} citable by lab ${lab + 1}`); });
+    const total = Math.round(r.earnings.reduce((a, b) => a + b, 0));
+    assert.equal(total, 64, `${key}: the bounties in all`);
+    if (key === 'oso-0.2-used') assert.ok(r.earnings.some((e) => !Number.isInteger(Math.round(e * 1e6) / 1e6)), 'flow-back reaches helpers');
+  }
+  // Only with shared or OSO rules; labs are told the rule.
+  const { checkOptions, Community } = await import('../src/lean/community.ts');
+  assert.ok(checkOptions({ ...base, rules: 'traditional', publishing: 'used' }).some((p) => /publishing 'used' goes with shared or OSO/.test(p)));
+  assert.match(new Community(societyOptions('oso-0.2-used', base)).systemPrompt(0), /stays private to you until a posted target is proved with it/);
+});
