@@ -100,8 +100,12 @@ export interface CommunityOptions {
    */
   knowledge?: 'off' | 'flat-mint' | 'proof-size';
   /** Who decides when a lemma is published: the rules (default), or each lab, result by result ('choose': a kept
-   *  lemma stays private until its author proves a target that rests on it; targets are always published). */
-  publishing?: 'rules' | 'choose';
+   *  lemma stays private until its author proves a target that rests on it; targets are always published), or 'used'
+   *  (2026-12-18, with shared or OSO rules): a helper is public only once it has been used in a solved target, that
+   *  is, when its author proves a target that rests on it; until then only its author sees it. Everything else
+   *  (bounties, flow-back, seeing other labs' failed tries) follows the rules. With α 1 this is traditional's
+   *  publishing rule; what differs from traditional is that labs see every lab's failed tries. */
+  publishing?: 'rules' | 'choose' | 'used';
   /** How value flowing back is split among the results a proof used: by the lines each saves (its own proof's
    *  length in symbols; runs from 2026-11-08), or by the money spent proving it (earlier runs, which have no such field). */
   split?: 'lines-saved' | 'cost';
@@ -251,7 +255,8 @@ export function checkOptions(o: CommunityOptions): string[] {
   if ((o.domain ?? 'lean') === 'lean') oneOf('problems', o.problems, [...PROBLEM_SETS]);
   // A subject that cannot load (a missing tasks file, a mistake in its domain.json) is a bad option, said plainly.
   try { domainFor(o); } catch (e) { bad.push((e as Error).message); return bad; }
-  oneOf('publishing', o.publishing, ['rules', 'choose']);
+  oneOf('publishing', o.publishing, ['rules', 'choose', 'used']);
+  if (o.publishing === 'used' && o.rules !== 'shared' && o.rules !== 'oso') bad.push(`publishing 'used' goes with shared or OSO rules (got ${o.rules})`);
   oneOf('aim', o.aim, ['earn', 'prove']);
   if (o.aim === 'prove' && (o.follow !== undefined || o.publishing === 'choose' || o.conjectures?.length)) bad.push('aim prove hides rewards, so it cannot be combined with money following earnings, labs choosing, or conjecture bounties');
   for (const [name, xs] of [['repairsByLab', o.repairsByLab], ['effortByLab', o.effortByLab], ['reuseByLab', o.reuseByLab]] as const) if (xs && xs.length !== o.agents.length) bad.push(`${name} must give one value per lab (${o.agents.length}), not ${xs.length}`);
@@ -523,8 +528,10 @@ export class Community {
     const o = this.opts, M = mintOf(o);
     // One template for every setup: the same three lines, each stating one rule, so the setups' prompts differ only
     // where their rules do (runs before 2026-11-07 used freer wording per setup; see docs/lean-experiment.md).
-    const name = o.publishing === 'choose' ? 'labs choose what to publish' : { independent: o.agents.length === 1 ? 'one lab' : 'independent labs', planner: 'with a planner', shared: 'shared library', traditional: 'traditional rules', oso: 'OSO rules' }[o.rules];
-    const seeing = o.publishing === 'choose'
+    const name = o.publishing === 'choose' ? 'labs choose what to publish' : o.publishing === 'used' ? (o.rules === 'oso' ? 'OSO rules, public when used' : 'public when used') : { independent: o.agents.length === 1 ? 'one lab' : 'independent labs', planner: 'with a planner', shared: 'shared library', traditional: 'traditional rules', oso: 'OSO rules' }[o.rules];
+    const seeing = o.publishing === 'used'
+      ? 'A lemma you prove stays private to you until a posted target is proved with it: when you prove a posted target, it is published together with every lemma of yours it rests on, and then every lab can build on them. Until then other labs cannot see or use your lemmas, and you cannot see theirs. You see every lab\'s failed tries.'
+      : o.publishing === 'choose'
       ? 'You choose, for each lemma you prove, whether to publish it now: then every lab can see it and build on it. Or keep it private: only you can see and use it. A kept lemma is published when you prove a posted target that rests on it; if you never do, it is never published and earns nothing. Publishing a lemma also publishes your kept lemmas it rests on. Targets are always published. When you prove a lemma, end your reply with a line that says only PUBLISH: yes, or only PUBLISH: no.'
       : o.rules === 'independent'
       ? o.agents.length === 1 ? 'You work alone, with the whole budget; your results go into your own library.' : 'Labs work separately: you see only your own results, and no lab sees yours.'
@@ -856,7 +863,7 @@ ${last.length && !this.opts.plainPlanner ? `Last round:\n${last.join('\n')}\n\n`
               if (hidden) reason = `duplicate of lab ${hidden.author + 1}'s private result`;
               const e: Entry = { name: this.uniqueName(`conj_${k.cid}`), ns: k.ns, signature: k.signature, author: i, conjecture: k.cid, public: false, round, uses: r.uses.filter((u) => !d.isFree(u)), ...(r.needs ? { needs: r.needs.filter((u) => !d.isFree(u)) } : {}), size: d.size(checked), ...(r.keep ? { work: r.keep } : {}) };
               this.library.push(e);
-              if (atOnce(this.opts.rules)) this.publish(e, round);
+              if (atOnce(this.opts.rules) && this.opts.publishing !== 'used') this.publish(e, round);
             }
           }
         }
@@ -874,7 +881,7 @@ ${last.length && !this.opts.plainPlanner ? `Last round:\n${last.join('\n')}\n\n`
             e.size = d.size(d.answerBody(checked));
             this.library.push(e);
             if (already) { e.known = true; reason = 'already solved by another lab: duplicate'; }
-            else if (this.opts.rules === 'traditional' || this.opts.publishing === 'choose') this.publishBundle(e, round);
+            else if (this.opts.rules === 'traditional' || this.opts.publishing === 'choose' || this.opts.publishing === 'used') this.publishBundle(e, round);
             else this.publish(e, round);
           }
         }
@@ -930,7 +937,7 @@ ${last.length && !this.opts.plainPlanner ? `Last round:\n${last.join('\n')}\n\n`
                 const c = publishChoice([...transcript.map((t) => t.text ?? ''), text]);
                 e.choice = c ?? 'none';
                 if (c === 'yes') this.publishBundle(e, round);
-              } else if (atOnce(this.opts.rules)) this.publish(e, round);
+              } else if (atOnce(this.opts.rules) && this.opts.publishing !== 'used') this.publish(e, round);
             }
           }
         }
@@ -1124,7 +1131,7 @@ export function citable(actions: Action[], opts: Pick<CommunityOptions, 'rules' 
     for (const u of a.needs ?? a.uses ?? []) { const b = byName.get(u.split('.').pop()!); if (b && b.agent === a.agent && !seen.has(b.entry!)) { seen.add(b.entry!); bundle(b, seen); } }
     publish(a.entry!);
   };
-  const atOnceAll = atOnce(opts.rules) && opts.publishing !== 'choose';
+  const atOnceAll = atOnce(opts.rules) && opts.publishing !== 'choose' && opts.publishing !== 'used';
   for (const a of actions) {
     if (!a.ok || !a.entry) continue;
     byName.set(a.entry, a); give(a.agent, a.entry);

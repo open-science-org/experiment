@@ -29,6 +29,15 @@ visibilities.register('finished-only', {
   create: () => ({ onProof: (ctx) => { if (ctx.isTarget) ctx.publish(); } }),
 });
 
+// The harness's publishing 'used' (2026-12-18): a lemma is public once a solved target of its author rests on it.
+// In the simulation this is the finished-only rule under another name (simulated agents do not see failed tries,
+// the one thing the harness's 'used' setups share beyond traditional's); kept as its own name so configs say which.
+visibilities.register('when-used', {
+  description: 'A result is public once a target its author proves rests on it (the Lean and code runs\' publishing "used"); the same rule as finished-only',
+  defaults: {},
+  create: () => ({ onProof: (ctx) => { if (ctx.isTarget) ctx.publish(); } }),
+});
+
 visibilities.register('immediate', {
   description: 'A result is published as soon as it is proved',
   defaults: {},

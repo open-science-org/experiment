@@ -577,3 +577,10 @@ test('money by earnings, in epochs: shares change only at epoch boundaries, from
   // One epoch: the loop never turns.
   assert.deepEqual(play(make(1)), [[0.5, 0.5], [0.5, 0.5], [0.5, 0.5], [0.5, 0.5]]);
 });
+
+test('public when used (when-used) is the finished-only rule under its own name: the same runs, alone and with flow-back', () => {
+  for (const alpha of [1, 0.2]) {
+    const sc = (kind: string) => loadScenario('nt3-tree', { rules: { alpha, visibility: { kind } } });
+    for (const seed of [1, 2, 3]) assert.deepEqual(run(sc('when-used'), seed), run(sc('finished-only'), seed), `α ${alpha}, seed ${seed}`);
+  }
+});
