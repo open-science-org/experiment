@@ -175,3 +175,19 @@ test('a usage limit message gives the time it resets', () => {
   assert.ok(resetTime('try again at 1:33 PM.', Date.now())?.until);
   assert.equal(resetTime("You've hit your weekly limit", Date.now()), null);
 });
+
+test('a run a usage limit stopped that cannot be carried on (money follows earnings) is finished and cut, not paused', () => {
+  clean();
+  try {
+    assert.equal(cli(id, '--rounds', '1', '--live', 'no').status, 0);
+    const first = join(RUNS, `${id}-r1-traditional`, 'result.json');
+    const limit = "usage limit (You've hit your 5-hour limit · resets 1am (America/Los_Angeles)); this run cannot be carried on (money follows earnings): run this repeat again after it resets";
+    writeFileSync(first, JSON.stringify({ ...JSON.parse(readFileSync(first, 'utf8')), stopped: limit }));
+    writeFileSync(join(RUNS, `${id}-r1-traditional`, 'stopped.json'), JSON.stringify({ reason: limit, round: 1 }));
+    const snap = liveSnapshot(id);
+    assert.equal(snap.setups[0].reps[0].status, 'done');
+    assert.equal(snap.setups[0].reps[0].cut, true);
+    assert.deepEqual(snap.setups[0].runs, { done: 1, running: 0, paused: 0, total: 1 });
+    assert.equal(snap.paused, null);
+  } finally { clean(); }
+});
