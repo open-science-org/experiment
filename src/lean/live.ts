@@ -155,7 +155,8 @@ export function liveSnapshot(id: string, runs = RUNS) {
       const result = join(dir, 'result.json');
       const ended = existsSync(result) ? (JSON.parse(readFileSync(result, 'utf8')) as Partial<CommunityResult>) : undefined;
       const stopped = ended?.stopped;
-      const pause = stopped && /usage limit/.test(stopped) ? resetTime(stopped, statSync(result).mtimeMs) ?? { until: null, text: '' } : null;
+      // A usage limit pauses a run, unless it cannot be carried on (money follows earnings): then it is finished, cut short.
+      const pause = stopped && /usage limit/.test(stopped) && !/cannot be carried on/.test(stopped) ? resetTime(stopped, statSync(result).mtimeMs) ?? { until: null, text: '' } : null;
       // Lab lemma -> the hidden steps it gives (scripts/match-steps.ts; empty until it has run).
       // Steps given by several lab lemmas together (second pass): reached when the last of them was proved.
       // Unreadable (an older matcher wrote it in place): the push goes ahead without step matches, the next one has them.

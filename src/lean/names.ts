@@ -2,7 +2,7 @@
 // An experiment without a name here shows its id; ids starting with "stub" are pipeline tests with stand-in agents.
 
 export const EXPERIMENT_NAMES: Record<string, string> = {
-  'code-sql40-five-1': "SQL database in layers, medium size (40 targets), strong and weak labs, money follows earnings, five setups: traditional, shared library, OSO α 0.2, OSO α 0.2 public when used, OSO α 0.2 with the track record shown; 2 strong and 6 weak Claude Haiku labs, 5 runs each (Dec 20)",
+  'code-sql40-five-1': "SQL database in layers, medium size (40 targets), strong and weak labs, money follows earnings, five setups: traditional, shared library, OSO α 0.2, OSO α 0.2 public when used, OSO α 0.2 with the track record shown; 2 strong and 6 weak Claude Haiku labs, $0.75 a lab, f 0.5 in 4 epochs; repeats 1 and 2 done, repeat 3 STOPPED at round 118 to 239 by the Claude usage limit, no result (Dec 20 to 21)",
   'code-sql40-haiku-3': "SQL database in layers, medium size (40 targets), strong and weak labs, money follows earnings: traditional, shared library, OSO α 0.2, 2 strong and 6 weak Claude Haiku labs, $0.75 a lab, f 0.5 in 4 epochs, five runs each, one repeat at a time (Dec 13 to 15)",
   'code-sql40-haiku-2': "SQL database in layers, medium size (40 targets), strong and weak labs, money follows earnings: STOPPED, no result, 12 runs at once overloaded the Mac (Dec 12)",
   'code-sql40-haiku-1': "SQL database in layers, medium size (40 targets), strong and weak labs, money follows earnings: VOID, repeat 1 only, a runner fault (Dec 11)",
