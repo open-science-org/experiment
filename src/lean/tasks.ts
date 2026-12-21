@@ -1,7 +1,7 @@
 // The Lean problem set as tasks for the pilot: every reference theorem, its statement, the theorems
 // it rests on, and an anonymous public id. Reads the reference proofs in lean/, which are
 // never shown to agents (lean/README.md).
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT } from '../paths.ts';
 
@@ -77,14 +77,30 @@ export function leanReady(): boolean {
 }
 
 /** The problem library is compiled: every attempt's statement imports `Problems.*`, so without it every check fails
- * with "unknown module prefix 'Problems'" before the proof is read. `lake build axcheck` alone does not build it. */
+ * with "unknown module prefix 'Problems'" before the proof is read. `lake build axcheck` alone does not build it, and
+ * `lake build Problems` builds only what Problems.lean imports: a set's own modules (Problems/NtDefs.lean for nt3, say)
+ * need their own build (seen 2026-12-21: every nt3 statement failed for want of NtDefs.olean). So every module under
+ * Problems/ must have its .olean, no older than its source. */
+export function unbuiltModules(dir: string = LEAN_DIR): string[] {
+  const lib = join(dir, '.lake', 'build', 'lib', 'lean');
+  const src = join(dir, 'Problems');
+  const mods = existsSync(src) ? readdirSync(src).filter((f) => f.endsWith('.lean')).map((f) => f.replace(/\.lean$/, '')).sort() : [];
+  const stale = (olean: string, lean: string) => !existsSync(olean) || statSync(olean).mtimeMs < statSync(lean).mtimeMs;
+  return [...(existsSync(join(lib, 'Problems.olean')) ? [] : ['Problems']),
+    ...mods.filter((m) => stale(join(lib, 'Problems', `${m}.olean`), join(src, `${m}.lean`))).map((m) => `Problems.${m}`)];
+}
 export function problemsBuilt(dir: string = LEAN_DIR): boolean {
-  return existsSync(join(dir, '.lake', 'build', 'lib', 'lean', 'Problems.olean'));
+  return unbuiltModules(dir).length === 0;
 }
 
 /** Why a run that checks proofs cannot start for want of a build, or null when it can. */
 export function leanBuildMissing(dir: string = LEAN_DIR): string | null {
-  return problemsBuilt(dir) ? null : 'the problem library is not compiled (lean/.lake/build/lib/lean/Problems.olean is missing): run `lake build Problems axcheck` in lean/';
+  const missing = unbuiltModules(dir);
+  if (!missing.length) return null;
+  const build = `lake build ${['Problems', ...missing.filter((m) => m !== 'Problems')].join(' ')} axcheck`;
+  return missing[0] === 'Problems'
+    ? `the problem library is not compiled (lean/.lake/build/lib/lean/Problems.olean is missing): run \`${build}\` in lean/`
+    : `the problem library is not fully compiled (${missing.join(', ')} missing or older than its source): run \`${build}\` in lean/`;
 }
 
 export function leanAvailable(): boolean {
