@@ -22,6 +22,8 @@
 //     --societies choose-off-1,choose-off-0.8,choose-off-0.2: the same with the knowledge reward off (these setups set it; --knowledge does not change a choose setup)
 //     --societies shared-used,oso-0.2-used: public when used (a helper is public once a solved target of its author rests
 //                                 on it; every lab sees every lab's failed tries), α 1 and α 0.2 (2026-12-18)
+//     --societies oso-0.2-record: OSO α 0.2 with the track record shown (next to each public result, how many solved
+//                                 targets and failed tries called it); rewards unchanged (2026-12-20)
 //     --agents A,B,...            one model per lab: an OpenRouter id, code:haiku (Claude Code login), codex:gpt-6.2-sol (Codex login), local:<ollama model>
 //     --labs strong,strong,weak,...  labs of different strength, one kind per lab (src/lean/labs.ts). strong: effort high, 2 repairs;
 //                                 weak: effort low, 0 repairs. A kind without a model runs on --agents (one model for all labs, or one per lab)
