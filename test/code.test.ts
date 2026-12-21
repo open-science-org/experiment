@@ -230,3 +230,67 @@ test('public when used: a helper goes public only once a solved target of its au
   assert.ok(checkOptions({ ...base, rules: 'traditional', publishing: 'used' }).some((p) => /publishing 'used' goes with shared or OSO/.test(p)));
   assert.match(new Community(societyOptions('oso-0.2-used', base)).systemPrompt(0), /stays private to you until a posted target is proved with it/);
 });
+
+test('track record: solved targets and failed tries that called a result, directly or through others; nothing else counts', async () => {
+  const { recordStep } = await import('../src/lean/community.ts');
+  type E = Parameters<typeof recordStep>[2][number];
+  type A = Parameters<typeof recordStep>[1];
+  const lib: E[] = [
+    { name: 'scan', ns: 'OSO', signature: '', author: 0, public: true, round: 1, uses: [] },
+    { name: 'tokens', ns: 'OSO', signature: '', author: 0, public: true, round: 2, uses: ['OSO.scan'] },
+    { name: 'secret', ns: 'OSO', signature: '', author: 2, public: false, round: 2, uses: [] },
+    { name: 'target_T1', ns: 'OSO', signature: '', author: 1, public: true, round: 3, uses: ['OSO.tokens'], target: 'T1' },
+  ];
+  const targets = [{ publicId: 'T1', short: 'tokenize' }, { publicId: 'T2', short: 'parse' }];
+  const tr = (proof: string) => [{ text: '', proof, errors: ['no'] }];
+  const act = (a: Partial<A>): A => ({ round: 4, agent: 1, model: 'm', kind: 'target', ok: false, turns: 1, usage: {} as never, cost: 0, spentAfter: 0, transcript: [], t: 0, ...a } as A);
+  const counts = new Map<string, { solved: number; failed: number }>();
+  const step = (a: A) => recordStep(counts, a, lib, targets, 'python');
+  step(act({ ok: true, target: 'T2', entry: 'target_T2', uses: ['OSO.target_T1'] })); // solved: T1, and through it tokens and scan
+  step(act({ target: 'T2', transcript: tr('def parse(s):\n    return tokenize(s)  # not scan(s)') })); // failed, by T1's posted name
+  step(act({ kind: 'lemma', transcript: tr('def g(xs):\n    return list(map(tokens, xs)) + secret(xs)') })); // failed: tokens passed as a value; another lab's private secret is not citable
+  step(act({ kind: 'lemma', transcript: tr('def scan(s):\n    return s') })); // defining a name is not calling it
+  step(act({ kind: 'lemma', reason: 'duplicate of scan, which you can already cite', transcript: tr('def h(s):\n    return scan(s)') })); // a duplicate is not a failed try
+  step(act({ ok: true, target: 'T1', reason: 'already solved by another lab: duplicate', uses: ['OSO.scan'] })); // nor a solved target
+  step(act({ ok: true, kind: 'lemma', uses: ['OSO.scan'] })); // an accepted helper counts for nothing
+  step(act({ kind: 'pass' }));
+  assert.deepEqual(Object.fromEntries(counts), {
+    'OSO.target_T1': { solved: 1, failed: 1 },
+    'OSO.tokens': { solved: 1, failed: 2 },
+    'OSO.scan': { solved: 1, failed: 2 },
+  });
+});
+
+test('track record society: rewards and publishing as OSO α 0.2; labs see the counts and one line on what they mean', { skip: !sandbox, timeout: 120_000 }, async () => {
+  const { runCommunity, referenceAgent, Community } = await import('../src/lean/community.ts');
+  const { societyOptions, osoParams, osoLabel } = await import('../src/lean/societies.ts');
+  const root = mkdtempSync(join(tmpdir(), 'oso-code-record-'));
+  const base = { domain: 'code', problems: 'tiny' as never, agents: ['a', 'b', 'c', 'd'], budget: 5, rounds: 12, repairs: 2, alpha: 1, mint: 0, knowledge: 'off' as const, split: 'lines-saved' as const, effort: 'medium' as const, rules: 'shared' as const };
+  const o = societyOptions('oso-0.2-record', base);
+  assert.equal(o.record, true);
+  assert.equal(osoParams(o), 'public at once · α 0.2 · m 0 · m_bit 0 · f 0 · record shown');
+  assert.match(osoLabel('OSO, α 0.2, record shown', o), /record shown\)$/);
+  let seen = '';
+  const runs = [];
+  for (const opts of [societyOptions('oso-0.2', base), o]) {
+    runs.push(await runCommunity(opts, (com, i) => {
+      const chat = referenceAgent(com, i);
+      return (...args: Parameters<typeof chat>) => {
+        if (opts.record && com.library.some((e) => e.public)) seen = com.turnPrompt(i, 1);
+        return chat(...args);
+      };
+    }, () => 0.01, `code-${opts.record ? 'record' : 'plain'}`, () => {}, root));
+  }
+  // Labs act at once within a round, so two runs need not match lab by lab; what must match: every result public at
+  // once, every target solved, all the bounties paid, and the option read only where labs' text is written.
+  for (const r of runs) {
+    for (const e of r.library.filter((x) => !x.known)) assert.ok(e.public && e.publishedRound === e.round, `${e.name} public at once: ${JSON.stringify(e).slice(0, 300)}`);
+    assert.deepEqual([...new Set(r.library.filter((e) => e.target).map((e) => e.target))].sort(), ['T1', 'T2', 'T3', 'T4']);
+    assert.equal(Math.round(r.earnings.reduce((a, b) => a + b, 0)), 64);
+  }
+  const src = readFileSync('src/lean/community.ts', 'utf8');
+  assert.deepEqual([...src.matchAll(/\b(?:o|opts|this\.opts)\.record\b/g)].length, 2, 'read in libLine and systemPrompt only');
+  assert.match(seen, /# (lab \d|yours, published) · used in \d+ solved targets?, \d+ failed tr(y|ies)/);
+  assert.match(new Community(o).systemPrompt(0), /Track record: next to each public library result, how many solved targets and how many failed tries \(by any lab\) called it/);
+  assert.doesNotMatch(new Community(societyOptions('oso-0.2', base)).systemPrompt(0), /Track record/);
+});

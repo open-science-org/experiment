@@ -12,7 +12,7 @@ import { RESULTS_DIR } from '../paths.ts';
 import { domainFor } from '../domain.ts';
 import { experimentName } from './names.ts';
 
-export interface Society { /** A dash pattern for its line, so the grey baselines stay apart. */ dash?: string; /** What labs are told to aim for ('prove': no rewards mentioned or shown). */ aim?: 'prove'; /** Earnings not shown to the labs (the rules still are). */ hidden?: boolean; /** Money follows earnings in this setup (the share f released by recent earnings); unset: the run's setting. */ follow?: number; /** Planner rules: no strategy advice and no failure reports for the planner. */ plain?: boolean; /** Labs choose what to publish, with the knowledge reward by proof size (roadmap M3). */ choose?: boolean; /** Public when used: a helper goes public when a solved target uses it (publishing 'used'). */ used?: boolean; /** With `choose`: 'off' pays no reward for publishing, so keeping a result costs nothing. */ knowledge?: 'off' | 'flat-mint'; name: string; /** The setup in OSO settings: when others see a result, α, who decides the work. */ rules: Rules; alpha?: number; /** One lab with everyone's budget. */ single?: boolean; colour: string; slot: 1 | 2 | 3 }
+export interface Society { /** A dash pattern for its line, so the grey baselines stay apart. */ dash?: string; /** What labs are told to aim for ('prove': no rewards mentioned or shown). */ aim?: 'prove'; /** Earnings not shown to the labs (the rules still are). */ hidden?: boolean; /** Money follows earnings in this setup (the share f released by recent earnings); unset: the run's setting. */ follow?: number; /** Planner rules: no strategy advice and no failure reports for the planner. */ plain?: boolean; /** Labs choose what to publish, with the knowledge reward by proof size (roadmap M3). */ choose?: boolean; /** Public when used: a helper goes public when a solved target uses it (publishing 'used'). */ used?: boolean; /** The track record shown: next to each public result, the solved targets and failed tries that called it. */ record?: boolean; /** With `choose`: 'off' pays no reward for publishing, so keeping a result costs nothing. */ knowledge?: 'off' | 'flat-mint'; name: string; /** The setup in OSO settings: when others see a result, α, who decides the work. */ rules: Rules; alpha?: number; /** One lab with everyone's budget. */ single?: boolean; colour: string; slot: 1 | 2 | 3 }
 
 /** OSO is orange, traditional blue; the baselines are greys. */
 export const SOCIETIES: Record<string, Society> = {
@@ -48,6 +48,9 @@ export const SOCIETIES: Record<string, Society> = {
   // traditional rules, but every lab sees every lab's failed tries; alone (α 1) and with flow-back (α 0.2).
   'shared-used': { name: 'Public when used', rules: 'shared', used: true, colour: '#6f9fd8', slot: 3, dash: '4 2' },
   'oso-0.2-used': { name: 'OSO, α 0.2, public when used', rules: 'oso', alpha: 0.2, used: true, colour: '#c4501f', slot: 2, dash: '4 2' },
+  // Track record (2026-12-20): OSO α 0.2, public at once, and next to each public result how many solved targets and
+  // failed tries called it (directly or through other results). Information only; rewards as OSO α 0.2.
+  'oso-0.2-record': { name: 'OSO, α 0.2, record shown', rules: 'oso', alpha: 0.2, record: true, colour: '#f08a54', slot: 2, dash: '1 2' },
 };
 
 /** A setup in OSO's parameters, from the options a run really used: when results go public, α, the flat mint m, the knowledge reward m_bit and f, the share of money that follows earnings. */
@@ -58,6 +61,7 @@ export function osoParams(o: CommunityOptions) {
   if (o.agents.length === 1) parts.push('one lab, all the money');
   if (o.aim === 'prove') parts.push('told to prove targets; no rewards mentioned or shown');
   if (o.earningsShown === false) parts.push('earnings not shown');
+  if (o.record) parts.push('record shown');
   return parts.join(' · ');
 }
 
@@ -70,6 +74,7 @@ export function osoLabel(name: string, o: CommunityOptions) {
   if (o.follow !== undefined && o.epoch) parts.push(`${o.epoch} epochs`);
   if (o.aim === 'prove') parts.push('told to prove');
   if (o.earningsShown === false) parts.push('earnings hidden');
+  if (o.record) parts.push('record shown');
   return `${name.replace(/, α [\d.]+$/, '')} (${parts.join(', ')})`;
 }
 
@@ -77,7 +82,7 @@ export function osoLabel(name: string, o: CommunityOptions) {
 export function societyOptions(key: string, base: CommunityOptions): CommunityOptions {
   const s = SOCIETIES[key];
   if (!s) throw new Error(`unknown society ${key}; known: ${Object.keys(SOCIETIES).join(', ')}`);
-  const o: CommunityOptions = { ...base, rules: s.rules, alpha: s.alpha ?? base.alpha, ...(s.plain ? { plainPlanner: true } : {}), ...(s.aim ? { aim: s.aim } : {}), ...(s.hidden ? { earningsShown: false } : {}), ...(s.follow !== undefined ? { follow: s.follow } : {}), ...(s.choose ? { publishing: 'choose' as const, knowledge: s.knowledge ?? ('proof-size' as const) } : s.knowledge ? { knowledge: s.knowledge } : {}), ...(s.used ? { publishing: 'used' as const } : {}) };
+  const o: CommunityOptions = { ...base, rules: s.rules, alpha: s.alpha ?? base.alpha, ...(s.plain ? { plainPlanner: true } : {}), ...(s.aim ? { aim: s.aim } : {}), ...(s.hidden ? { earningsShown: false } : {}), ...(s.follow !== undefined ? { follow: s.follow } : {}), ...(s.choose ? { publishing: 'choose' as const, knowledge: s.knowledge ?? ('proof-size' as const) } : s.knowledge ? { knowledge: s.knowledge } : {}), ...(s.used ? { publishing: 'used' as const } : {}), ...(s.record ? { record: true } : {}) };
   if (!s.single) return o;
   const one = <T>(xs?: T[]) => (xs ? xs.slice(0, 1) : undefined);
   // One action per round: the single agent gets as many rounds as all the labs' actions, so money is the only limit.

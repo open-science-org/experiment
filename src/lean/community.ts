@@ -106,6 +106,10 @@ export interface CommunityOptions {
    *  (bounties, flow-back, seeing other labs' failed tries) follows the rules. With α 1 this is traditional's
    *  publishing rule; what differs from traditional is that labs see every lab's failed tries. */
   publishing?: 'rules' | 'choose' | 'used';
+  /** The track record (2026-12-20): next to each public library result labs see how many solved targets, and how
+   *  many failed tries by any lab, called it, directly or through other library results (trackRecord). The same
+   *  counts for every lab; information only, rewards are unchanged. */
+  record?: boolean;
   /** How value flowing back is split among the results a proof used: by the lines each saves (its own proof's
    *  length in symbols; runs from 2026-11-08), or by the money spent proving it (earlier runs, which have no such field). */
   split?: 'lines-saved' | 'cost';
@@ -547,7 +551,8 @@ export class Community {
     const planner = o.rules === 'planner' ? '\n- Lab 1 is the planner: it does not prove anything; each round it gives every other lab an assignment, to bring the targets within reach together. Follow your assignment unless it is clearly impossible.' : '';
     const money = o.follow === undefined ? '' : o.epoch ? `\n- Money: the funder releases the money in ${o.epoch} epoch${o.epoch === 1 ? '' : 's'} of ${o.rounds / o.epoch} rounds, $${((o.budget * o.agents.length) / o.epoch).toFixed(3)} for all labs at the start of each, and nothing after the last. The first epoch's money is split equally among the labs still working; of each later epoch's money, ${Math.round((1 - o.follow) * 100)}% is split equally and ${Math.round(o.follow * 100)}% in proportion to what each lab earned in the epoch before. Unspent money carries over; a lab with no money left waits for the next epoch.` : `\n- Money: the funder releases the money round by round, $${((o.budget * o.agents.length) / o.rounds).toFixed(3)} a round for all labs: ${Math.round((1 - o.follow) * 100)}% split equally among the labs still working, ${Math.round(o.follow * 100)}% in proportion to what each earned recently. Unspent money carries over; a lab with no money left waits for the next round.`;
     const prove = o.aim === 'prove';
-    const rules = `How this community works (${name}):${planner}\n- Seeing results: ${seeing}${prove ? '' : `\n- Bounties: ${flow}\n- New results: ${own}`}${money}`;
+    const record = o.record ? `\n- Track record: next to each public library result, how many solved targets and how many failed tries (by any lab) called it, directly or through other results. It is information only; it changes no reward.` : '';
+    const rules = `How this community works (${name}):${planner}\n- Seeing results: ${seeing}${record}${prove ? '' : `\n- Bounties: ${flow}\n- New results: ${own}`}${money}`;
     const persona = o.personas?.[i]?.trim() ? `Your lab's way of working${o.personaNames?.[i] ? ` (${o.personaNames[i]})` : ''}: ${o.personas[i].trim()}` : '';
     return `You are lab ${i + 1} of ${o.agents.length} in a research community ${this.domain.work}. ${prove ? 'Your aim is to help the community prove as many of the posted targets as it can within the budget' : 'Your aim is to earn as much as you can within your budget'}; every model call you make costs budget.
 
@@ -645,7 +650,20 @@ ${o.lookup ? '- Every turn lists all the results you can cite, by name. A name o
   /** One library result as lab i sees it. */
   libLine(e: Entry, i: number) {
     const c = this.domain.comment;
-    return `${this.domain.libraryLine(e)}${e.public ? (e.author === i ? `   ${c} yours, published` : `   ${c} lab ${e.author + 1}`) : `   ${c} yours, private`}`;
+    const rec = this.opts.record && e.public ? this.recordOf(e) : '';
+    return `${this.domain.libraryLine(e)}${e.public ? (e.author === i ? `   ${c} yours, published` : `   ${c} lab ${e.author + 1}`) : `   ${c} yours, private`}${rec}`;
+  }
+
+  /** The track record so far (the record option), brought up to date with the actions logged since the last call. */
+  private record = new Map<string, { solved: number; failed: number }>();
+  private recordDone = 0;
+  trackRecord() {
+    for (; this.recordDone < this.actions.length; this.recordDone++) recordStep(this.record, this.actions[this.recordDone], this.library, this.targets, this.domain.fence);
+    return this.record;
+  }
+  recordOf(e: Entry) {
+    const r = this.trackRecord().get(`${e.ns}.${e.name}`) ?? { solved: 0, failed: 0 };
+    return ` · used in ${r.solved} solved target${r.solved === 1 ? '' : 's'}, ${r.failed} failed tr${r.failed === 1 ? 'y' : 'ies'}`;
   }
 
   turnPrompt(i: number, round: number): string {
@@ -1122,6 +1140,50 @@ export const coordOf = (a: Action) => {
  *  are public at once every lab gets everything; under traditional rules a proved target publishes its author's own
  *  results it rests on, and where labs choose so does a lemma with PUBLISH: yes (publishBundle). Each list only grows
  *  at its end. */
+/**
+ * One logged action's part of the track record (CommunityOptions.record): which library results its code called,
+ * directly or through other library results (their `uses` and `needs`, followed down). A solved target (not a
+ * duplicate) counts once for each result its accepted code called (the checker's call edges); a failed try (target,
+ * helper or conjecture whose code the checker refused, not a duplicate) counts once for each result any of its
+ * attempts names in a call (by name or, for a solved target, its posted name), among the results that lab could cite.
+ * Accepted helpers, duplicates, passes and empty turns count for nothing.
+ */
+export function recordStep(counts: Map<string, { solved: number; failed: number }>, a: Action, library: Entry[], targets: { publicId: string; short: string }[], fence: string) {
+  const byName = new Map(library.map((e) => [`${e.ns}.${e.name}`, e]));
+  const solved = a.kind === 'target' && a.ok && !/already solved/.test(a.reason ?? '');
+  const failed = !a.ok && (a.kind === 'target' || a.kind === 'lemma' || a.kind === 'conjecture') && !/duplicate/.test(a.reason ?? '');
+  if (!solved && !failed) return;
+  let direct: string[] = [];
+  if (solved) direct = [...(a.uses ?? []), ...(a.needs ?? [])];
+  else {
+    const code = (a.transcript ?? []).map((t) => t.proof ?? '').join('\n')
+      .split('\n').map((l) => (fence === 'python' ? l.replace(/#.*$/, '') : l)).join('\n');
+    if (!code.trim()) return;
+    const esc = (n: string) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    for (const e of library) {
+      if (!e.public && e.author !== a.agent) continue;
+      const names = [e.name, ...(e.target ? [targets.find((t) => t.publicId === e.target)?.short].filter((x): x is string => !!x && x !== e.name) : [])];
+      const called = names.some((n) => fence === 'python'
+        ? new RegExp(`(?<![\\w.])${esc(n)}\\s*\\(|[(,=]\\s*${esc(n)}\\s*[,)]`).test(code.replace(new RegExp(`\\bdef\\s+${esc(n)}\\b`, 'g'), ''))
+        : new RegExp(`(?<![\\w.'])${esc(n)}(?![\\w'])`).test(code));
+      if (called) direct.push(`${e.ns}.${e.name}`);
+    }
+  }
+  const seen = new Set<string>();
+  const walk = (n: string) => {
+    if (seen.has(n) || !byName.has(n)) return;
+    seen.add(n);
+    const e = byName.get(n)!;
+    for (const u of [...e.uses, ...(e.needs ?? [])]) walk(u);
+  };
+  for (const n of direct) walk(n);
+  for (const n of seen) {
+    const c = counts.get(n) ?? { solved: 0, failed: 0 };
+    if (solved) c.solved++; else c.failed++;
+    counts.set(n, c);
+  }
+}
+
 export function citable(actions: Action[], opts: Pick<CommunityOptions, 'rules' | 'publishing' | 'agents'>): string[][] {
   const out: string[][] = opts.agents.map(() => []), has = opts.agents.map(() => new Set<string>());
   const byName = new Map<string, Action>(), open = new Set<string>();
