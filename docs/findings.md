@@ -1,6 +1,6 @@
 # Findings so far
 
-Last updated: 2026-12-10. Plain summaries; each links to its full result. **Finding** means it was the measure fixed in advance; **lead** means it was noticed afterwards or is from a small or exploratory run. Setup names are short labels for their [OSO parameters](lean-experiment.md#the-setups): for example, the shared library is public at once, α 1, m 0.
+Last updated: 2026-12-21. Plain summaries; each links to its full result. **Finding** means it was the measure fixed in advance; **lead** means it was noticed afterwards or is from a small or exploratory run. Setup names are short labels for their [OSO parameters](lean-experiment.md#the-setups): for example, the shared library is public at once, α 1, m 0.
 
 ## Simulation
 
@@ -12,6 +12,7 @@ Last updated: 2026-12-10. Plain summaries; each links to its full result. **Find
 
 ## AI agents on Lean problems
 
+- **Lead, coding: keep a helper private until a solved target uses it (sql set, medium size, 2 runs per setup only):** OSO α 0.2 with public when used solved 40 and 39 of 40, against 14 and 28 for traditional, 20 and 23 for sharing only and 7 and 18 for OSO α 0.2 with everything public at once. Its strong labs kept 90% of the earnings. Showing each helper's track record did not help (9 and 8). Two runs, not an estimate; the simulation predicted no gain. [Results 4ak](ai-agent-results.md#4ak-coding-sql-set-medium-size-public-when-used-and-the-track-record-two-runs-each-2026-12-20-to-21)
 - **Finding, coding with strong and weak labs, money follows earnings (sql set, medium size, 2 strong and 6 weak Claude Haiku labs, 5 runs per setup):** working alone did best. Targets of 40: traditional 33.6, sharing only 14.4, OSO α 0.2 20.0; sharing only minus traditional −19.2 (95% range −33.7 to −4.7); OSO minus sharing only +5.6 (−13.9 to +25.1). Flow-back kept money with the strong labs (66% of earnings, against 21% under sharing only) but did not clearly add targets; runs differ a lot (OSO 8 to 39). In the case the simulation picked for OSO, OSO did not beat sharing only. [Results 4aj](ai-agent-results.md#4aj-coding-sql-set-medium-size-strong-and-weak-labs-money-follows-earnings-five-runs-each-2026-12-11-to-15)
 - **Finding: lemmas help weaker models:** with the lemmas a target needs, 3 of 5 models proved targets they never proved alone (DeepSeek: 4 of 16 tries alone, 12 of 16 with lemmas). Claude Opus and Sonnet proved everything alone. [Panel](../results/pilot/panel-2026-10-19/summary.md)
 - **Finding, OSO against traditional (5 runs each): about the same** in hard targets (OSO 2.0 of 4, traditional 1.6). Lead: traditional proved the same work twice about 20 times a run, OSO about 2. [Race](../results/community/race-cheap/summary.md)

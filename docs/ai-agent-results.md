@@ -4,10 +4,11 @@ Last updated: 2026-12-10. Every result here has its own page under `results/` (t
 
 ## TL;DR
 
+- **Lead, keeping helpers private until a solved target uses them (sql set, medium size, section 4ak, 2 runs per setup only, 2026-12-21):** same labs and money as 4aj. OSO α 0.2 with public when used (a helper goes public once a solved target of its author uses it) solved 40 and 39 of 40; traditional 14 and 28, sharing only 20 and 23, OSO α 0.2 7 and 18. Its strong labs kept 90% of the earnings, and each public helper was used in about 15 solved targets (1 to 3 when everything is public at once). Showing each helper's track record (OSO α 0.2, record shown) did not help: 9 and 8. The run was cut at 2 runs per setup by choice (a usage limit stopped repeat 3), so these are two runs, not an estimate. The simulation had predicted no gain over traditional.
 - **Finding, coding with strong and weak labs and money following earnings (sql set, medium size, section 4aj, 5 runs per setup, 2026-12-15):** working alone did best. Targets of 40: traditional 33.6, sharing only 14.4, OSO α 0.2 20.0; sharing only minus traditional −19.2 (95% range −33.7 to −4.7), OSO minus sharing only +5.6 (−13.9 to +25.1). Flow-back kept money with the strong labs that build the shared parts (66% of earnings against 21% under sharing only), as the simulation predicted, but that did not clearly turn into more targets. Under sharing only the weak labs took the easy targets and the money, then spent it failing at the parser.
 - **Simulation, before the nt3 runs (section 4ah, no model runs, 2026-12-10):** on the nt3 tree with guessed success chances, sharing only proves 10 to 17 more targets of 23 than traditional. With 4 identical labs OSO α 0.2 adds nothing to sharing (+0.1, 95% range −0.2 to +0.4), with or without money following earnings. With strong and weak labs and money following earnings, OSO gains (+0.4, range 0.0 to +0.8, with 2 strong labs; +3.0, +2.5 to +3.6, with 1 strong lab), because flow-back keeps money with the labs that prove the hubs; with equal money OSO is worse (−1.7 and −3.1), which comes mostly from simulated weak labs trying lemmas they cannot prove. First real run this points to: strong and weak labs with money following earnings.
 
-Checked after every run; last checked 2026-12-15, after the medium sql run (4aj); before that 2026-12-10, after QR with the library lookup (4ag); before that 2026-12-09, after the first sql coding runs (4af); before that 2026-12-03, after the first coding run (4w), the Claude Haiku runs on QR with milestones (4x) the lang coding run (4y), the first db coding run (4z), QR with money following earnings (4aa) and the checks of its fix; before that 2026-11-29, after E1 (4k), the Fermat runs (4l, 4m), the QR test run (4n), the replay test of the prompt fix (4o), the first QR comparison (4p), labs choose on QR (4q) and the stopped fair QR run qr-4 (4v).
+Checked after every run; last checked 2026-12-21, after the medium sql run with five setups (4ak, cut at 2 runs per setup); before that 2026-12-15, after the medium sql run (4aj); before that 2026-12-10, after QR with the library lookup (4ag); before that 2026-12-09, after the first sql coding runs (4af); before that 2026-12-03, after the first coding run (4w), the Claude Haiku runs on QR with milestones (4x) the lang coding run (4y), the first db coding run (4z), QR with money following earnings (4aa) and the checks of its fix; before that 2026-11-29, after E1 (4k), the Fermat runs (4l, 4m), the QR test run (4n), the replay test of the prompt fix (4o), the first QR comparison (4p), labs choose on QR (4q) and the stopped fair QR run qr-4 (4v).
 
 - **Fix after 4aa, checked (2026-12-03):** with money released round by round, a lab now finishes a turn it has started, retries included, and waits until what it owes is paid. Four Claude Haiku labs, four setups, one run each: no turn cut short (54 to 60% were in 4aa), all 283 refused first tries got another try, labs that owed waited, payout audits balance, no lab more than $0.011 over. The same check with GPT-6 Luna labs through Codex also had no cutoffs, but Luna proved no target. The repeat of 4aa can now run.
 - **Finding, QR with fixed budgets and the library lookup on (section 4ag, 5 runs per setup, 2026-12-10):** the comparison of 4ae holds with the library fault removed. Targets of 14: traditional 11.4, shared library 13.0, OSO α 0.2 12.6; shared minus traditional +1.6 (95% range +0.9 to +2.3), OSO minus shared −0.4 (−1.1 to +0.3). The lookup made turns about 30% cheaper but did not get labs to the 12th target for less work, and labs still proposed lemmas already in the library in 13 to 15% of turns with every name in front of them.
@@ -815,6 +816,38 @@ Means with 95% ranges (Student t, df 4); runs are not paired in the ranges.
 - **What counts against OSO, said plainly:** in the case the simulation picked for it, OSO did not beat sharing only on the measure fixed in advance, and both setups that share at once did worse than working alone, sharing only clearly so. Flow-back moved the money the way OSO intends, to the labs that build the shared parts, but here that was not enough to get the community past its hardest shared part.
 - **Against the small sql set (4af):** there sharing beat traditional (20 against 14, equal money each round, 4 identical labs). Here, with money following earnings and labs of different strength, the order is reversed, as in QR with money following earnings (4ac). Money following earnings together with sharing is the common factor.
 - **Caveats:** one model at two settings; labs ran one repeat at a time (3 runs at once), so repeats met different provider load; traditional hit the ceiling once (40 of 40, finished at $5.23).
+
+## 4ak. Coding, sql set, medium size: public when used, and the track record (two runs each, 2026-12-20 to 21)
+
+[Run page](../results/community/code-sql40-five-1/summary.md). The same labs and money as 4aj: 8 Claude Haiku labs (2 strong, effort high, 2 repairs; 6 weak, effort low, 0 repairs), $0.75 a lab, money follows earnings (f 0.5 in 4 epochs), labs may not stop, every target pays 100, 400 rounds. Two setups are new:
+
+| Setup | public-when | α | m | m_bit | f | other |
+| --- | --- | --- | --- | --- | --- | --- |
+| Traditional | when a target is proved | 1 | 0 | 0 | 0.5 | |
+| Sharing only | at once | 1 | 0 | 0 | 0.5 | |
+| OSO α 0.2 | at once | 0.2 | 0 | 0 | 0.5 | |
+| OSO α 0.2, public when used (new) | when used in a solved target | 0.2 | 0 | 0 | 0.5 | every lab sees every lab's failed tries |
+| OSO α 0.2, record shown (new) | at once | 0.2 | 0 | 0 | 0.5 | next to each public helper: solved targets and failed tries that called it |
+
+**Two runs per setup, not five: too few for useful ranges.** Repeat 3 was stopped by the Claude 5-hour usage limit (five runs at once used up a window in about 3 hours). Runs where money follows earnings cannot be carried on, and the user chose to end the run at 2 repeats rather than rerun it. Read everything below as a first look. The ranges are 95% by Student t with 1 degree of freedom, so they are very wide.
+
+| | Traditional | Sharing only | OSO α 0.2 | OSO α 0.2, public when used | OSO α 0.2, record shown |
+| --- | --- | --- | --- | --- | --- |
+| **Targets solved of 40** (runs) | 21.0; 14, 28 | 21.5; 20, 23 | 12.5; 7, 18 | **39.5** (33.1 to 45.9); 40, 39 | 8.5 (2.1 to 14.9); 9, 8 |
+| Strong labs' share of all earnings | 64% | 43% | 72% | 90% | 50% |
+| Helpers made public (mean a run) | 72.5 | 230.5 | 198.0 | 98.5 | 274.5 |
+| ... of them used in at least one solved target | 72.5 | 84.5 | 59.0 | 98.5 | 40.0 |
+| Solved targets a public helper was used in (mean) | 8.1 | 2.5 | 0.9 | 14.9 | 0.4 |
+| Tries that called another lab's public helper (a run) | 453 | 692 | 723 | 495 | 661 |
+| ... of them failed | 92% | 77% | 81% | 86% | 80% |
+| All tries that failed | 56% | 68% | 74% | 57% | 66% |
+
+A use counts when the code calls the helper, directly or through other library helpers (the same rule the record shows labs). For a solved target, the checker's call edges count; for a failed try, the names it calls. Duplicates and passes are left out.
+
+- **Public when used solved nearly everything in both runs (40 and 39 of 40).** No other setup came close in this run or in 4aj (best 33.6 a run for traditional). Its strong labs kept 90% of the earnings, and its public helpers were each used in about 15 solved targets, against 1 to 3 when everything is public at once. Helpers went public only behind a working target, so the public library was small (about 100 helpers) and every helper in it was known to work. **A lead, not a finding:** two runs, and the simulation (which has no failed tries and no reading) predicted this setup would do no better than traditional. Needs more runs.
+- **The track record did not help.** With the record shown, OSO α 0.2 solved 9 and 8, no more than OSO α 0.2 without it (7 and 18). Public helpers were rarely used in a solved target (0.4 each). The library was the largest of all setups (about 275 public helpers).
+- **Traditional, sharing only and OSO α 0.2 differ a lot from 4aj** (traditional 21.0 against 33.6, OSO 12.5 against 20.0), as single runs did there (OSO 8 to 39). With two runs here, no gap between them can be told apart from zero.
+- **Spend:** $79.37 in all: $66.71 for the 10 counted runs (about $6.67 a run, a little over $6 because a lab finishes the turn it started), and $12.66 on the stopped repeat 3.
 
 ## 5. Is the test setup sound? (harness checks)
 
