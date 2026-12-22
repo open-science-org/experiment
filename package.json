@@ -19,6 +19,7 @@
     "bench": "node --env-file-if-exists=.env src/bench/run.ts",
     "bench-sample": "node src/bench/sample.ts",
     "domain": "node --env-file-if-exists=.env scripts/domain.ts",
+    "research": "node scripts/research.ts",
     "stress": "node src/bench/stress.ts",
     "preflight": "npm run stress && node --test test/faults.test.ts test/bench.test.ts"
   },
