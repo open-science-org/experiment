@@ -49,6 +49,8 @@
 //     --live yes|no (yes)         stream the run to the Live page on oso.network (the `live` branch) every minute and
 //                                 at the end; off for --stub, in tests, and with no git remote (src/lean/live.ts)
 //     --small-steps yes|no (no)   ask labs for one small lemma a turn
+//     --targets-in-system yes|no (no)  the posted targets' full text in the system prompt (cached by the model service),
+//                                 only ids, names and status in each turn's prompt; for sets with many targets
 //     --max-size N                coding: the most code tokens a function's body may have (default: the set's own limit)
 //     --domain lean|code|<id> (lean)  the subject: Lean proofs, Python functions (code/), or a subject added as a folder
 //                                 domains/<id>/ (docs/new-domain.md; `npm run domain -- list` lists them, e.g. swebench)
@@ -173,6 +175,7 @@ if (cmd === 'community') {
     conjectureBounty: Number(pick('conjectureBounty', '1')),
     mayStop: pick('may-stop', 'yes') !== 'no',
     ...(pick('small-steps', 'no') === 'yes' ? { smallSteps: true } : {}),
+    ...(pick('targets-in-system', 'no') === 'yes' ? { targetsInSystem: true } : {}),
     ...(Number(pick('show-failures', '0')) > 0 ? { showFailures: Number(pick('show-failures', '0')) } : {}),
     ...(Number(pick('library-search', '60')) > 0 ? { librarySearch: Number(pick('library-search', '60')), ...(pick('related', 'yes') === 'yes' ? { relatedLemmas: true } : {}) } : {}),
     // Labs are told how many more turns their money pays for (--budget-turns, on), not only the dollars left.
@@ -198,7 +201,7 @@ if (cmd === 'community') {
   const societies = pick('societies', '').split(',').filter(Boolean);
   if (societies.length) rules.splice(0, rules.length, ...(societies as never[]));
   // Stop a bad run before it spends: an unknown flag (a typo runs with the default), or a setting out of range.
-  const KNOWN = ['labs', 'strong', 'weak', 'live', 'budget-turns', 'lookup', 'notebook', 'notebook-tokens', 'codex-price', 'stuck-note', 'max-size', 'domain', 'problems', 'config', 'agents', 'budget', 'rounds', 'repairs', 'knowledge', 'pricing', 'providers', 'follow', 'epoch', 'effort', 'conjectures', 'conjectureBounty', 'may-stop', 'counted', 'only', 'rules', 'societies', 'dry-run', 'stub', 'run', 'repeats', 'from-rep', 'k', 'parallel', 'max-tokens', 'think', 'design', 'small-steps', 'show-failures', 'continue', 'free-search-tokens', 'library-search', 'related', 'retry-duplicates', 'free-coordination'];
+  const KNOWN = ['labs', 'strong', 'weak', 'live', 'budget-turns', 'lookup', 'notebook', 'notebook-tokens', 'codex-price', 'stuck-note', 'max-size', 'domain', 'problems', 'config', 'agents', 'budget', 'rounds', 'repairs', 'knowledge', 'pricing', 'providers', 'follow', 'epoch', 'effort', 'conjectures', 'conjectureBounty', 'may-stop', 'counted', 'only', 'rules', 'societies', 'dry-run', 'stub', 'run', 'repeats', 'from-rep', 'k', 'parallel', 'max-tokens', 'think', 'design', 'small-steps', 'targets-in-system', 'show-failures', 'continue', 'free-search-tokens', 'library-search', 'related', 'retry-duplicates', 'free-coordination'];
   const unknown = args.filter((a) => a.startsWith('--') && !KNOWN.includes(a.slice(2)));
   const { checkOptions } = await import('./community.ts');
   const { societyOptions } = await import('./societies.ts');
@@ -209,6 +212,7 @@ if (cmd === 'community') {
     ...(['yes', 'no'].includes(pick('live', 'yes')) ? [] : [`live must be yes or no (got ${pick('live', 'yes')})`]),
     ...(['yes', 'no'].includes(pick('may-stop', 'yes')) ? [] : [`may-stop must be yes or no (got ${pick('may-stop', 'yes')})`]),
     ...(['yes', 'no'].includes(pick('small-steps', 'no')) ? [] : [`small-steps must be yes or no (got ${pick('small-steps', 'no')})`]),
+    ...(['yes', 'no'].includes(pick('targets-in-system', 'no')) ? [] : [`targets-in-system must be yes or no (got ${pick('targets-in-system', 'no')})`]),
     ...(Number.isInteger(Number(pick('library-search', '60'))) && Number(pick('library-search', '60')) >= 0 ? [] : [`library-search must be a whole number (got ${pick('library-search', '60')})`]),
     ...(pick('free-search-tokens', '100') === 'all' || (/^\d+$/.test(pick('free-search-tokens', '100'))) ? [] : [`free-search-tokens must be a whole number or all (got ${pick('free-search-tokens', '100')})`]),
     ...(['yes', 'no'].includes(pick('notebook', 'no')) ? [] : [`notebook must be yes or no (got ${pick('notebook', 'no')})`]),

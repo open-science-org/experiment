@@ -160,6 +160,11 @@ export interface CommunityOptions {
   counted?: string[];
   /** Ask each lab for one small lemma a turn, not a plan of the whole proof (fix for replies cut off on hard steps, 2026-11-25). */
   smallSteps?: boolean;
+  /** Put the posted targets' full text in the system prompt, which stays the same all run (so the model service can
+   *  cache it), and show only each target's id, name and status in a turn's prompt (2026-12-22). Off: the full text
+   *  in every turn's prompt, as before. A set with ~100 targets has ~15k tokens of target text, written to the cache
+   *  afresh on every reply when it is in the turn's prompt. */
+  targetsInSystem?: boolean;
   /** Show each lab the most recent failed tries it can see (statement, lab, why), up to this many; 0 or unset: none. */
   showFailures?: number;
   /** Show only the newest N library results in each turn's prompt, and let labs search the rest by words
@@ -563,7 +568,7 @@ The definitions:
 \`\`\`${this.domain.fence}
 ${this.domain.definitions}
 \`\`\`
-
+${o.targetsInSystem ? `\nThe posted targets (their full text; each turn says which are still open):\n\n${this.targets.map((t) => `${t.publicId}${o.aim === 'prove' ? '' : ` (bounty ${this.bounty(t)})`}: ${this.domain.statementLine(t)}`).join('\n')}\n` : ''}
 ${this.domain.rules(M)}
 
 ${this.domain.replyFormat({ ...(this.conjectures.length ? { conjectureBounty: o.conjectureBounty ?? 1 } : {}), smallSteps: o.smallSteps })}
@@ -673,6 +678,7 @@ ${o.lookup ? '- Every turn lists all the results you can cite, by name. A name o
     const targets = this.targets.map((t) => {
       const s = this.solved(t.publicId);
       const status = s ? ((s.public && this.opts.rules !== 'independent') || s.author === i ? `solved by lab ${s.author + 1}` : 'open') : 'open';
+      if (this.opts.targetsInSystem) return `${t.publicId}${t.short ? ` ${t.short}` : ''}: ${status}`;
       return `${t.publicId} (${this.opts.aim === 'prove' ? '' : `bounty ${this.bounty(t)}, `}${status}): ${this.domain.statementLine(t)}`;
     });
     const conj = this.conjectures.map((k) => {
@@ -682,7 +688,7 @@ ${o.lookup ? '- Every turn lists all the results you can cite, by name. A name o
     });
     return `Round ${round}.${this.opts.aim === 'prove' || this.opts.earningsShown === false ? '' : ` Your earnings so far: ${this.earnings[i].toFixed(1)}.`} Budget left: $${Math.max(0, this.budgetOf(i) - this.spent[i]).toFixed(3)}.${this.turnsLeft(i)}${this.fundingLine(i, round)}
 
-Posted targets:
+Posted targets${this.opts.targetsInSystem ? ' (full text in your instructions)' : ''}:
 ${targets.join('\n')}
 
 ${conj.length ? `Posted conjectures:\n${conj.join('\n')}\n\n` : ''}${this.stuckFor(i)}${this.failuresFor(i)}Library you can cite:
@@ -703,7 +709,7 @@ The definitions:
 \`\`\`${this.domain.fence}
 ${this.domain.definitions}
 \`\`\`
-
+${o.targetsInSystem ? `\nThe posted targets (their full text; each turn says which are still open):\n\n${this.targets.map((t) => `${t.publicId}${o.aim === 'prove' ? '' : ` (bounty ${this.bounty(t)})`}: ${this.domain.statementLine(t)}`).join('\n')}\n` : ''}
 Reply with one line per lab, and nothing else:
 LAB <n>: target <ID>
 LAB <n>: ${this.domain.plannerLemmaForm} (a short note on why it helps is fine)
@@ -717,7 +723,7 @@ The labs are numbered 2 to ${o.agents.length}.`;
     const labs = this.opts.agents.map((_, i) => i).filter((i) => i > 0 && this.active(i)).map((i) => i + 1);
     return `Round ${round}. Your budget left: $${Math.max(0, this.budgetOf(0) - this.spent[0]).toFixed(3)}. Labs still working: ${labs.join(', ')}.
 
-Posted targets:
+Posted targets${this.opts.targetsInSystem ? ' (full text in your instructions)' : ''}:
 ${targets.join('\n')}
 
 Library (everyone can cite):
