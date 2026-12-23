@@ -1,6 +1,6 @@
 # Planned test: does the timing of money, or paying by earnings, hurt sharing?
 
-**Status: a design, written 2026-12-23. Nothing has run, and no money has been spent.**
+**Status: designed and approved 2026-12-23. No model run yet:** it needs a machine with the private QR reference proofs and a Claude Code login.
 
 ## The question
 
@@ -27,12 +27,12 @@ Everything else is as in 4ac: `--problems qrm3`, four Claude Haiku labs, 300 rou
 
 8 runs per arm, 24 in all, at $4 of work each: **$96 at list price**, plus any searches the harness pays for. Only the equal arm at 8 runs would cost $32, but would be compared with runs from three weeks earlier.
 
-Chance that each comparison comes out clear (Welch's test, 95%), from simulated runs with the spread seen in 4ac and 4ae. The middle row assumes the equal arm varies as much as 4ac did.
+Chance that each comparison comes out clear (95% range, with the repository's usual rule: Student's t on one less than the runs per arm), from simulated runs with the spread seen in 4ac and 4ae. The middle row assumes the equal arm varies as much as 4ac did.
 
 | If the truth is | Equal arm proves | Timing clear, 5 runs | Timing clear, 8 runs | Earnings clear, 5 runs | Earnings clear, 8 runs |
 | --- | --- | --- | --- | --- | --- |
 | Only earnings matter | 12.8 | no effect to find | no effect to find | 100% | 100% |
-| Half each | 9.7 | 76% | 98% | 65% | 89% |
+| Half each | 9.7 | 74% | 97% | 53% | 86% |
 | Only timing matters | 6.4 | 100% | 100% | no effect to find | no effect to find |
 
 Five runs would be too few if the two causes share the blame.
@@ -54,20 +54,25 @@ Five runs would be too few if the two causes share the blame.
 - **Also reported, not used to decide:** share of turns on targets, turns lost to lemmas already in the library, turns waited for money, the best-paid lab's share, work to the 12th target.
 - **Validity:** no turn cut short by funding, payout audits balance, no usage-limit errors. A run with a harness fault is rerun; no run is dropped for its result.
 
-## Commands
+## Running it
 
-The options of a batch apply to all its setups, so each arm is its own batch. Start all three together, two repeats at a time only if the machine allows it.
+On the machine that ran 4ac, with Lean built:
 
 ```sh
-COMMON="--domain lean --problems qrm3 --societies shared --budget 1 --rounds 300 --repeats 8 --may-stop no --lookup no --budget-turns no --agents code:haiku,code:haiku,code:haiku,code:haiku"
-npm run pilot -- community $COMMON --run qrm3-timing-fixed
-npm run pilot -- community $COMMON --follow 0 --run qrm3-timing-equal
-npm run pilot -- community $COMMON --follow 0.5 --run qrm3-timing-earnings
+node scripts/funding-timing.ts            # checks everything, spends nothing
+node scripts/funding-timing.ts --go       # runs what is still to do
+node scripts/funding-timing.ts --report   # progress, and the two comparisons once all repeats are complete
 ```
+
+- **Side by side:** each repeat runs the three arms at once, then the next repeat starts.
+- **Usage limits:** a run with money released each round cannot be carried on. If any arm is cut short, the script stops. Start it again after the reset: it moves that whole repeat to `lean/runs/void/` and runs it again in all three arms, whatever its scores were. Finished repeats are kept.
+- **Spending cap:** $110 by default (`--max-spend`), void runs included. It stops before a repeat that could pass the cap.
+- **Before it starts** it checks for uncommitted code, a missing login or library, and options that differ from the runs of 4ac when those are on the machine.
+- **Live page:** off by default. `--live yes` streams to the public page.
 
 **Checked without a model:** with the money rule's own code, four labs, $1 each and 300 rounds, `follow 0` gave each lab exactly $1 even when only one had earned. `follow 0.5` gave that lab $2.50 and the others $0.50.
 
-**Still to check before paying:** a dry run (`--dry-run`) on a machine with Lean built and the private `lean/Reference/QR.lean`, then a comparison of the options above with `options.json` of the 4ac runs. Neither file is in this repository.
+The script itself was tested end to end with the stand-in labs on the main problem set: a full pass, a repeat cut short, starting again, and the cap. Those runs say nothing about the question.
 
 ## What it will not show
 
