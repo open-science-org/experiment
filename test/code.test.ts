@@ -229,6 +229,9 @@ test('public when used: a helper goes public only once a solved target of its au
   const { checkOptions, Community } = await import('../src/lean/community.ts');
   assert.ok(checkOptions({ ...base, rules: 'traditional', publishing: 'used' }).some((p) => /publishing 'used' goes with shared or OSO/.test(p)));
   assert.match(new Community(societyOptions('oso-0.2-used', base)).systemPrompt(0), /stays private to you until a posted target is proved with it/);
+  // Labs are told they see other labs' failed tries only when the list is actually shown (showFailures).
+  assert.doesNotMatch(new Community(societyOptions('oso-0.2-used', base)).systemPrompt(0), /failed tries/);
+  assert.match(new Community({ ...societyOptions('oso-0.2-used', base), showFailures: 5 }).systemPrompt(0), /You see every lab's failed tries/);
 });
 
 test('track record: solved targets and failed tries that called a result, directly or through others; nothing else counts', async () => {
