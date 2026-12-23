@@ -91,12 +91,33 @@ test('a claim holds a result for its claimant for a week: nobody else can check 
 });
 
 test('a pull request adds only its own author\'s records, and changes none that are merged', () => {
-  const files: Record<string, string> = { 'research/records/R-a.json': '{"by":"Alice"}', 'research/records/C-b.json': '{"by":"bob"}', 'research/records/C-c.json': '{' };
+  const files: Record<string, string> = { 'research/records/R-a.json': '{"by":"Alice","at":"2026-01-02"}', 'research/records/C-b.json': '{"by":"bob","at":"2026-01-02"}', 'research/records/C-c.json': '{' };
   const read = (f: string) => files[f];
-  assert.deepEqual(prProblems('alice', 'A\tresearch/records/R-a.json\n', read), []);
-  const bad = prProblems('alice', 'A\tresearch/records/C-b.json\nM\tresearch/records/R-a.json\nD\tresearch/records/Q-x.json\nA\tresearch/records/C-c.json\nR100\tresearch/records/R-o.json\tresearch/records/R-n.json\n', read);
+  assert.deepEqual(prProblems('alice', 'A\tresearch/records/R-a.json\n', read, '2026-01-02'), []);
+  const bad = prProblems('alice', 'A\tresearch/records/C-b.json\nM\tresearch/records/R-a.json\nD\tresearch/records/Q-x.json\nA\tresearch/records/C-c.json\nR100\tresearch/records/R-o.json\tresearch/records/R-n.json\n', read, '2026-01-02');
   assert.equal(bad.length, 5);
   assert.match(bad[0], /C-b.json: "by" is "bob", but the pull request is alice's/);
   assert.match(bad[1], /never changed/);
   assert.match(bad[3], /not valid JSON/);
+});
+
+test('a record must carry the day it is added: a backdated one is refused, since "at" decides who came first', () => {
+  const read = (f: string) => ({ 'research/records/C-old.json': '{"by":"alice","at":"2025-12-20"}', 'research/records/C-ok.json': '{"by":"alice","at":"2026-01-01"}' } as Record<string, string>)[f];
+  assert.deepEqual(prProblems('alice', 'A\tresearch/records/C-ok.json\n', read, '2026-01-02'), []);
+  assert.match(prProblems('alice', 'A\tresearch/records/C-old.json\n', read, '2026-01-02')[0], /must carry the day it is added/);
+});
+
+test('a dispute settles itself: one contest stops payment, a third account verifying makes it verified again', () => {
+  const recs: Rec[] = [q('Q-a'), r('R-a', 'alice', 'Q-a'), c('C-1', 'bob', 'R-a', 'verified'),
+    { ...c('C-2', 'carol', 'R-a', 'contested', '2026-01-04'), recomputed: [{ what: 'targets', reported: '40', got: '31' }] }];
+  assert.equal(statusOf(recs[1] as Result, recs), 'contested');
+  assert.equal(points(recs).answered['Q-a'], undefined);
+  recs.push(c('C-3', 'dave', 'R-a', 'verified', '2026-01-05'));
+  assert.equal(statusOf(recs[1] as Result, recs), 'verified');
+  // 100 to alice's result; the first check (bob's) earns 10.
+  assert.deepEqual(points(recs).people, { alice: 100, bob: 10 });
+  assert.deepEqual(problems(recs), []);
+  // A contest that shows no number off and says nothing is refused.
+  const bare = problems([q('Q-a'), r('R-a', 'alice', 'Q-a'), c('C-x', 'bob', 'R-a', 'contested')]);
+  assert.match(bare.join('\n'), /must show a number that did not reproduce/);
 });

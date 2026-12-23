@@ -88,6 +88,7 @@ export function problems(recs: Rec[]): string[] {
       }
       if (r.verdict !== 'verified' && r.verdict !== 'contested') say('"verdict" is verified or contested');
       if (!Array.isArray(r.recomputed) || !r.recomputed.length || r.recomputed.some((x) => !x?.what || x.reported === undefined || x.got === undefined)) say('a check must recompute at least one number: "recomputed" lists what, reported and got');
+      else if (r.verdict === 'contested' && r.recomputed.every((x) => String(x.reported) === String(x.got)) && !r.note?.trim()) say('a contested check must show a number that did not reproduce, or say in "note" what is wrong');
     } else if (r.kind === 'claim') {
       const t = byId.get(r.of);
       if (t?.kind !== 'result') say(`claims ${r.of}, which is not a result`);
@@ -104,12 +105,16 @@ export function problems(recs: Rec[]): string[] {
 }
 
 export type Status = 'unverified' | 'verified' | 'contested';
-/** A result's status: its latest check decides, and each account's latest check is the one that counts. */
+/** A result's status: each account's latest check counts once. It is contested while as many accounts contest it
+ *  as verify it, so one contest stops payment until another account's check settles it: a third account verifying
+ *  makes it verified again, a second contest keeps it contested. */
 export function statusOf(result: Result, recs: Rec[]): Status {
   const latest = new Map<string, Check>();
   for (const c of inOrder(recs.filter((r): r is Check => r.kind === 'check' && r.of === result.id))) latest.set(c.by.toLowerCase(), c);
   const verdicts = [...latest.values()].map((c) => c.verdict);
-  return verdicts.includes('contested') ? 'contested' : verdicts.length ? 'verified' : 'unverified';
+  if (!verdicts.length) return 'unverified';
+  const against = verdicts.filter((v) => v === 'contested').length;
+  return against && against >= verdicts.length - against ? 'contested' : 'verified';
 }
 
 /** Everyone's points. A result is paid when it is the first verified answer to its question; a contested result
@@ -156,15 +161,18 @@ export function summary(recs: Rec[], today = new Date().toISOString().slice(0, 1
 
 /** What is wrong with the records a pull request touches: each added record must be its author's, and no merged
  *  record may change or go (a correction is a new record). `changes` is `git diff --name-status` of the records. */
-export function prProblems(author: string, changes: string, read: (file: string) => string): string[] {
+export function prProblems(author: string, changes: string, read: (file: string) => string, today = new Date().toISOString().slice(0, 10)): string[] {
   const bad: string[] = [];
   for (const line of changes.split('\n').filter(Boolean)) {
     const [status, ...files] = line.split('\t'), file = files[files.length - 1];
     if (!file.endsWith('.json')) continue;
     if (status !== 'A') { bad.push(`${file}: a merged record is never changed, renamed or removed; add a new record that corrects it`); continue; }
-    let by: unknown;
-    try { by = JSON.parse(read(file)).by; } catch { bad.push(`${file}: not valid JSON`); continue; }
-    if (typeof by !== 'string' || !same(by, author)) bad.push(`${file}: "by" is ${JSON.stringify(by)}, but the pull request is ${author}'s`);
+    let rec: { by?: unknown; at?: unknown };
+    try { rec = JSON.parse(read(file)); } catch { bad.push(`${file}: not valid JSON`); continue; }
+    if (typeof rec.by !== 'string' || !same(rec.by, author)) bad.push(`${file}: "by" is ${JSON.stringify(rec.by)}, but the pull request is ${author}'s`);
+    // Who came first is decided by "at", so it must be the day the record is added: within a day of this check.
+    const at = typeof rec.at === 'string' ? Date.parse(rec.at.slice(0, 10)) : NaN, now = Date.parse(today);
+    if (Number.isNaN(at) || Math.abs(at - now) > DAY) bad.push(`${file}: "at" is ${JSON.stringify(rec.at)}, but a record must carry the day it is added (${today}, give or take a day)`);
   }
   return bad;
 }
