@@ -40,6 +40,18 @@ Everything else: `--problems qrm3` (13 milestones and the theorem, 14 targets), 
 - **Also reported:** share of turns on targets, turns lost to lemmas already in the library, turns waited for money, the best-paid lab's share, and work to the 12th target.
 - **Validity:** no turn cut short by funding, payout audits balance, no usage-limit errors in a counted run. A run with a harness fault is rerun; no run is dropped for its result.
 
+## What the simulation predicts (free, before any run)
+
+The simulation has no qrm3 tree, so this is the nt3 tree ([4ah](ai-agent-results.md)): 4 identical labs, 40 rounds, 400 runs a row, η 0.6. Targets proved of 23, 95% ranges:
+
+| Setup | f 0, all at the start | f 0, released each round | f 0.5, released each round |
+| --- | --- | --- | --- |
+| Traditional | 5.1 (4.9 to 5.4) | 5.3 (5.0 to 5.5) | 10.2 (9.9 to 10.4) |
+| Sharing only | 21.6 (21.4 to 21.8) | 21.6 (21.5 to 21.8) | 21.6 (21.5 to 21.8) |
+| OSO α 0.2 | 21.5 (21.3 to 21.7) | 21.6 (21.4 to 21.8) | 21.6 (21.4 to 21.8) |
+
+In the simulation, when money comes changes nothing. Paying by earnings helps traditional, where money gathers in the lab that proves, and does nothing to the sharing setups, which are near the ceiling. It does not predict the drop sharing showed in 4ac. Command: `node scripts/sim-nt3.ts --seeds 400 --each-follow`.
+
 ## Running it
 
 The runs share the owner's 5-hour Claude limit, so they go in batches of one window each. A setup's three money rules always run together, so they meet the same window and model. One whole repeat (9 runs, $36) at once is more than a window has held, so each batch is 6 runs ($24) at most:
