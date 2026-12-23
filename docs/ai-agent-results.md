@@ -922,6 +922,26 @@ A use counts when the code calls the helper, directly or through other library h
 - **Turns lost:** the second pair (OSO α 0.2, public when used) ran overnight after a restart; 14 and 7 turns came back with no reply from Claude Code around rounds 200 to 310. The other three runs lost none.
 - **Spend** (reference money, on the Claude subscription): $60.03 for the labs' own work in the five runs (about $12 each), plus $4.23 for library searches the harness pays; $4.91 more went on a first attempt at the second pair, cut at 18:17 on Dec 21 and run again from the start.
 
+## 4an. Coding, sql set, medium size: confirmation of 4ak, design fixed in advance (5 runs per setup, planned 2026-12-23)
+
+**Plan, fixed before the run** (run `code-sql40-confirm-1`; options in [config/runs/code-sql40-confirm-1.json](../config/runs/code-sql40-confirm-1.json)). It answers the research question `Q-sql40-public-when-used-five-runs`. Same set, labs and money as 4ak: the sql set at medium size (40 targets), 8 Claude Haiku labs on the Claude subscription, 2 strong (effort high, 2 repairs) and 6 weak (effort low, 0 repairs), $0.75 a lab, money follows earnings (f 0.5 in 4 epochs), labs may not stop, every target pays 100, 400 rounds. No failure list, no track record, no board. The prompt fix of PR #170 is in.
+
+| Setup | public-when | α | m | m_bit | f |
+| --- | --- | --- | --- | --- | --- |
+| Traditional | when a target is proved | 1 | 0 | 0 | 0.5 |
+| Sharing only | at once | 1 | 0 | 0 | 0.5 |
+| OSO α 0.2 | at once | 0.2 | 0 | 0 | 0.5 |
+| Public when used (new: the missing control) | when used in a solved target | 1 | 0 | 0 | 0.5 |
+| OSO α 0.2, public when used | when used in a solved target | 0.2 | 0 | 0 | 0.5 |
+
+- **Runs:** 5 per setup, 25 in all. One repeat (5 runs, one per setup) at a time, each in a fresh Claude 5-hour window. A repeat cut short by the usage limit cannot be carried on (money follows earnings), so it is run again from the start in the next window; the cut runs are kept apart and not counted.
+- **Measure:** targets solved of 40, each setup's mean with its 95% range (Student t, df 4). No p-values.
+- **Main comparisons**, each a difference of means with its 95% range:
+  1. **The publishing rule:** public when used minus traditional (both α 1; only when helpers go public differs).
+  2. **Flow-back:** OSO α 0.2 public when used minus public when used (both public when used; only α differs).
+- **Described only, not tested:** the other setups' means; strong labs' share of earnings; helpers made public and how often each is used in solved targets; the share of tries using another lab's helpers that fail.
+- **Money:** about $150 at the reference price; all runs stop if the total passes $165.
+
 ## 5. Is the test setup sound? (harness checks)
 
 | Check | Result |
