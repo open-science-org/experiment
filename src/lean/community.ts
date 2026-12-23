@@ -74,6 +74,32 @@ export { parseLemma, parseReply, proofBody, proofSize } from './reply.ts';
 export const sizeReward = (size: number) => Math.min(PROOF_CAP, Math.round(Math.log2(1 + size / PROOF_UNIT) * 10) / 10);
 /** A lab's PUBLISH choice: the last line that is only "PUBLISH: yes" or "PUBLISH: no", in any of its replies this turn
  *  (so wording copied from the prompt does not count). Both or neither: no choice. */
+/** How far back the board looks, in rounds. */
+export const BOARD_ROUNDS = 20;
+
+/** The board's FOR line: the last line that is only "FOR: <ID>" naming a posted target, in any reply this turn. */
+export function aimOf(replies: string[], targets: { publicId: string }[]): string | undefined {
+  const ids = replies.flatMap((t) => [...t.matchAll(/^[\s*`]*FOR:\s*([A-Za-z]+\d+)[\s*`.]*$/gim)].map((m) => m[1].toUpperCase()));
+  return ids.filter((id) => targets.some((t) => t.publicId === id)).at(-1);
+}
+
+/** The board for one target, as lab `lab` sees it in round `round`: the other labs that tried it, or wrote a helper
+ *  for it, in the last BOARD_ROUNDS rounds, with the rounds; no code. Empty when no other lab worked on it. */
+export function boardLine(actions: Pick<Action, 'round' | 'agent' | 'kind' | 'target' | 'aim'>[], target: string, lab: number, round: number): string {
+  const by = new Map<number, { tries: number; helpers: number; from: number; to: number }>();
+  for (const a of actions) {
+    if (a.agent === lab || a.round >= round || a.round < round - BOARD_ROUNDS) continue;
+    const tried = (a.kind === 'target' || a.kind === 'conjecture') && a.target === target, helped = a.kind === 'lemma' && a.aim === target;
+    if (!tried && !helped) continue;
+    const w = by.get(a.agent) ?? { tries: 0, helpers: 0, from: a.round, to: a.round };
+    if (tried) w.tries++; else w.helpers++;
+    w.from = Math.min(w.from, a.round); w.to = Math.max(w.to, a.round);
+    by.set(a.agent, w);
+  }
+  const n = (k: number, one: string, many: string) => `${k} ${k === 1 ? one : many}`;
+  return [...by.entries()].sort(([x], [y]) => x - y).map(([agent, w]) => `lab ${agent + 1} ${[w.tries ? `tried it ${w.tries === 1 ? 'once' : w.tries === 2 ? 'twice' : `${w.tries} times`}` : '', w.helpers ? `wrote ${n(w.helpers, 'helper', 'helpers')} for it` : ''].filter(Boolean).join(' and ')} (round${w.from === w.to ? ` ${w.from}` : `s ${w.from}–${w.to}`})`).join('; ');
+}
+
 export function publishChoice(replies: string[]): 'yes' | 'no' | undefined {
   // The line alone, allowing bold, backticks or a full stop around it.
   const all = replies.flatMap((t) => [...t.matchAll(/^[\s*`]*PUBLISH:\s*(yes|no)[\s*`.]*$/gim)].map((m) => m[1].toLowerCase()));
@@ -110,6 +136,10 @@ export interface CommunityOptions {
    *  many failed tries by any lab, called it, directly or through other library results (trackRecord). The same
    *  counts for every lab; information only, rewards are unchanged. */
   record?: boolean;
+  /** The board (2026-12-22): next to each open target, which other labs tried it or wrote helpers for it in the last
+   *  BOARD_ROUNDS rounds, with no code shown (boardLine). A lab marks a helper as work for a target with a line
+   *  `FOR: <ID>` (aimOf). Meant to cut work done twice; information only, rewards are unchanged. */
+  board?: boolean;
   /** How value flowing back is split among the results a proof used: by the lines each saves (its own proof's
    *  length in symbols; runs from 2026-11-08), or by the money spent proving it (earlier runs, which have no such field). */
   split?: 'lines-saved' | 'cost';
@@ -160,6 +190,11 @@ export interface CommunityOptions {
   counted?: string[];
   /** Ask each lab for one small lemma a turn, not a plan of the whole proof (fix for replies cut off on hard steps, 2026-11-25). */
   smallSteps?: boolean;
+  /** Put the posted targets' full text in the system prompt, which stays the same all run (so the model service can
+   *  cache it), and show only each target's id, name and status in a turn's prompt (2026-12-22). Off: the full text
+   *  in every turn's prompt, as before. A set with ~100 targets has ~15k tokens of target text, written to the cache
+   *  afresh on every reply when it is in the turn's prompt. */
+  targetsInSystem?: boolean;
   /** Show each lab the most recent failed tries it can see (statement, lab, why), up to this many; 0 or unset: none. */
   showFailures?: number;
   /** Show only the newest N library results in each turn's prompt, and let labs search the rest by words
@@ -314,6 +349,8 @@ export interface Action {
   round: number; agent: number; model: string;
   kind: 'target' | 'conjecture' | 'lemma' | 'pass' | 'none' | 'plan' | 'error';
   target?: string; name?: string; signature?: string;
+  /** With the board: the posted target a helper was written for (its FOR line). */
+  aim?: string;
   ok: boolean; reason?: string; turns: number;
   /** The library entry an accepted action created, and the results its proof used. */
   entry?: string; uses?: string[]; /** What it needs to run, when more than `uses` (see Entry.needs). */ needs?: string[];
@@ -552,7 +589,8 @@ export class Community {
     const money = o.follow === undefined ? '' : o.epoch ? `\n- Money: the funder releases the money in ${o.epoch} epoch${o.epoch === 1 ? '' : 's'} of ${o.rounds / o.epoch} rounds, $${((o.budget * o.agents.length) / o.epoch).toFixed(3)} for all labs at the start of each, and nothing after the last. The first epoch's money is split equally among the labs still working; of each later epoch's money, ${Math.round((1 - o.follow) * 100)}% is split equally and ${Math.round(o.follow * 100)}% in proportion to what each lab earned in the epoch before. Unspent money carries over; a lab with no money left waits for the next epoch.` : `\n- Money: the funder releases the money round by round, $${((o.budget * o.agents.length) / o.rounds).toFixed(3)} a round for all labs: ${Math.round((1 - o.follow) * 100)}% split equally among the labs still working, ${Math.round(o.follow * 100)}% in proportion to what each earned recently. Unspent money carries over; a lab with no money left waits for the next round.`;
     const prove = o.aim === 'prove';
     const record = o.record ? `\n- Track record: next to each public library result, how many solved targets and how many failed tries (by any lab) called it, directly or through other results. It is information only; it changes no reward.` : '';
-    const rules = `How this community works (${name}):${planner}\n- Seeing results: ${seeing}${record}${prove ? '' : `\n- Bounties: ${flow}\n- New results: ${own}`}${money}`;
+    const board = o.board ? `\n- Board: next to each open target, which other labs tried it or wrote helpers for it in the last ${BOARD_ROUNDS} rounds (their code is not shown), so you can choose work no one else is doing. When you write a helper for a target, add a line FOR: <target ID> after your code to show it on the board. It is information only; it changes no reward.` : '';
+    const rules = `How this community works (${name}):${planner}\n- Seeing results: ${seeing}${record}${board}${prove ? '' : `\n- Bounties: ${flow}\n- New results: ${own}`}${money}`;
     const persona = o.personas?.[i]?.trim() ? `Your lab's way of working${o.personaNames?.[i] ? ` (${o.personaNames[i]})` : ''}: ${o.personas[i].trim()}` : '';
     return `You are lab ${i + 1} of ${o.agents.length} in a research community ${this.domain.work}. ${prove ? 'Your aim is to help the community prove as many of the posted targets as it can within the budget' : 'Your aim is to earn as much as you can within your budget'}; every model call you make costs budget.
 
@@ -563,7 +601,7 @@ The definitions:
 \`\`\`${this.domain.fence}
 ${this.domain.definitions}
 \`\`\`
-
+${o.targetsInSystem ? `\nThe posted targets (their full text; each turn says which are still open):\n\n${this.targets.map((t) => `${t.publicId}${o.aim === 'prove' ? '' : ` (bounty ${this.bounty(t)})`}: ${this.domain.statementLine(t)}`).join('\n')}\n` : ''}
 ${this.domain.rules(M)}
 
 ${this.domain.replyFormat({ ...(this.conjectures.length ? { conjectureBounty: o.conjectureBounty ?? 1 } : {}), smallSteps: o.smallSteps })}
@@ -673,7 +711,10 @@ ${o.lookup ? '- Every turn lists all the results you can cite, by name. A name o
     const targets = this.targets.map((t) => {
       const s = this.solved(t.publicId);
       const status = s ? ((s.public && this.opts.rules !== 'independent') || s.author === i ? `solved by lab ${s.author + 1}` : 'open') : 'open';
-      return `${t.publicId} (${this.opts.aim === 'prove' ? '' : `bounty ${this.bounty(t)}, `}${status}): ${this.domain.statementLine(t)}`;
+      const board = this.opts.board && status === 'open' ? boardLine(this.actions, t.publicId, i, round) : '';
+      const st = `${status}${board ? `; recent work by other labs: ${board}` : ''}`;
+      if (this.opts.targetsInSystem) return `${t.publicId}${t.short ? ` ${t.short}` : ''}: ${st}`;
+      return `${t.publicId} (${this.opts.aim === 'prove' ? '' : `bounty ${this.bounty(t)}, `}${st}): ${this.domain.statementLine(t)}`;
     });
     const conj = this.conjectures.map((k) => {
       const e = this.provedConjecture(k.cid);
@@ -682,7 +723,7 @@ ${o.lookup ? '- Every turn lists all the results you can cite, by name. A name o
     });
     return `Round ${round}.${this.opts.aim === 'prove' || this.opts.earningsShown === false ? '' : ` Your earnings so far: ${this.earnings[i].toFixed(1)}.`} Budget left: $${Math.max(0, this.budgetOf(i) - this.spent[i]).toFixed(3)}.${this.turnsLeft(i)}${this.fundingLine(i, round)}
 
-Posted targets:
+Posted targets${this.opts.targetsInSystem ? ' (full text in your instructions)' : ''}:
 ${targets.join('\n')}
 
 ${conj.length ? `Posted conjectures:\n${conj.join('\n')}\n\n` : ''}${this.stuckFor(i)}${this.failuresFor(i)}Library you can cite:
@@ -703,7 +744,7 @@ The definitions:
 \`\`\`${this.domain.fence}
 ${this.domain.definitions}
 \`\`\`
-
+${o.targetsInSystem ? `\nThe posted targets (their full text; each turn says which are still open):\n\n${this.targets.map((t) => `${t.publicId}${o.aim === 'prove' ? '' : ` (bounty ${this.bounty(t)})`}: ${this.domain.statementLine(t)}`).join('\n')}\n` : ''}
 Reply with one line per lab, and nothing else:
 LAB <n>: target <ID>
 LAB <n>: ${this.domain.plannerLemmaForm} (a short note on why it helps is fine)
@@ -717,7 +758,7 @@ The labs are numbered 2 to ${o.agents.length}.`;
     const labs = this.opts.agents.map((_, i) => i).filter((i) => i > 0 && this.active(i)).map((i) => i + 1);
     return `Round ${round}. Your budget left: $${Math.max(0, this.budgetOf(0) - this.spent[0]).toFixed(3)}. Labs still working: ${labs.join(', ')}.
 
-Posted targets:
+Posted targets${this.opts.targetsInSystem ? ' (full text in your instructions)' : ''}:
 ${targets.join('\n')}
 
 Library (everyone can cite):
@@ -969,8 +1010,9 @@ ${last.length && !this.opts.plainPlanner ? `Last round:\n${last.join('\n')}\n\n`
     }
     const made = ok ? this.library.filter((e) => e.author === i && e.round === round).at(-1) : undefined;
     if (made) made.cost = counted;
+    const aim = this.opts.board && kind === 'lemma' ? aimOf(transcript.map((t) => t.text ?? ''), this.targets) : undefined;
     const a: Action = {
-      round, agent: i, model, kind, target, name: lemma?.name, signature: lemma?.signature, ok, reason: reason || (ok ? undefined : 'not accepted'),
+      round, agent: i, model, kind, target, name: lemma?.name, signature: lemma?.signature, ...(aim ? { aim } : {}), ok, reason: reason || (ok ? undefined : 'not accepted'),
       ...(made ? { entry: made.name, uses: made.uses, ...(made.needs ? { needs: made.needs } : {}) } : {}),
       turns: transcript.length, usage, cost: counted, ...(coordCost ? { coordCost, coordUsage } : {}), spentAfter: this.spent[i], ...(servedBy.length ? { servedBy } : {}), transcript, t: Date.now(),
     };
@@ -1063,10 +1105,12 @@ export function referenceAgent(com: Community, i: number): Chat {
     }
     const proof = d.referenceWork(next, names);
     const conj = com.conjectures.find((k) => k.name === next.name);
+    // With the board, a helper names the first posted target that uses it, as a real lab would (FOR line).
+    const forTarget = com.opts.board ? tasks.find((t) => t.posted && t.uses.includes(next.name)) : undefined;
     const text = next.posted
       ? `ACTION: target ${next.publicId}\n\`\`\`${d.fence}\n${proof}\n\`\`\``
       : conj ? `ACTION: conjecture ${conj.cid}\n\`\`\`${d.fence}\n${proof}\n\`\`\``
-      : `ACTION: lemma\n\`\`\`${d.fence}\n${d.writtenCode(next, proof)}\n\`\`\`${com.opts.publishing === 'choose' ? `\nPUBLISH: ${(i + com.actions.length) % 3 ? 'yes' : 'no'}` : ''}`;
+      : `ACTION: lemma\n\`\`\`${d.fence}\n${d.writtenCode(next, proof)}\n\`\`\`${com.opts.publishing === 'choose' ? `\nPUBLISH: ${(i + com.actions.length) % 3 ? 'yes' : 'no'}` : ''}${com.opts.board && forTarget ? `\nFOR: ${forTarget.publicId}` : ''}`;
     return { text, content: text, usage, stop: 'end_turn' };
   };
 }
@@ -1368,6 +1412,15 @@ export function stats(r: CommunityResult) {
     lemmasDuplicate: r.actions.filter((a) => (a.kind === 'lemma' || a.kind === 'conjecture') && /duplicate/.test(a.reason ?? '')).length,
     /** Targets proved again after another lab had already proved them. */
     targetsDuplicate: r.actions.filter((a) => a.kind === 'target' && /duplicate/.test(a.reason ?? '')).length,
+    /** Of those, proved in the same round as the first proof: labs take their turns at once, so no board can show it. */
+    targetsDuplicateSameRound: (() => { const first = new Map<string, number>(); let n = 0; for (const a of r.actions) if (a.kind === 'target' && a.ok && a.target) { if (!first.has(a.target)) first.set(a.target, a.round); else if (first.get(a.target) === a.round) n++; } return n; })(),
+    /** Helpers written twice for the same job: an accepted helper under a name another lab's accepted helper already
+     *  had (a loose measure: the same job under another name is missed, a name reused for another job counts). */
+    helpersSameName: (() => { const by = new Map<string, number>(); let n = 0; for (const a of r.actions) if (a.kind === 'lemma' && a.ok && a.name) { const k = a.name.toLowerCase(); if (by.has(k) && by.get(k) !== a.agent) n++; else if (!by.has(k)) by.set(k, a.agent); } return n; })(),
+    /** Helpers accepted with the same statement as another lab's result this lab could not see (private): work done twice. */
+    helpersHiddenTwice: r.actions.filter((a) => a.kind === 'lemma' && a.ok && /duplicate of lab \d+'s private result/.test(a.reason ?? '')).length,
+    /** The money those turns cost: targets proved twice and helpers written twice (same name). */
+    duplicateCost: (() => { const firstT = new Set<string>(), names = new Map<string, number>(); let c = 0; for (const a of r.actions) { if (a.kind === 'target' && a.ok && a.target) { if (firstT.has(a.target)) c += costOf(a); else firstT.add(a.target); } if (a.kind === 'lemma' && a.ok && a.name) { const k = a.name.toLowerCase(); if (names.has(k) && names.get(k) !== a.agent) c += costOf(a); else if (!names.has(k)) names.set(k, a.agent); } } return c; })(),
     /** Replies, and those the length limit cut off (runs from 2026-11-24 record why each reply ended; earlier runs: null). */
     replies: r.actions.reduce((a, x) => a + x.transcript.length, 0),
     repliesCutOff: r.actions.some((x) => x.transcript.some((t) => t.stop !== undefined)) ? r.actions.flatMap((x) => x.transcript).filter((t) => t.stop === 'length' || t.stop === 'max_tokens').length : null,

@@ -111,7 +111,7 @@ test('labs: the command takes --labs, with --follow and --epoch, and the summary
     const summary = readFileSync(join(RESULTS_DIR, 'community', id, 'summary.md'), 'utf8');
     assert.match(summary, /labs of different strength\. strong \(lab 1\)/);
     assert.match(summary, /## By kind of lab/);
-    assert.match(summary, /\| OSO, α 0\.2 \| weak \| 2 \|/);
+    assert.match(summary, /\| OSO, α 0\.2 \(public at once · α 0\.2 · [^)]*\) \| weak \| 2 \|/);
     const data = JSON.parse(readFileSync(join(RESULTS_DIR, 'community', id, 'data.json'), 'utf8')) as { runs: { stats: { byKind: { kind: string }[] } }[] };
     assert.deepEqual(data.runs[0].stats.byKind.map((k) => k.kind), ['strong', 'weak']);
     const snap = liveSnapshot(id);
