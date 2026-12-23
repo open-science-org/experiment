@@ -229,6 +229,9 @@ test('public when used: a helper goes public only once a solved target of its au
   const { checkOptions, Community } = await import('../src/lean/community.ts');
   assert.ok(checkOptions({ ...base, rules: 'traditional', publishing: 'used' }).some((p) => /publishing 'used' goes with shared or OSO/.test(p)));
   assert.match(new Community(societyOptions('oso-0.2-used', base)).systemPrompt(0), /stays private to you until a posted target is proved with it/);
+  // Labs are told they see other labs' failed tries only when the list is actually shown (showFailures).
+  assert.doesNotMatch(new Community(societyOptions('oso-0.2-used', base)).systemPrompt(0), /failed tries/);
+  assert.match(new Community({ ...societyOptions('oso-0.2-used', base), showFailures: 5 }).systemPrompt(0), /You see every lab's failed tries/);
 });
 
 test('track record: solved targets and failed tries that called a result, directly or through others; nothing else counts', async () => {
@@ -293,4 +296,63 @@ test('track record society: rewards and publishing as OSO α 0.2; labs see the c
   assert.match(seen, /# (lab \d|yours, published) · used in \d+ solved targets?, \d+ failed tr(y|ies)/);
   assert.match(new Community(o).systemPrompt(0), /Track record: next to each public library result, how many solved targets and how many failed tries \(by any lab\) called it/);
   assert.doesNotMatch(new Community(societyOptions('oso-0.2', base)).systemPrompt(0), /Track record/);
+});
+
+test('board: the FOR line and what each lab sees next to an open target (other labs only, last rounds, no code)', async () => {
+  const { aimOf, boardLine, BOARD_ROUNDS } = await import('../src/lean/community.ts');
+  const targets = [{ publicId: 'T1' }, { publicId: 'T2' }];
+  assert.equal(aimOf(['ACTION: lemma\n```python\ndef f(x): return x\n```\nFOR: T2'], targets), 'T2');
+  assert.equal(aimOf(['ACTION: lemma\n```python\ndef f(x): return x\n```\n**FOR: t1**'], targets), 'T1');
+  // Not a posted target, or the word inside a sentence: no aim.
+  assert.equal(aimOf(['FOR: T9'], targets), undefined);
+  assert.equal(aimOf(['This helper is FOR: T1 and T2 together'], targets), undefined);
+  const acts = [
+    { round: 3, agent: 2, kind: 'target' as const, target: 'T1' },
+    { round: 7, agent: 2, kind: 'lemma' as const, aim: 'T1' },
+    { round: 8, agent: 4, kind: 'lemma' as const, aim: 'T1' },
+    { round: 8, agent: 0, kind: 'target' as const, target: 'T1' }, // the lab itself: not shown to it
+    { round: 9, agent: 5, kind: 'lemma' as const, aim: 'T2' },
+    { round: 10, agent: 6, kind: 'target' as const, target: 'T1' }, // this round: not yet seen
+  ];
+  assert.equal(boardLine(acts, 'T1', 0, 10), 'lab 3 tried it once and wrote 1 helper for it (rounds 3–7); lab 5 wrote 1 helper for it (round 8)');
+  assert.equal(boardLine(acts, 'T2', 5, 10), '');
+  // Work older than the window drops off.
+  assert.equal(boardLine(acts, 'T1', 0, 8 + BOARD_ROUNDS), 'lab 5 wrote 1 helper for it (round 8); lab 7 tried it once (round 10)');
+});
+
+test('board society: rewards and publishing as OSO α 0.2 public when used; labs see the board and one line on it', { skip: !sandbox, timeout: 180_000 }, async () => {
+  const { runCommunity, referenceAgent, Community, stats } = await import('../src/lean/community.ts');
+  const { societyOptions, osoParams, osoLabel } = await import('../src/lean/societies.ts');
+  const root = mkdtempSync(join(tmpdir(), 'oso-code-board-'));
+  const base = { domain: 'code', problems: 'tiny' as never, agents: ['a', 'b', 'c', 'd'], budget: 5, rounds: 12, repairs: 2, alpha: 1, mint: 0, knowledge: 'off' as const, split: 'lines-saved' as const, effort: 'medium' as const, rules: 'shared' as const };
+  const o = societyOptions('oso-0.2-used-board', base);
+  assert.equal(o.board, true);
+  assert.equal(o.publishing, 'used');
+  assert.equal(osoParams(o), 'public when used in a solved target · α 0.2 · m 0 · m_bit 0 · f 0 · board shown');
+  assert.match(osoLabel('OSO, α 0.2, public when used, board shown', o), /\(when used, α=0\.2, m=0, board shown\)$/);
+  let seen = '';
+  const runs = [];
+  for (const opts of [societyOptions('oso-0.2-used', base), o]) {
+    runs.push(await runCommunity(opts, (com, i) => {
+      const chat = referenceAgent(com, i);
+      return (...args: Parameters<typeof chat>) => {
+        const p = com.turnPrompt(i, (com.actions.at(-1)?.round ?? 0) + 1);
+        if (opts.board && /recent work by other labs/.test(p)) seen = p;
+        return chat(...args);
+      };
+    }, () => 0.01, `code-${opts.board ? 'board' : 'plain'}`, () => {}, root));
+  }
+  // The same targets and the same bounties paid; the board changes what labs see, not what they earn.
+  for (const r of runs) assert.deepEqual([...new Set(r.library.filter((e) => e.target).map((e) => e.target))].sort(), ['T1', 'T2', 'T3', 'T4']);
+  assert.equal(Math.round(runs[0].earnings.reduce((a, b) => a + b, 0)), Math.round(runs[1].earnings.reduce((a, b) => a + b, 0)));
+  assert.ok(runs[1].actions.some((a) => a.aim), 'helpers marked with FOR lines are recorded');
+  assert.ok(!runs[0].actions.some((a) => a.aim), 'no aims without the board');
+  assert.match(seen, /T\d \(bounty [\d.]+, open; recent work by other labs: lab \d (tried it|wrote)/);
+  assert.match(new Community(o).systemPrompt(0), /Board: next to each open target, which other labs tried it or wrote helpers for it in the last 20 rounds/);
+  assert.doesNotMatch(new Community(societyOptions('oso-0.2-used', base)).systemPrompt(0), /Board:/);
+  // Read only where labs' text is written (target list, rules line), where a helper's FOR line is kept, and by the stand-in labs.
+  const src = readFileSync('src/lean/community.ts', 'utf8');
+  assert.equal([...src.matchAll(/\b(?:o|opts|this\.opts|com\.opts)\.board\b/g)].length, 5);
+  // Duplicate counts: same-round duplicates are a part of all duplicates.
+  for (const r of runs) { const s = stats(r); assert.ok(s.targetsDuplicateSameRound <= s.targetsDuplicate); assert.ok(s.helpersSameName >= 0 && s.helpersHiddenTwice >= 0 && s.duplicateCost >= 0); }
 });

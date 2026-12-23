@@ -10,3 +10,4 @@
 - [ ] No private files (`.env`, keys, `lean/runs/`, QR reference proofs or maps)
 - [ ] Changes how labs are prompted, checked or paid? Say whether old runs stay comparable
 - [ ] Results: reported the same way whichever setup they favour
+- [ ] Results: README's 'Results so far' and its Last updated date reflect them
