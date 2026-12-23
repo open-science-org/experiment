@@ -4,8 +4,26 @@
   "measure": "targetsSolved",
   "name": "targets solved of 40",
   "contrasts": [
-   { "label": "The publishing rule", "a": "shared-used", "b": "traditional" },
-   { "label": "Flow-back", "a": "oso-0.2-used", "b": "shared-used" }
+   {
+    "label": "Flow-back (public when used, α 0.2 minus α 1)",
+    "a": "oso-0.2-used",
+    "b": "shared-used"
+   },
+   {
+    "label": "When helpers go public, α 0.2 (when used minus at once)",
+    "a": "oso-0.2-used",
+    "b": "oso-0.2"
+   },
+   {
+    "label": "When helpers go public, α 1 (at once minus traditional)",
+    "a": "shared",
+    "b": "traditional"
+   },
+   {
+    "label": "Check, expected near 0 (public when used at α 1 minus traditional)",
+    "a": "shared-used",
+    "b": "traditional"
+   }
   ]
  }
 }
