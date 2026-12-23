@@ -16,6 +16,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { costOfLines, spentToTarget } from './funding-timing-measures.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'), RUNS = join(ROOT, 'lean', 'runs'), VOID = join(RUNS, 'void');
 const args = process.argv.slice(2);
@@ -31,7 +32,7 @@ const stub = flag('stub');
 if (!stub && ['problems', 'rounds', 'budget', 'name'].some(flag)) { console.error('--problems, --rounds, --budget and --name are for --stub only: the test is fixed in advance.'); process.exit(1); }
 const maxSpend = Number(value('max-spend', '195')), budget = Number(value('budget', '1'));
 if (!(maxSpend > 0) || !(budget > 0)) { console.error('--max-spend and --budget must be above 0.'); process.exit(1); }
-const name = value('name', stub ? 'stub-timing' : 'qrm3-timing-1'), LABS = 4, REPEATS = 5;
+const name = value('name', stub ? 'stub-timing' : 'qrm3-timing-1'), LABS = 4, REPEATS = 5, KTH = 12;
 // A run's most: its labs' budgets, and the library lookup the harness pays for (about 5 to 10% in nt3-haiku-1).
 const perRun = LABS * budget * 1.1;
 
@@ -67,10 +68,9 @@ interface Result { spent: number[]; stopped?: string; audit?: { ok: boolean }; a
 const read = (dir: string): Result | null => { try { return JSON.parse(readFileSync(join(dir, 'result.json'), 'utf8')) as Result; } catch { return null; } };
 const complete = (r: Result | null): r is Result => !!r && !r.stopped && r.audit?.ok !== false;
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
-/** What a run spent, the library lookup included, from its turns as they were written (so a run cut short counts too). */
-const costOf = (dir: string) => {
-  try { return sum(readFileSync(join(dir, 'actions.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => { const a = JSON.parse(l) as { cost?: number; coordCost?: number }; return (a.cost ?? 0) + (a.coordCost ?? 0); })); } catch { return 0; }
-};
+/** What a run spent, the library lookup included, from its turns as they were written (so a run cut short counts too).
+ *  A half-written line, from a run killed mid-write, is skipped; the rest still count. */
+const costOf = (dir: string) => { try { return costOfLines(readFileSync(join(dir, 'actions.jsonl'), 'utf8')); } catch { return 0; } };
 const ours = (dir: string) => (existsSync(dir) ? readdirSync(dir).filter((d) => d.startsWith(`${name}-r`)).map((d) => join(dir, d)).filter((d) => statSync(d).isDirectory()) : []);
 const spentSoFar = () => sum([...ours(RUNS), ...ours(VOID)].map(costOf));
 const doneRun = (key: string, rep: number) => complete(read(join(RUNS, runId(key, rep))));
@@ -98,6 +98,19 @@ function report() {
     console.log(`    timing (all at the start minus released each round, both f 0): ${gap(start, each)}`);
     console.log(`    earnings (f 0 minus f 0.5, both released each round): ${gap(each, follow)}`);
   }
+  // Money spent to reach the 12th target: the runs that got there, as a mean; the others are counted as not reached.
+  console.log(`Money spent to reach the ${KTH}th target (all labs, library lookup included; mean, 95% range):`);
+  for (const s of SETUPS) {
+    console.log(`  ${s.label}`);
+    for (const m of MONEY) {
+      const key = s.key + m.suffix, reps = Array.from({ length: REPEATS }, (_, i) => i + 1).filter((rep) => doneRun(key, rep));
+      const got = reps.map((rep) => spentToTarget(read(join(RUNS, runId(key, rep)))!.actions, KTH));
+      const reached = got.filter((x): x is number => x !== null), not = got.length - reached.length;
+      const money = (xs: number[]) => !xs.length ? 'none reached' : xs.length < 2 ? `$${xs[0].toFixed(2)} (one run)`
+        : `$${mean(xs).toFixed(2)} (95% range $${(mean(xs) - T[xs.length - 1] * Math.sqrt(variance(xs) / xs.length)).toFixed(2)} to $${(mean(xs) + T[xs.length - 1] * Math.sqrt(variance(xs) / xs.length)).toFixed(2)}; runs ${xs.map((x) => `$${x.toFixed(2)}`).join(', ')})`;
+      console.log(`    ${m.label}: ${!got.length ? 'no runs yet' : `${money(reached)}${not ? `; not reached in ${not} of ${got.length}` : ''}`}`);
+    }
+  }
 }
 if (flag('report')) { report(); process.exit(0); }
 
@@ -109,7 +122,12 @@ const allKeys = SETUPS.flatMap((s) => keysOf(s.key));
   if (r.status !== 0) bad.push((r.stderr || r.stdout).trim().slice(0, 900));
 }
 if (!stub) {
-  if (spawnSync('claude', ['--version']).status !== 0) bad.push('the `claude` command is missing: the labs run through your Claude Code login');
+  // `claude auth status` reads the local login (no model call, nothing spent) and says whether it is signed in.
+  const auth = spawnSync('claude', ['auth', 'status'], { encoding: 'utf8' });
+  let loggedIn = false;
+  try { loggedIn = auth.status === 0 && JSON.parse(auth.stdout).loggedIn === true; } catch { /* not JSON: not signed in */ }
+  if (auth.error) bad.push('the `claude` command is missing: the labs run through your Claude Code login');
+  else if (!loggedIn) bad.push('Claude Code is not logged in (`claude auth status`): run `claude auth login` first');
   if (spawnSync('git', ['status', '--porcelain', '--untracked-files=no', '--', 'src', 'lean', 'scripts'], { cwd: ROOT, encoding: 'utf8' }).stdout?.trim()) bad.push('src/, lean/ or scripts/ has uncommitted changes: commit them first, so every run uses one known version');
 }
 const next = BATCHES.findIndex((b) => !doneBatch(b));
