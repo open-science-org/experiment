@@ -1,81 +1,72 @@
-# Planned test: does the timing of money, or paying by earnings, hurt sharing?
+# Planned test: does the timing of money, or paying by earnings, change what sharing does?
 
-**Status: designed and approved 2026-12-23. No model run yet:** it needs a machine with the private QR reference proofs and a Claude Code login.
+**Status: designed, and approved by the owner on 2026-12-23 (about $180, stop at $195). Run id `qrm3-timing-1`. Not run yet.**
 
 ## The question
 
-With fixed budgets, the shared library proved 12.8 of 14 targets ([4ae](ai-agent-results.md)). When money followed earnings, it proved 6.4 ([4ac](ai-agent-results.md)). Two things changed between those runs:
+With fixed budgets, sharing at once proved 12.8 of 14 targets ([4ae](ai-agent-results.md)). When money followed earnings, it proved 6.4 ([4ac](ai-agent-results.md)). Two things changed between those runs:
 
 1. **Timing:** money came a little each round, not all at the start.
 2. **Earnings:** half of each round's money went to the labs that had earned most recently.
 
-No run separates them. The missing case is equal money, released each round: `--follow 0`.
+No run separates them. The missing case is the same money, released each round and split equally (f 0).
 
 ## The setups
 
-Shared library only (public at once, α 1, m 0, m_bit 0). It carries most of the reversal: it lost 6.4 targets between the two funding rules, traditional lost 1.2. One arm for each funding rule:
+Three setups, each under three money rules: 9 setups in all. m 0 and m_bit 0 in every one.
 
-| Arm | Money | Option |
-| --- | --- | --- |
-| **Fixed** | each lab's $1 at the start | no `--follow` |
-| **Equal each round** | the same $4, released over 300 rounds, split equally | `--follow 0` |
-| **By earnings** | the same release, half of it by recent earnings | `--follow 0.5` |
+| Setup | Public when | α | f 0, all at the start | f 0, released each round | f 0.5, released each round |
+| --- | --- | --- | --- | --- | --- |
+| Traditional (baseline) | a target is proved | 1 | `traditional` | `traditional-each` | `traditional-follow` |
+| Sharing only | at once | 1 | `shared` | `shared-each` | `shared-follow` |
+| OSO α 0.2 | at once | 0.2 | `oso-0.2` | `oso-0.2-each` | `oso-0.2-follow` |
 
-Everything else is as in 4ac: `--problems qrm3`, four Claude Haiku labs, 300 rounds, whole turns, stuck note on, `--lookup no`, `--budget-turns no`. Run all three arms afresh and side by side: the harness has changed since 4ac, and the provider may have changed the model.
+- **f 0, all at the start:** each lab's $1 from round 1 (as 4ae).
+- **f 0, released each round:** the same $4 released over the 300 rounds, split equally.
+- **f 0.5, released each round:** the same release, half of it by recent earnings (as 4ac).
+
+Everything else: `--problems qrm3` (13 milestones and the theorem, 14 targets), four Claude Haiku labs, $1 a lab, 300 rounds, labs may not stop, and today's harness with its defaults, `--lookup yes` (the harness looks the library up for the labs).
+
+**This loses the direct link to 4ac and 4ae.** Those runs used the old harness (`--lookup no`), under which sharing labs lost 9 to 29% of their turns to lemmas already in the library ([section 5](ai-agent-results.md#turns-lost-to-lemmas-already-in-the-library-looked-at-2026-12-06)). That fault may be part of why sharing did badly in 4ac. So these runs answer the question for today's harness; they do not explain the 4ac numbers, and they are not pooled with them.
 
 ## Runs and cost
 
-8 runs per arm, 24 in all, at $4 of work each: **$96 at list price**, plus any searches the harness pays for. Only the equal arm at 8 runs would cost $32, but would be compared with runs from three weeks earlier.
-
-Chance that each comparison comes out clear (95% range, with the repository's usual rule: Student's t on one less than the runs per arm), from simulated runs with the spread seen in 4ac and 4ae. The middle row assumes the equal arm varies as much as 4ac did.
-
-| If the truth is | Equal arm proves | Timing clear, 5 runs | Timing clear, 8 runs | Earnings clear, 5 runs | Earnings clear, 8 runs |
-| --- | --- | --- | --- | --- | --- |
-| Only earnings matter | 12.8 | no effect to find | no effect to find | 100% | 100% |
-| Half each | 9.7 | 74% | 97% | 53% | 86% |
-| Only timing matters | 6.4 | 100% | 100% | no effect to find | no effect to find |
-
-Five runs would be too few if the two causes share the blame.
+5 runs per setup, 45 in all, at $4 of work each: **about $180 at list price**, plus the library lookup the harness pays for. The script stops before a batch that could pass **$195**, cut runs included.
 
 ## Fixed in advance
 
-- **Main measure:** targets proved of 14 at the end of a run.
-- **Two comparisons:** timing = fixed minus equal; earnings = equal minus by earnings. Report both with 95% ranges, whatever they show. Clear means the range excludes zero.
-- **Reading:**
-
-| Timing | Earnings | Then |
-| --- | --- | --- |
-| clear | not clear | Slow release does the harm. Give labs enough money to work with before testing rules for who gets it. |
-| not clear | clear | Paying by earnings does the harm. Test a smaller share, or a different measure of merit. |
-| clear | clear | Both do harm. Compare the sizes. |
-| not clear | not clear | The gap did not repeat, or 8 runs were too few. Do not claim either cause. |
-
-- **"Not clear" is not "no effect".** Report the range.
-- **Also reported, not used to decide:** share of turns on targets, turns lost to lemmas already in the library, turns waited for money, the best-paid lab's share, work to the 12th target.
-- **Validity:** no turn cut short by funding, payout audits balance, no usage-limit errors. A run with a harness fault is rerun; no run is dropped for its result.
+- **Main measure:** targets proved of 14 at the end of a run. Reported as means with 95% ranges (Student's t, 4 degrees of freedom), for all 9 setups.
+- **Two gaps, in each of the three setups:** timing = all at the start minus released each round (both f 0); earnings = f 0 minus f 0.5 (both released each round). Each reported as a mean gap with its 95% range, whatever it shows. No p-values, and no rule that turns a range into a yes or no.
+- **Also reported:** share of turns on targets, turns lost to lemmas already in the library, turns waited for money, the best-paid lab's share, and work to the 12th target.
+- **Validity:** no turn cut short by funding, payout audits balance, no usage-limit errors in a counted run. A run with a harness fault is rerun; no run is dropped for its result.
 
 ## Running it
 
-On the machine that ran 4ac, with Lean built:
+The runs share the owner's 5-hour Claude limit, so they go in batches of one window each. A setup's three money rules always run together, so they meet the same window and model. One whole repeat (9 runs, $36) at once is more than a window has held, so each batch is 6 runs ($24) at most:
+
+| Batch | Runs |
+| --- | --- |
+| 1 | traditional, all three money rules, repeats 1 and 2 |
+| 2 | sharing only, the same |
+| 3 | OSO α 0.2, the same |
+| 4 to 6 | the same three, repeats 3 and 4 |
+| 7 | traditional and sharing only, repeat 5 |
+| 8 | OSO α 0.2, repeat 5 (3 runs) |
 
 ```sh
-node scripts/funding-timing.ts            # checks everything, spends nothing
-node scripts/funding-timing.ts --go       # runs what is still to do
-node scripts/funding-timing.ts --report   # progress, and the two comparisons once all repeats are complete
+node scripts/funding-timing.ts            # checks everything and shows the plan, spends nothing
+node scripts/funding-timing.ts --go       # runs the next batch
+node scripts/funding-timing.ts --report   # means with 95% ranges, from the runs done so far
 ```
 
-- **Side by side:** each repeat runs the three arms at once, then the next repeat starts.
-- **Usage limits:** a run with money released each round cannot be carried on. If any arm is cut short, the script stops. Start it again after the reset: it moves that whole repeat to `lean/runs/void/` and runs it again in all three arms, whatever its scores were. Finished repeats are kept.
-- **Spending cap:** $110 by default (`--max-spend`), void runs included. It stops before a repeat that could pass the cap.
-- **Before it starts** it checks for uncommitted code, a missing login or library, and options that differ from the runs of 4ac when those are on the machine.
-- **Live page:** off by default. `--live yes` streams to the public page.
+- **Usage limits:** a run cut by the limit is moved to `lean/runs/void/` (never deleted) and run again from the start in the next window; the other runs of the batch are kept. A run whose money comes each round cannot be carried on, and the fixed-budget runs are treated the same way.
+- **Before it starts** it checks for uncommitted code, a missing login or library, and that every earlier batch of the same setups is complete.
+- **Live page:** on.
 
-**Checked without a model:** with the money rule's own code, four labs, $1 each and 300 rounds, `follow 0` gave each lab exactly $1 even when only one had earned. `follow 0.5` gave that lab $2.50 and the others $0.50.
-
-The script itself was tested end to end with the stand-in labs on the main problem set: a full pass, a repeat cut short, starting again, and the cap. Those runs say nothing about the question.
+**Checked without a model:** with the money rule's own code, four labs, $1 each and 300 rounds, f 0 released each round gave each lab exactly $1 even when only one had earned; f 0.5 gave that lab $2.50 and the others $0.50. The script was tested end to end with the stand-in labs on the main problem set: a full pass, a run cut by a usage limit and run again, and the cap. Those runs say nothing about the question.
 
 ## What it will not show
 
-- Whether the same holds for traditional or OSO. If timing is the cause, add both under `--follow 0` next.
-- Whether labs understand the funding rule: the prompt states it, and the equal arm also sees the money due next round.
-- Anything about people. This is one model on one set of targets, where the fixed arm is near the maximum, so harm shows more easily than gain.
+- What caused the drop in 4ac: the harness has changed since (see above).
+- Whether labs understand the funding rule: the prompt states it, and labs paid each round also see the money due next round.
+- Anything about people. This is one model on one set of targets, where fixed budgets are near the maximum, so harm shows more easily than gain.
