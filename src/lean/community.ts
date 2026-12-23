@@ -129,8 +129,9 @@ export interface CommunityOptions {
    *  lemma stays private until its author proves a target that rests on it; targets are always published), or 'used'
    *  (2026-12-18, with shared or OSO rules): a helper is public only once it has been used in a solved target, that
    *  is, when its author proves a target that rests on it; until then only its author sees it. Everything else
-   *  (bounties, flow-back, seeing other labs' failed tries) follows the rules. With α 1 this is traditional's
-   *  publishing rule; what differs from traditional is that labs see every lab's failed tries. */
+   *  (bounties, flow-back) follows the rules. With α 1 this is traditional's publishing rule, so a 'used' setup
+   *  differs from traditional only in α (and, with showFailures, in seeing every lab's failed tries). Before
+   *  2026-12-23 the prompt said labs see every lab's failed tries even when showFailures was off. */
   publishing?: 'rules' | 'choose' | 'used';
   /** The track record (2026-12-20): next to each public library result labs see how many solved targets, and how
    *  many failed tries by any lab, called it, directly or through other library results (trackRecord). The same
@@ -571,7 +572,7 @@ export class Community {
     // where their rules do (runs before 2026-11-07 used freer wording per setup; see docs/lean-experiment.md).
     const name = o.publishing === 'choose' ? 'labs choose what to publish' : o.publishing === 'used' ? (o.rules === 'oso' ? 'OSO rules, public when used' : 'public when used') : { independent: o.agents.length === 1 ? 'one lab' : 'independent labs', planner: 'with a planner', shared: 'shared library', traditional: 'traditional rules', oso: 'OSO rules' }[o.rules];
     const seeing = o.publishing === 'used'
-      ? 'A lemma you prove stays private to you until a posted target is proved with it: when you prove a posted target, it is published together with every lemma of yours it rests on, and then every lab can build on them. Until then other labs cannot see or use your lemmas, and you cannot see theirs. You see every lab\'s failed tries.'
+      ? 'A lemma you prove stays private to you until a posted target is proved with it: when you prove a posted target, it is published together with every lemma of yours it rests on, and then every lab can build on them. Until then other labs cannot see or use your lemmas, and you cannot see theirs.' + (o.showFailures ? ' You see every lab\'s failed tries.' : '')
       : o.publishing === 'choose'
       ? 'You choose, for each lemma you prove, whether to publish it now: then every lab can see it and build on it. Or keep it private: only you can see and use it. A kept lemma is published when you prove a posted target that rests on it; if you never do, it is never published and earns nothing. Publishing a lemma also publishes your kept lemmas it rests on. Targets are always published. When you prove a lemma, end your reply with a line that says only PUBLISH: yes, or only PUBLISH: no.'
       : o.rules === 'independent'
