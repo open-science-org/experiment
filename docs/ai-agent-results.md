@@ -932,16 +932,19 @@ A use counts when the code calls the helper, directly or through other library h
 | Traditional | when a target is proved | 1 | 0 | 0 | 0.5 |
 | Sharing only | at once | 1 | 0 | 0 | 0.5 |
 | OSO α 0.2 | at once | 0.2 | 0 | 0 | 0.5 |
-| Public when used (new: the missing control) | when used in a solved target | 1 | 0 | 0 | 0.5 |
+| Public when used, α 1 (new) | when used in a solved target | 1 | 0 | 0 | 0.5 |
 | OSO α 0.2, public when used | when used in a solved target | 0.2 | 0 | 0 | 0.5 |
 
 - **Runs:** 5 per setup, 25 in all. One repeat (5 runs, one per setup) at a time, each in a fresh Claude 5-hour window. A repeat cut short by the usage limit cannot be carried on (money follows earnings), so it is run again from the start in the next window; the cut runs are kept apart and not counted.
 - **Measure:** targets solved of 40, each setup's mean with its 95% range (Student t, df 4). No p-values.
 - **Main comparisons**, each a difference of means with its 95% range:
-  1. **The publishing rule:** public when used minus traditional (both α 1; only when helpers go public differs).
-  2. **Flow-back:** OSO α 0.2 public when used minus public when used (both public when used; only α differs).
+  1. **Flow-back:** OSO α 0.2 public when used minus public when used at α 1 (both public when used; only α differs).
+  2. **When helpers go public, at α 0.2:** OSO α 0.2 public when used minus OSO α 0.2 (public at once).
+  3. **When helpers go public, at α 1:** sharing only (public at once) minus traditional.
+  4. **A check, expected near 0:** public when used at α 1 minus traditional.
+- **Correction, 2026-12-23, after repeat 1 of 5 and before the rest; setups, runs and measure unchanged.** The plan first called comparison 4 "the publishing rule". It is not: at α 1, public when used publishes exactly as traditional does (a helper goes public when its author solves a target with it, `src/lean/community.ts`), and both keep the whole bounty, so the two setups differ only in a few words of the prompt. Comparison 4 is therefore a check that near-identical setups give the same result, and comparisons 2 and 3, from setups already in this run, are the publishing-rule tests. Found in a Codex review of the plan.
 - **Described only, not tested:** the other setups' means; strong labs' share of earnings; helpers made public and how often each is used in solved targets; the share of tries using another lab's helpers that fail.
-- **Money:** about $150 at the reference price; all runs stop if the total passes $165.
+- **Money:** about $150 at the reference price; all runs stop if the total passes $175 (raised from $165 by the user on 2026-12-23).
 
 ## 4ao. Coding, sheet set (spreadsheet engine, 97 targets): Sonnet and Haiku labs, four setups (one run each, 2026-12-22 to 23)
 

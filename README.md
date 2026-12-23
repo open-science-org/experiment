@@ -33,7 +33,7 @@ Labs of two strengths: strong (more effort and repairs) and weak. Money follows 
 
 **5. Earlier Lean runs: no clear gain from flow-back on top of sharing.** OSO α 0.2 got +0.4 targets a run against sharing only over 20 runs each (95% range −0.1 to +0.9); labs published nearly every lemma whatever α was.
 
-**Next:** a confirmation run with 5 runs per setup that adds the missing control (public when used · α 1), to tell whether the gain comes from flow-back or from when helpers go public.
+**Next:** a confirmation run with 5 runs per setup (running since 2026-12-23, [section 4an](docs/ai-agent-results.md)). It adds public when used at α 1, which publishes as traditional does, so the gap between it and OSO α 0.2 public when used measures flow-back; OSO α 0.2 public when used against OSO α 0.2 measures when helpers go public.
 
 ### Simulations (model version 6, October 2026)
 
