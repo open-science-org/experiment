@@ -2,7 +2,7 @@
 
 **For the same money, does research get further when ideas are shared at once and credit flows back to what they built on (OSO), than under traditional rules?**
 
-**Last updated:** 2026-12-23 (latest: sql70, five setups, and the corrected reading of public when used)
+**Last updated:** 2026-12-23 (latest: the hard sheet set, 97 targets, with Sonnet and Haiku labs)
 
 Two ways to test it, with the same design:
 - **Simulation:** made-up idea graphs, simple formula agents, thousands of runs in minutes.
@@ -14,7 +14,7 @@ Traditional research is one setting of OSO's rules (α = 1, β = 0), so one mode
 
 Two kinds of results: runs with real AI models, where every answer is checked by a computer (hidden tests for code, Lean for proofs), and simulations with guessed settings. A setup is given by its settings in brackets: when a result goes public · **α**, the share of incoming reward a result keeps (1 = nothing flows back to the work it built on) · **m** and **m_bit**, rewards for a new result (0 here) · **f**, the share of money that follows earnings. All of it is in [Findings](docs/findings.md) and [the full write-ups](docs/ai-agent-results.md), and in the app under Runs → Results.
 
-### Real AI models (Claude Haiku labs, December 2026)
+### Real AI models (Claude Haiku labs, and Claude Sonnet in one run, December 2026)
 
 Labs of two strengths: strong (more effort and repairs) and weak. Money follows earnings in 4 releases (f 0.5).
 
@@ -29,7 +29,9 @@ Labs of two strengths: strong (more effort and repairs) and weak. Money follows 
 
 **3. Proofs in Lean, number theory: every setup at the ceiling; sharing at once cheapest** ([4al](docs/ai-agent-results.md#4al-lean-number-theory-set-strong-and-weak-labs-money-follows-earnings-one-run-each-2026-12-22); one run each). 4 labs, 23 targets. Every setup proved all 23. Money to get there, of $4: traditional $2.88, sharing only $1.68, OSO α 0.2 $1.53, OSO α 0.2 public when used $2.51.
 
-**4. Earlier Lean runs: no clear gain from flow-back on top of sharing.** OSO α 0.2 got +0.4 targets a run against sharing only over 20 runs each (95% range −0.1 to +0.9); labs published nearly every lemma whatever α was.
+**4. Writing code, a harder set: every setup solved few targets** ([4ao](docs/ai-agent-results.md#4ao-coding-sheet-set-spreadsheet-engine-97-targets-sonnet-and-haiku-labs-four-setups-one-run-each-2026-12-22-to-23); one run each). 8 labs (2 strong on Claude Sonnet, 6 weak on Claude Haiku) build a small spreadsheet engine, 97 targets. Targets solved: traditional 5, sharing only 13, OSO α 0.2 9, OSO α 0.2 public when used 7. The set may be too hard for these labs: they got stuck on the first layer (the formula tokenizer) and never built the parser most targets rest on. No verdict.
+
+**5. Earlier Lean runs: no clear gain from flow-back on top of sharing.** OSO α 0.2 got +0.4 targets a run against sharing only over 20 runs each (95% range −0.1 to +0.9); labs published nearly every lemma whatever α was.
 
 **Next:** a confirmation run with 5 runs per setup that adds the missing control (public when used · α 1), to tell whether the gain comes from flow-back or from when helpers go public.
 
