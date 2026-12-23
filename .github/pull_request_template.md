@@ -2,7 +2,7 @@
 
 **What and why:**
 
-**Kind:** code · subject · experiment design · results · docs · site rebuild
+**Kind:** code · subject · experiment design · results · research record (question, result, check or claim) · docs · site rebuild
 
 **Checks:**
 - [ ] `npm run check` and `npm test` pass
@@ -10,4 +10,5 @@
 - [ ] No private files (`.env`, keys, `lean/runs/`, QR reference proofs or maps)
 - [ ] Changes how labs are prompted, checked or paid? Say whether old runs stay comparable
 - [ ] Results: reported the same way whichever setup they favour
+- [ ] Research record: `by` is the account opening this pull request; a check lists the numbers it recomputed
 - [ ] Results: README's 'Results so far' and its Last updated date reflect them

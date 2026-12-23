@@ -1,0 +1,8 @@
+# Changes to these files need the approval of the account named, once "Require review from Code Owners" is on
+# for master (Settings > Branches). They are the rules that decide who earns points for research
+# (research/README.md), and the check that a record is its author's own.
+/scripts/research.ts        @himalayajung
+/research/README.md         @himalayajung
+/test/research.test.ts      @himalayajung
+/.github/workflows/ci.yml   @himalayajung
+/.github/CODEOWNERS         @himalayajung
