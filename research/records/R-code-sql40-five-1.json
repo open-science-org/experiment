@@ -1,7 +1,7 @@
 {
  "kind": "result",
  "by": "himalayajung",
- "at": "2026-12-21",
+ "at": "2026-12-23",
  "question": "Q-sql40-public-when-used-first-look",
  "where": "results/community/code-sql40-five-1 (docs/ai-agent-results.md, section 4ak)",
  "claim": "Two runs per setup. Targets of 40: traditional 14 and 28, sharing only 20 and 23, OSO α 0.2 7 and 18, OSO α 0.2 public when used 40 and 39, OSO α 0.2 with the record shown 9 and 8.",

@@ -29,7 +29,9 @@ Copy an existing file in `records/` to start. A test (`test/research.test.ts`) r
 6. **A contested result stays listed and is paid nothing.** Its author, or anyone, can post a corrected result that builds on the original and on the check that found the fault; when that is verified, value flows back to both.
 7. **Claim a result before you check it.** A claim holds the result for you for 7 days: nobody else's check or claim of it is accepted in that time, so two people do not do the same check for one payment. It ends when you post your check or when the 7 days run out, and you cannot claim the same result twice. A claim earns nothing itself. Its pull request is one small file, so it can merge at once.
 
-A result's status follows each account's latest check: any contested verdict still standing makes it contested.
+A result's status follows each account's latest check, one vote per account: it is contested while as many accounts contest it as verify it. So a single contest stops payment, and the next account's check settles it: a third account that verifies makes the result verified again; a second contest keeps it contested. A contested check must show a number that did not reproduce, or say in its note what is wrong.
+
+**Dates.** `at` is the day the record is added. CI refuses a record whose date is more than a day from the day it runs, since `at` decides who came first.
 
 ## What protects the rules
 
