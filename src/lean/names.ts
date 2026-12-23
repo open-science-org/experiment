@@ -2,6 +2,7 @@
 // An experiment without a name here shows its id; ids starting with "stub" are pipeline tests with stand-in agents.
 
 export const EXPERIMENT_NAMES: Record<string, string> = {
+  'code-sql40-confirm-1': "SQL database in layers, medium size (40 targets), confirmation of code-sql40-five-1 with the design fixed in advance: traditional, shared library, OSO α 0.2, public when used (α 1), OSO α 0.2 public when used; 2 strong and 6 weak Claude Haiku labs, $0.75 a lab, f 0.5 in 4 epochs; 5 runs per setup, one repeat a window (Dec 23 to 24)",
   'code-sql70-haiku-1': "SQL database in layers, large size (70 targets), strong and weak labs, money follows earnings, five setups: traditional, shared library, OSO α 0.2, OSO α 0.2 public when used, the same with the board shown; 2 strong and 6 weak Claude Haiku labs, $1.50 a lab, f 0.5 in 4 epochs; one run each (Dec 21 to 22)",
   'nt3-haiku-1': "Number theory, chapters 1 to 3 (23 targets), Lean, four setups: traditional, shared library, OSO α 0.2, OSO α 0.2 public when used; 2 strong and 2 weak Claude Haiku labs, $1 a lab, f 0.5 in 4 epochs; one run each (Dec 22)",
   'nt3-ds-1': "Not run (fault: the OpenRouter key had expired; stopped at once, nothing spent): number theory, chapters 1 to 3, on DeepSeek (Dec 21)",
@@ -74,6 +75,7 @@ export const EXPERIMENT_NAMES: Record<string, string> = {
 /** The question each experiment asks, in plain words: one piece of OSO's central question (which organizational
  *  structure gets the most out of a group). The letter is the core experiment it belongs to (A scaling, B incentives). */
 export const EXPERIMENT_QUESTIONS: Record<string, string> = {
+  'code-sql40-confirm-1': "The same labs, money and set as code-sql40-five-1, 5 runs per setup. Does public when used beat traditional at the same α 1 (the publishing rule), and does flow-back (α 0.2) add to public when used? Measure fixed in advance: targets solved of 40.",
   'code-sql70-haiku-1': "On the larger sql set, with strong and weak labs and money that follows earnings, which setup solves the most targets: traditional, sharing at once, flow-back (OSO α 0.2), keeping a helper private until a solved target uses it, or that with a board of who is working on what?",
   'nt3-haiku-1': "On the number theory set in Lean, with strong and weak labs and money that follows earnings, does sharing at once, flow-back (OSO α 0.2), or keeping a lemma private until a solved target uses it, prove more targets for the money than traditional publishing?",
   'code-sql40-five-1': "The same labs and money as code-sql40-haiku-3, with two new OSO α 0.2 setups. Does keeping helpers private until a solved target uses them, or showing each helper's track record (solved targets and failed tries that called it), help labs pick good helpers and solve more targets?",
