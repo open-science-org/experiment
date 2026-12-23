@@ -2,6 +2,8 @@
 
 **For the same money, does research get further when ideas are shared at once and credit flows back to what they built on (OSO), than under traditional rules?**
 
+**Last updated:** 2026-12-23 (latest: sql70, five setups, and the corrected reading of public when used)
+
 Two ways to test it, with the same design:
 - **Simulation:** made-up idea graphs, simple formula agents, thousands of runs in minutes.
 - **AI models:** real models do checked work together: they prove Lean theorems (Lean checks every proof), write Python functions (hidden tests check them), or fix real GitHub issues ([SWE-bench](domains/swebench/README.md)). Any subject whose work a program can check can be added as a folder, with no change to the harness: [docs/new-domain.md](docs/new-domain.md).
