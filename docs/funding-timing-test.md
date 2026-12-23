@@ -37,8 +37,8 @@ Everything else: `--problems qrm3` (13 milestones and the theorem, 14 targets), 
 
 - **Main measure:** targets proved of 14 at the end of a run. Reported as means with 95% ranges (Student's t, 4 degrees of freedom), for all 9 setups.
 - **Two gaps, in each of the three setups:** timing = all at the start minus released each round (both f 0); earnings = f 0 minus f 0.5 (both released each round). Each reported as a mean gap with its 95% range, whatever it shows. No p-values, and no rule that turns a range into a yes or no.
-- **Also reported:** share of turns on targets, turns lost to lemmas already in the library, turns waited for money, the best-paid lab's share, and work to the 12th target.
-- **Validity:** no turn cut short by funding, payout audits balance, no usage-limit errors in a counted run. A run with a harness fault is rerun; no run is dropped for its result.
+- **Also reported:** share of turns on targets, turns lost to lemmas already in the library, turns waited for money, the best-paid lab's share, and money spent to reach the 12th target (all labs, library lookup included; `--report` prints it, with the runs that never got there counted as not reached).
+- **Validity:** payout audits balance, and no counted run was stopped by the usage limit or a harness fault; the script checks both. A lab's last turn may end because its money ran out: with fixed budgets and labs that may not stop, that is how a run normally ends, not a fault. A run with a harness fault is rerun; no run is dropped for its result.
 
 ## What the simulation predicts (free, before any run)
 
@@ -72,7 +72,7 @@ node scripts/funding-timing.ts --report   # means with 95% ranges, from the runs
 ```
 
 - **Usage limits:** a run cut by the limit is moved to `lean/runs/void/` (never deleted) and run again from the start in the next window; the other runs of the batch are kept. A run whose money comes each round cannot be carried on, and the fixed-budget runs are treated the same way.
-- **Before it starts** it checks for uncommitted code, a missing login or library, and that every earlier batch of the same setups is complete.
+- **Before it starts** it checks for uncommitted code, a missing or signed-out Claude Code login (`claude auth status`, which costs nothing) or library, and that every earlier batch of the same setups is complete.
 - **Live page:** on.
 
 **Checked without a model:** with the money rule's own code, four labs, $1 each and 300 rounds, f 0 released each round gave each lab exactly $1 even when only one had earned; f 0.5 gave that lab $2.50 and the others $0.50. The script was tested end to end with the stand-in labs on the main problem set: a full pass, a run cut by a usage limit and run again, and the cap. Those runs say nothing about the question.
