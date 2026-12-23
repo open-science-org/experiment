@@ -197,13 +197,17 @@ export function writeSocieties(id: string, runs: SocietyRun[], k: number, note =
   const priced = runs.every((r) => charged(r.result)) ? 'as charged' : 'at list prices';
   const local = runs.some((r) => r.result.opts.agents.some((m) => m.startsWith('local:')));
 
+  // Every setup named with its OSO parameters in brackets, traditional and the shared library as well as OSO:
+  // "Shared library (public at once · α 1 · m 0 · m_bit 0 · f 0.5 · money in 4 epochs)".
+  const optsOf = (key: string) => runs.find((r) => r.key === key)!.result.opts;
+  const full = (key: string) => `${SOCIETIES[key].name} (${osoParams(optsOf(key))})`;
   // The graph: mean counted targets solved against money spent, on a grid of 60 points.
   const grid = Array.from({ length: 61 }, (_, n) => (total * n) / 60);
   const series = keys.map((key) => {
     const curves = runs.filter((r) => r.key === key).map((r) => progress(r.result));
     // Each run faint behind the mean, so the spread shows; a run's line ends at the money it spent.
     const own = curves.map((c) => grid.filter((x) => x <= c.at(-1)![0] + total / 60).map((x) => [x, solvedAt(c, x)] as [number, number]));
-    return { name: SOCIETIES[key].name, slot: SOCIETIES[key].slot, colour: SOCIETIES[key].colour, dash: SOCIETIES[key].dash, runs: curves.length > 1 ? own : undefined, points: grid.map((x) => [x, mean(curves.map((c) => solvedAt(c, x)))] as [number, number]) };
+    return { name: osoLabel(SOCIETIES[key].name, optsOf(key)), slot: SOCIETIES[key].slot, colour: SOCIETIES[key].colour, dash: SOCIETIES[key].dash, runs: curves.length > 1 ? own : undefined, points: grid.map((x) => [x, mean(curves.map((c) => solvedAt(c, x)))] as [number, number]) };
   });
   const yMax = Math.max(1, counted.length);
   writeFileSync(join(dir, 'figures', 'progress.svg'), lineChart({
@@ -231,8 +235,7 @@ export function writeSocieties(id: string, runs: SocietyRun[], k: number, note =
     return {
       key, got, share, money,
       row: {
-        society: SOCIETIES[key].name,
-        'OSO parameters': osoParams(rs[0].opts),
+        society: full(key),
         'targets proved': `${f2(mean(got))} ± ${f2(sd(got))} of ${nTargets}`,
         [moneyMeasure ? `median money to ${K} targets` : `money to ${K} targets`]: `${moneyMeasure ? medianText(money) : `$${f2(mean(to))}`} (${rs.filter((r) => spendTo(r, K) !== null).length} of ${rs.length} got there)`,
         spent: `$${f2(mean(st.map((x) => x.spent)))}`,
@@ -259,20 +262,20 @@ export function writeSocieties(id: string, runs: SocietyRun[], k: number, note =
   const baseOf = (r: (typeof rows)[number]) => (SOCIETIES[r.key].follow !== undefined ? rest.find((b) => SOCIETIES[b.key].rules === 'shared' && SOCIETIES[b.key].follow === SOCIETIES[r.key].follow) : undefined) ?? base;
   const verdict = (r: (typeof rows)[number]) => {
     const base = baseOf(r);
-    return `${SOCIETIES[r.key].name} proved ${range(r.got)} targets of ${nTargets} a run; ${SOCIETIES[base.key].name} ${range(base.got)}. Difference: ${diff(r.got, base.got)}.`;
+    return `${full(r.key)} proved ${range(r.got)} targets of ${nTargets} a run; ${full(base.key)} ${range(base.got)}. Difference: ${diff(r.got, base.got)}.`;
   };
   // Labs choosing what to publish (roadmap M3), with or without the knowledge reward: the main measure is the
   // share published at once, α 0.2 against α 1.
   const lo = rows.find((r) => /^choose-(off-)?0\.2$/.test(r.key)), hi = rows.find((r) => /^choose-(off-)?1$/.test(r.key));
   const chooseAnswer = lo && hi && lo.share.length && hi.share.length
-    ? `Lemmas published at once: ${rows.filter((r) => SOCIETIES[r.key].choose).map((r) => `${SOCIETIES[r.key].name} ${r.share.length ? range(r.share, pct) : '—'}`).join('; ')}. α 0.2 minus α 1: ${diff(lo.share, hi.share, pct)}.`
+    ? `Lemmas published at once: ${rows.filter((r) => SOCIETIES[r.key].choose).map((r) => `${full(r.key)} ${r.share.length ? range(r.share, pct) : '—'}`).join('; ')}. α 0.2 minus α 1: ${diff(lo.share, hi.share, pct)}.`
     : null;
   const osoRows = rows.filter((r) => r.key.startsWith('oso'));
   const moneyAnswer = moneyMeasure
-    ? `Median money, all labs together, to reach ${K} of the ${nTargets} targets: ${rows.map((r) => `${SOCIETIES[r.key].name} ${medianText(r.money)}`).join('; ')}.${osoRows.flatMap((x) => rest.map((b) => ` ${SOCIETIES[x.key].name} minus ${SOCIETIES[b.key].name}: ${medianDiff(x.money, b.money)}.`)).join('')}`
+    ? `Median money, all labs together, to reach ${K} of the ${nTargets} targets: ${rows.map((r) => `${full(r.key)} ${medianText(r.money)}`).join('; ')}.${osoRows.flatMap((x) => rest.map((b) => ` ${SOCIETIES[x.key].name} minus ${SOCIETIES[b.key].name}: ${medianDiff(x.money, b.money)}.`)).join('')}`
     : null;
   const best = [...rows].sort((a, b) => mean(b.got) - mean(a.got))[0];
-  const answer = chooseAnswer ? chooseAnswer : moneyAnswer ? moneyAnswer : !osoRows.length || !base ? `Most targets proved: ${SOCIETIES[best.key].name}, ${f2(mean(best.got))} of ${nTargets}.`
+  const answer = chooseAnswer ? chooseAnswer : moneyAnswer ? moneyAnswer : !osoRows.length || !base ? `Most targets proved: ${full(best.key)}, ${f2(mean(best.got))} of ${nTargets}.`
     : `${reps < 2 ? 'One run each, no verdict yet. ' : ''}${osoRows.map(verdict).join(' ')}`;
   // The comparisons fixed in advance, each with its 95% range (only those whose setups both ran).
   const contrasts = (effects?.contrasts ?? []).filter((x) => keys.includes(x.a) && keys.includes(x.b));
@@ -291,13 +294,13 @@ export function writeSocieties(id: string, runs: SocietyRun[], k: number, note =
     }) + '\n');
   }
   const o = [...runs].sort((a, b) => b.result.opts.agents.length - a.result.opts.agents.length)[0].result.opts;
-  const kindTable = byKindTable(keys.map((key) => ({ name: SOCIETIES[key].name, results: runs.filter((r) => r.key === key).map((r) => r.result) })));
+  const kindTable = byKindTable(keys.map((key) => ({ name: full(key), results: runs.filter((r) => r.key === key).map((r) => r.result) })));
   writeCard(dir, {
     id, kind: 'race', date: new Date().toISOString().slice(0, 10), title: experimentName(id) === id ? `Societies compared: targets proved for the money (${id})` : experimentName(id),
     ranAt: new Date(Math.min(Date.now(), ...runs.flatMap((r) => r.result.actions.map((a) => a.t)).filter(Boolean))).toISOString(),
     design: {
       question: moneyMeasure ? 'For the same agents and checker, how much money does each way of organizing the labs spend to reach the same number of targets?' : 'For the same agents, checker and money, does a community prove more targets when value flows back (OSO) than when results are only shared, or kept private until a target is proved?',
-      compare: keys.map((x) => SOCIETIES[x].name).join(', '),
+      compare: keys.map(full).join('; '),
       fixed: `the same ${o.agents.length} agents (the single agent: the first, with all the money), $${f2(total)} in all, Lean checks every proof`,
       measure: chooseAnswer ? 'the share of lemmas published at once (of those with a PUBLISH line), α 0.2 against α 1; targets proved beside it' : `${moneyMeasure ? `median money, all labs together, to reach ${K} of the ${nTargets} targets; ${K} is the highest count that more than half the runs of every setup reached; a run that never got there counts as not reached` : `targets proved by the end of a run, of ${nTargets}; money to reach ${k} targets is shown beside it`}`,
       better: moneyMeasure ? 'lower' : 'higher', runs: `${reps} run${reps > 1 ? 's' : ''} per setup, not paired`,
