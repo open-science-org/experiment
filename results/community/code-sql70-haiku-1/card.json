@@ -1,0 +1,83 @@
+{
+ "id": "code-sql70-haiku-1",
+ "kind": "race",
+ "date": "2026-12-23",
+ "title": "SQL database in layers, large size (70 targets), strong and weak labs, money follows earnings, five setups: traditional, shared library, OSO α 0.2, OSO α 0.2 public when used, the same with the board shown; 2 strong and 6 weak Claude Haiku labs, $1.50 a lab, f 0.5 in 4 epochs; one run each (Dec 21 to 22)",
+ "ranAt": "2026-12-21T20:04:28.320Z",
+ "design": {
+  "question": "For the same agents, checker and money, does a community prove more targets when value flows back (OSO) than when results are only shared, or kept private until a target is proved?",
+  "compare": "Traditional (public when a target is proved · α 1 · m 0 · m_bit 0 · f 0.5 · money in 4 epochs); Shared library (public at once · α 1 · m 0 · m_bit 0 · f 0.5 · money in 4 epochs); OSO, α 0.2 (public at once · α 0.2 · m 0 · m_bit 0 · f 0.5 · money in 4 epochs); OSO, α 0.2, public when used (public when used in a solved target · α 0.2 · m 0 · m_bit 0 · f 0.5 · money in 4 epochs); OSO, α 0.2, public when used, board shown (public when used in a solved target · α 0.2 · m 0 · m_bit 0 · f 0.5 · money in 4 epochs · board shown)",
+  "fixed": "the same 8 agents (the single agent: the first, with all the money), $12.00 in all, Lean checks every proof",
+  "measure": "targets proved by the end of a run, of 70; money to reach 2 targets is shown beside it",
+  "better": "higher",
+  "runs": "1 run per setup, not paired"
+ },
+ "answer": "One run each, no verdict yet. OSO, α 0.2 (public at once · α 0.2 · m 0 · m_bit 0 · f 0.5 · money in 4 epochs) proved 46.00 targets of 70 a run; Shared library (public at once · α 1 · m 0 · m_bit 0 · f 0.5 · money in 4 epochs) 47.00. Difference: -1.00. OSO, α 0.2, public when used (public when used in a solved target · α 0.2 · m 0 · m_bit 0 · f 0.5 · money in 4 epochs) proved 69.00 targets of 70 a run; Shared library (public at once · α 1 · m 0 · m_bit 0 · f 0.5 · money in 4 epochs) 47.00. Difference: 22.00. OSO, α 0.2, public when used, board shown (public when used in a solved target · α 0.2 · m 0 · m_bit 0 · f 0.5 · money in 4 epochs · board shown) proved 67.00 targets of 70 a run; Shared library (public at once · α 1 · m 0 · m_bit 0 · f 0.5 · money in 4 epochs) 47.00. Difference: 20.00.",
+ "table": [
+  {
+   "society": "Traditional (public when a target is proved · α 1 · m 0 · m_bit 0 · f 0.5 · money in 4 epochs)",
+   "targets proved": "58.00 ± 0.00 of 70",
+   "money to 2 targets": "$0.15 (1 of 1 got there)",
+   "spent": "$12.01",
+   "lemmas proved": "416.00",
+   "built on another lab": "118.00",
+   "lemmas proved twice": "0.00",
+   "targets proved twice": "65.00",
+   "helpers written twice (same name, another lab)": "81.00"
+  },
+  {
+   "society": "Shared library (public at once · α 1 · m 0 · m_bit 0 · f 0.5 · money in 4 epochs)",
+   "targets proved": "47.00 ± 0.00 of 70",
+   "money to 2 targets": "$0.12 (1 of 1 got there)",
+   "spent": "$12.00",
+   "lemmas proved": "245.00",
+   "built on another lab": "173.00",
+   "lemmas proved twice": "0.00",
+   "targets proved twice": "88.00",
+   "helpers written twice (same name, another lab)": "24.00"
+  },
+  {
+   "society": "OSO, α 0.2 (public at once · α 0.2 · m 0 · m_bit 0 · f 0.5 · money in 4 epochs)",
+   "targets proved": "46.00 ± 0.00 of 70",
+   "money to 2 targets": "$0.12 (1 of 1 got there)",
+   "spent": "$12.00",
+   "lemmas proved": "304.00",
+   "built on another lab": "206.00",
+   "lemmas proved twice": "0.00",
+   "targets proved twice": "88.00",
+   "helpers written twice (same name, another lab)": "13.00",
+   "turns lost to errors": "14.00"
+  },
+  {
+   "society": "OSO, α 0.2, public when used (public when used in a solved target · α 0.2 · m 0 · m_bit 0 · f 0.5 · money in 4 epochs)",
+   "targets proved": "69.00 ± 0.00 of 70",
+   "money to 2 targets": "$0.42 (1 of 1 got there)",
+   "spent": "$12.02",
+   "lemmas proved": "571.00",
+   "built on another lab": "159.00",
+   "lemmas proved twice": "0.00",
+   "targets proved twice": "43.00",
+   "helpers written twice (same name, another lab)": "109.00",
+   "turns lost to errors": "7.00"
+  },
+  {
+   "society": "OSO, α 0.2, public when used, board shown (public when used in a solved target · α 0.2 · m 0 · m_bit 0 · f 0.5 · money in 4 epochs · board shown)",
+   "targets proved": "67.00 ± 0.00 of 70",
+   "money to 2 targets": "$0.26 (1 of 1 got there)",
+   "spent": "$12.00",
+   "lemmas proved": "458.00",
+   "built on another lab": "147.00",
+   "lemmas proved twice": "0.00",
+   "targets proved twice": "58.00",
+   "helpers written twice (same name, another lab)": "85.00"
+  }
+ ],
+ "caveats": [
+  "Labs could not stop early: each worked until its money or the rounds ran out, so setups are compared at the same money spent.",
+  "Rewards differ from the current simulation model: code runs (since 2026-12-09): a function counts as used only if it ran while the work was checked, a wrapper passes its share to what it wraps, and a set may fold tiny functions into their users and pay every target the same bounty (code/README.md); the knowledge reward is off (the simulation pays 1 per new bit since v5): Lean has no agreed measure of a result's new knowledge yet, see docs/design.md; value flowing back is split by the lines each parent saves (its own proof's length in symbols), a stand-in for the work it saves (1/p) in the simulation; money follows earnings: the equal part of each epoch's money goes to the labs that have not passed, not to all labs as in the simulation; money in epochs: the same rule as the simulation's release 'epoch' (epochShares, src/engine/rules.ts), but a lab takes at most one turn a round, while a simulated agent spends all the money it has at once, so its attempts bunch at the start of each epoch; labs of different strength: a lab's strength here is its model, its reasoning effort and its repairs, and a stronger lab's turn costs more; in the simulation a weak lab's success chance on hidden lemmas is multiplied by one number (lemmaSkill, docs/equations.md section 4) and every attempt costs the same. Money and rewards follow the same rules on both sides; money follows earnings: since 2026-12-03 a lab finishes a turn it has started and may owe up to one turn's cost, then waits; in the simulation an agent makes only the attempts it can pay for.",
+  "Table values are mean ± standard deviation over runs. Above: means with 95% ranges (Student t), and differences between setups with their 95% ranges; runs are not paired."
+ ],
+ "cost": "$60.04 as charged",
+ "page": "results/community/code-sql70-haiku-1/summary.md",
+ "chart": "results/community/code-sql70-haiku-1/figures/progress.svg"
+}
