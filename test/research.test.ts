@@ -121,3 +121,39 @@ test('a dispute settles itself: one contest stops payment, a third account verif
   const bare = problems([q('Q-a'), r('R-a', 'alice', 'Q-a'), c('C-x', 'bob', 'R-a', 'contested')]);
   assert.match(bare.join('\n'), /must show a number that did not reproduce/);
 });
+
+test('the bounty goes to the result that became verified first, not the one checked first', () => {
+  // R-A is contested on Jan 2 and becomes verified only on Jan 5, when a second account verifies it; R-B is verified on Jan 3.
+  const contest = (id: string, by: string, of: string, at: string): Check => ({ ...c(id, by, of, 'contested', at), recomputed: [{ what: 'targets', reported: '40', got: '31' }] });
+  const recs: Rec[] = [q('Q-a'), r('R-A', 'alice', 'Q-a', [], '2026-01-01'), r('R-B', 'bob', 'Q-a', [], '2026-01-01'),
+    contest('C-A1', 'carol', 'R-A', '2026-01-02'), c('C-B', 'carol', 'R-B', 'verified', '2026-01-03'),
+    c('C-A2', 'dave', 'R-A', 'verified', '2026-01-04'), c('C-A3', 'erin', 'R-A', 'verified', '2026-01-05')];
+  assert.equal(statusOf(recs[1] as Result, recs), 'verified');
+  assert.equal(points(recs).answered['Q-a'], 'R-B');
+});
+
+test('buildsOn names only results and checks, and never loops back, even through records of the same day', () => {
+  const claimed = problems([q('Q-a'), r('R-a', 'alice', 'Q-a'), k('K-bob', 'bob', 'R-a', '2026-01-02'), r('R-b', 'bob', 'Q-a', ['K-bob'], '2026-01-03')]);
+  assert.match(claimed.join('\n'), /R-b: builds on K-bob, which is not a result or a check/);
+  const loop = problems([q('Q-a'), r('R-a', 'alice', 'Q-a', ['R-b']), r('R-b', 'bob', 'Q-a', ['R-a'])]);
+  assert.match(loop.join('\n'), /R-a: builds on itself through R-a -> R-b -> R-a/);
+  assert.match(problems([q('Q-a'), r('R-a', 'alice', 'Q-a', ['R-a'])]).join('\n'), /R-a: builds on itself/);
+  // A same-day chain with no loop is fine.
+  assert.deepEqual(problems([q('Q-a'), r('R-a', 'alice', 'Q-a'), r('R-b', 'bob', 'Q-a', ['R-a'])]), []);
+});
+
+test('a claimant\'s check does not free the hold for another account\'s check on the same day', () => {
+  const base: Rec[] = [q('Q-a'), r('R-a', 'alice', 'Q-a'), k('K-bob', 'bob', 'R-a', '2026-01-02')];
+  const recs = [...base, c('C-carol', 'carol', 'R-a', 'verified', '2026-01-03'), c('C-bob', 'bob', 'R-a', 'verified', '2026-01-03')];
+  assert.match(problems(recs).join('\n'), /C-carol: R-a is claimed by bob until 2026-01-09/);
+  // With full times on both, the order is known: carol after bob's check is accepted, carol before it is not.
+  const timed = (carol: string) => problems([...base, c('C-bob', 'bob', 'R-a', 'verified', '2026-01-03T10:00:00Z'), c('C-carol', 'carol', 'R-a', 'verified', carol)]);
+  assert.deepEqual(timed('2026-01-03T11:00:00Z'), []);
+  assert.match(timed('2026-01-03T09:00:00Z').join('\n'), /C-carol: R-a is claimed by bob/);
+  // A check before a claim on the same day, both timed, is accepted; dates only, it is refused.
+  const early = [q('Q-a'), r('R-a', 'alice', 'Q-a'), k('K-bob', 'bob', 'R-a', '2026-01-02T12:00:00Z')];
+  assert.deepEqual(problems([...early, c('C-carol', 'carol', 'R-a', 'verified', '2026-01-02T08:00:00Z')]), []);
+  assert.match(problems([...base, c('C-carol', 'carol', 'R-a', 'verified', '2026-01-02')]).join('\n'), /claimed by bob/);
+  // A check needs no claim.
+  assert.deepEqual(problems([q('Q-a'), r('R-a', 'alice', 'Q-a'), c('C-carol', 'carol', 'R-a')]), []);
+});
