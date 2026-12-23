@@ -371,8 +371,9 @@ export function writeIndex(dir: string) {
   return experiments;
 }
 
+// maxBuffer: `git show` of another experiment's page reads the whole page, and a five-setup run's is over 1 MB.
 const sh = (cmd: string, args: string[], cwd: string, timeout = 60_000) => new Promise<string>((ok, fail) =>
-  execFile(cmd, args, { cwd, timeout, killSignal: 'SIGKILL', encoding: 'utf8' }, (e, out, err) => (e ? fail(new Error(`${cmd} ${args.find((a, i) => !a.startsWith('-') && args[i - 1] !== '-c') ?? ''}: ${(err || e.message).trim().split('\n').at(-1)}`)) : ok(out))));
+  execFile(cmd, args, { cwd, timeout, killSignal: 'SIGKILL', encoding: 'utf8', maxBuffer: 256 << 20 }, (e, out, err) => (e ? fail(new Error(`${cmd} ${args.find((a, i) => !a.startsWith('-') && args[i - 1] !== '-c') ?? ''}: ${(err || e.message).trim().split('\n').at(-1)}`)) : ok(out))));
 const sleep = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 const alive = (pid: number) => { try { process.kill(pid, 0); return true; } catch (e) { return (e as NodeJS.ErrnoException).code === 'EPERM'; } };
 
