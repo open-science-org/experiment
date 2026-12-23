@@ -47,7 +47,7 @@ One word for each idea, used everywhere in this repository.
 - [The code at a glance](codebase.md): one diagram of the three parts (simulation, AI models on our Lean problems, harness check) and what they share.
 - [Code guide](simulator.md): where the model lives in the code, configuration, plugins and tests.
 - [The default settings](../config/scenarios/default.yaml), each with a comment.
-- [The Lean experiment](lean-experiment.md): the AI-model tests: the problems and how they were chosen, the agents, setups, prompts and measures. Results: [AI agents on the Lean problems](ai-agent-results.md).
+- [The Lean experiment](lean-experiment.md): the AI-model tests: the problems and how they were chosen, the agents, setups, prompts and measures. Results: [AI agents on the Lean problems](ai-agent-results.md). Planned next: [timing of money against paying by earnings](funding-timing-test.md).
 - [How a lab finds what is already proved](library-lookup.md): the harness looks the library up for the labs with no model call; why, how it is tested, and what a replay of real turns showed.
 - [A lab's own notebook](lab-notebook.md): each lab keeps notes for itself, written in its normal reply and given back every turn; who pays, the tests, and what a replay of real turns showed.
 - [The Lean problems](../lean/README.md): the problem set itself.
