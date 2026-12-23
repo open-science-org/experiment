@@ -78,6 +78,9 @@ test('the societies summary handles runs with no actions', () => {
   const empty = { opts: { ...base, counted: ['T1'] }, actions: [], library: [], earnings: [0, 0, 0, 0], spent: [0, 0, 0, 0] };
   const index = join(RESULTS_DIR, 'README.md'), kept = readFileSync(index, 'utf8'); // the card writer adds a line here
   const dir = writeSocieties(`test-empty-${process.pid}`, [{ key: 'oso', rep: 1, runId: 'x', result: empty }, { key: 'shared', rep: 1, runId: 'y', result: empty }], 1);
+  // Every setup, not only OSO, is named with its OSO parameters in brackets.
+  const summary = readFileSync(join(dir, 'summary.md'), 'utf8');
+  for (const key of ['oso', 'shared']) assert.ok(summary.includes(`| ${SOCIETIES[key].name} (public at once · α `), `${key} with its parameters`);
   renameSync(dir, join(tmpdir(), `oso-test-empty-${process.pid}`)); // keep results/ for real runs
   writeFileSync(index, kept);
 });
