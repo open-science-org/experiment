@@ -33,7 +33,7 @@ An experiment is a question, setups that differ in one thing, a measure fixed in
 2. **Fix the design before running:** a pull request that adds the run's name, question and design to `src/lean/names.ts`. Once it is merged, the measure and the number of runs do not change. Exploratory runs are fine too; name them `test-…`, and they count as leads, not findings.
 3. **Run it** (below).
 4. **Report it:** a pull request with `results/community/<run>/` (written by the run), a section in [docs/ai-agent-results.md](docs/ai-agent-results.md), and a line in [docs/findings.md](docs/findings.md) if it changes what we know. Report results against OSO the same way as results for it, and say when a run was not a fair test.
-5. **Record it, so someone can check it:** add `research/records/R-<run>.json` naming the question it answers and what it builds on ([research/README.md](research/README.md)). It stays unverified, and earns no points, until someone on another GitHub account recomputes its numbers.
+5. **Record it, so someone can check it:** add `research/records/R-<run>.json` naming the question it answers and what it builds on ([research/README.md](research/README.md)). It stays unverified, and earns no points, until someone on another GitHub account recomputes its numbers. To check someone else's result, claim it first with a `K-` record so nobody repeats your work.
 
 ### Running, or rerunning, a comparison
 

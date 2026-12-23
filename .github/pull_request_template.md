@@ -2,7 +2,7 @@
 
 **What and why:**
 
-**Kind:** code · subject · experiment design · results · research record (question, result or check) · docs · site rebuild
+**Kind:** code · subject · experiment design · results · research record (question, result, check or claim) · docs · site rebuild
 
 **Checks:**
 - [ ] `npm run check` and `npm test` pass

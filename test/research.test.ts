@@ -1,11 +1,12 @@
 // Points for research (scripts/research.ts): who is paid, when, and what the records must say.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { load, points, problems, statusOf, type Check, type Question, type Rec, type Result } from '../scripts/research.ts';
+import { heldBy, load, points, problems, prProblems, statusOf, summary, type Check, type Claim, type Question, type Rec, type Result } from '../scripts/research.ts';
 
 const q = (id: string, bounty = 100, at = '2026-01-01'): Question => ({ id, kind: 'question', by: 'owner', at, text: 'does it?', bounty, grade: 'finding' });
 const r = (id: string, by: string, question: string, buildsOn: string[] = [], at = '2026-01-02'): Result => ({ id, kind: 'result', by, at, question, where: 'results/x', claim: 'it does', buildsOn });
 const c = (id: string, by: string, of: string, verdict: Check['verdict'] = 'verified', at = '2026-01-03'): Check => ({ id, kind: 'check', by, at, of, verdict, recomputed: [{ what: 'targets', reported: '40', got: '40' }] });
+const k = (id: string, by: string, of: string, at: string): Claim => ({ id, kind: 'claim', by, at, of });
 
 test('the records in the repository are sound', () => {
   assert.deepEqual(problems(load()), []);
@@ -67,4 +68,35 @@ test('records that break the rules are named: a check of your own result, a chec
   assert.match(names.join('\n'), /a question must be named Q-/);
   assert.match(names.join('\n'), /needs a bounty above 0/);
   assert.deepEqual(problems([q('Q-a'), r('R-a', 'alice', 'Q-a'), c('C-a', 'bob', 'R-a')]), []);
+});
+
+test('a claim holds a result for its claimant for a week: nobody else can check or claim it meanwhile, and it cannot be renewed', () => {
+  const base: Rec[] = [q('Q-a'), r('R-a', 'alice', 'Q-a'), k('K-bob', 'bob', 'R-a', '2026-01-03')];
+  assert.deepEqual(problems(base), []);
+  assert.equal(heldBy('R-a', '2026-01-09', base)?.by, 'bob');
+  assert.equal(heldBy('R-a', '2026-01-10', base), undefined);
+  assert.equal(summary(base, '2026-01-05').results[0].claimedUntil, '2026-01-10');
+  // Carol's check inside bob's week is refused; bob's own is not, and after it the claim holds nothing.
+  assert.match(problems([...base, c('C-carol', 'carol', 'R-a', 'verified', '2026-01-05')]).join(), /C-carol: R-a is claimed by bob until 2026-01-10/);
+  const done = [...base, c('C-bob', 'bob', 'R-a', 'verified', '2026-01-05')];
+  assert.deepEqual(problems(done), []);
+  assert.deepEqual(problems([...done, c('C-carol', 'carol', 'R-a', 'verified', '2026-01-06')]), []);
+  assert.deepEqual(points(done).people, { alice: 100, bob: 10 });
+  // The week runs out: carol may check, or claim; bob may not claim again.
+  assert.deepEqual(problems([...base, c('C-carol', 'carol', 'R-a', 'verified', '2026-01-10')]), []);
+  assert.match(problems([...base, k('K-carol', 'carol', 'R-a', '2026-01-04')]).join(), /K-carol: R-a is already claimed by bob/);
+  assert.deepEqual(problems([...base, k('K-carol', 'carol', 'R-a', '2026-01-10')]), []);
+  assert.match(problems([...base, k('K-bob2', 'bob', 'R-a', '2026-01-10')]).join(), /cannot be renewed/);
+  assert.match(problems([q('Q-a'), r('R-a', 'alice', 'Q-a'), k('K-own', 'Alice', 'R-a', '2026-01-03')]).join(), /cannot claim the check of their own result/);
+});
+
+test('a pull request adds only its own author\'s records, and changes none that are merged', () => {
+  const files: Record<string, string> = { 'research/records/R-a.json': '{"by":"Alice"}', 'research/records/C-b.json': '{"by":"bob"}', 'research/records/C-c.json': '{' };
+  const read = (f: string) => files[f];
+  assert.deepEqual(prProblems('alice', 'A\tresearch/records/R-a.json\n', read), []);
+  const bad = prProblems('alice', 'A\tresearch/records/C-b.json\nM\tresearch/records/R-a.json\nD\tresearch/records/Q-x.json\nA\tresearch/records/C-c.json\nR100\tresearch/records/R-o.json\tresearch/records/R-n.json\n', read);
+  assert.equal(bad.length, 5);
+  assert.match(bad[0], /C-b.json: "by" is "bob", but the pull request is alice's/);
+  assert.match(bad[1], /never changed/);
+  assert.match(bad[3], /not valid JSON/);
 });

@@ -3,42 +3,61 @@
 //
 //   node scripts/research.ts            the status of every result and everyone's points
 //   node scripts/research.ts --json     the same, as JSON
+//   node scripts/research.ts --pr-author <account> --base <ref>
+//                                       for CI: the records a pull request adds are its author's, and it changes no others
 //
 // Rules (research/README.md): a question carries a bounty. It is paid once, to the first result that answers it
 // and is verified: checked by someone on another GitHub account, who recomputed its numbers. The author keeps α
 // (0.2, as in the shared run); the rest flows back in equal shares to the records the result builds on, and on
 // down. A record with nothing under it keeps all that reaches it. The first check of a result earns CHECK_SHARE
 // of the question's bounty whatever its verdict, so that finding a fault pays as much as confirming.
+// A claim says "I am checking this result": for CLAIM_DAYS nobody else's check of it is accepted, so two people do
+// not do the same check for one payment.
+import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ALPHA } from './shared.ts';
 
 export const CHECK_SHARE = 0.1;
+/** How long a claim holds a result for its claimant. One claim per account per result, so it cannot be renewed. */
+export const CLAIM_DAYS = 7;
 export const RECORDS = resolve('research', 'records');
 
 interface Base { id: string; /** The GitHub account of the pull request that added the record. */ by: string; /** The day it was added (YYYY-MM-DD, or a full ISO time). */ at: string }
 export interface Question extends Base { kind: 'question'; text: string; bounty: number; /** 'finding': design fixed in advance, 5 or more runs per setup; 'lead': a first look. */ grade: 'finding' | 'lead'; issue?: number }
 export interface Result extends Base { kind: 'result'; question: string; /** Where the result is: a run folder under results/, or a section of a document. */ where: string; claim: string; /** Ids of the records it rests on: earlier results, or checks that found a fault it corrects. */ buildsOn: string[] }
 export interface Check extends Base { kind: 'check'; of: string; verdict: 'verified' | 'contested'; /** What was recomputed from the saved data, and what came out. At least one. */ recomputed: { what: string; reported: string; got: string }[]; note?: string }
-export type Rec = Question | Result | Check;
+export interface Claim extends Base { kind: 'claim'; /** The result its author is about to check. */ of: string }
+export type Rec = Question | Result | Check | Claim;
 
 export function load(dir = RECORDS): Rec[] {
   if (!existsSync(dir)) return [];
   return readdirSync(dir).filter((f) => f.endsWith('.json')).sort().map((f) => ({ ...JSON.parse(readFileSync(join(dir, f), 'utf8')), id: f.replace(/\.json$/, '') }) as Rec);
 }
 
+const LETTER: Record<string, string> = { question: 'Q', result: 'R', check: 'C', claim: 'K' };
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 /** Checks in the order they were made (then by id, so the order never depends on the file system). */
 const inOrder = <T extends Base>(xs: T[]) => [...xs].sort((a, b) => a.at.localeCompare(b.at) || a.id.localeCompare(b.id));
+
+const DAY = 86_400_000;
+/** The first day a claim no longer holds. */
+export const claimEnds = (c: Claim) => new Date(Date.parse(c.at.slice(0, 10)) + CLAIM_DAYS * DAY).toISOString().slice(0, 10);
+const day = (r: Base) => r.at.slice(0, 10);
+/** The claim, if any, that holds a result on a day: made by then, not run out, and its claimant has not checked yet. */
+export function heldBy(result: string, on: string, recs: Rec[]): Claim | undefined {
+  return inOrder(recs.filter((r): r is Claim => r.kind === 'claim' && r.of === result)).find((k) => day(k) <= on && on < claimEnds(k)
+    && !recs.some((c) => c.kind === 'check' && c.of === result && same(c.by, k.by) && day(c) <= on));
+}
 
 /** Everything wrong with the records; empty when they are sound. */
 export function problems(recs: Rec[]): string[] {
   const bad: string[] = [], byId = new Map(recs.map((r) => [r.id, r]));
   for (const r of recs) {
     const say = (m: string) => bad.push(`${r.id}: ${m}`);
-    if (!/^[QRC]-[a-z0-9][a-z0-9.-]*$/.test(r.id)) say('the file name must be Q-, R- or C- and then lower-case letters, digits, dots or dashes');
-    else if (r.id[0] !== { question: 'Q', result: 'R', check: 'C' }[r.kind]) say(`a ${r.kind} must be named ${{ question: 'Q', result: 'R', check: 'C' }[r.kind] ?? '?'}-...`);
+    if (!/^[QRCK]-[a-z0-9][a-z0-9.-]*$/.test(r.id)) say('the file name must be Q-, R-, C- or K- and then lower-case letters, digits, dots or dashes');
+    else if (r.id[0] !== LETTER[r.kind]) say(`a ${r.kind} must be named ${LETTER[r.kind] ?? '?'}-...`);
     if (!r.by || !/^[A-Za-z0-9-]+$/.test(r.by)) say('"by" must be a GitHub account name');
     if (!/^\d{4}-\d{2}-\d{2}/.test(r.at ?? '') || Number.isNaN(Date.parse(r.at))) say('"at" must be a date (YYYY-MM-DD)');
     if (r.kind === 'question') {
@@ -64,10 +83,22 @@ export function problems(recs: Rec[]): string[] {
       else {
         if (same(t.by, r.by)) say(`${r.by} cannot check their own result`);
         if (t.at > r.at) say(`it is dated before the result ${t.id}`);
+        const held = heldBy(t.id, day(r), recs.filter((x) => x !== r));
+        if (held && !same(held.by, r.by)) say(`${t.id} is claimed by ${held.by} until ${claimEnds(held)}`);
       }
       if (r.verdict !== 'verified' && r.verdict !== 'contested') say('"verdict" is verified or contested');
       if (!Array.isArray(r.recomputed) || !r.recomputed.length || r.recomputed.some((x) => !x?.what || x.reported === undefined || x.got === undefined)) say('a check must recompute at least one number: "recomputed" lists what, reported and got');
-    } else say('"kind" is question, result or check');
+    } else if (r.kind === 'claim') {
+      const t = byId.get(r.of);
+      if (t?.kind !== 'result') say(`claims ${r.of}, which is not a result`);
+      else {
+        if (same(t.by, r.by)) say(`${r.by} cannot claim the check of their own result`);
+        if (t.at > r.at) say(`it is dated before the result ${t.id}`);
+        if (recs.some((x) => x !== r && x.kind === 'claim' && x.of === r.of && same(x.by, r.by))) say(`${r.by} has claimed ${t.id} before; a claim cannot be renewed`);
+        const held = heldBy(t.id, day(r), recs.filter((x) => x !== r && !(x.kind === 'claim' && inOrder([x, r])[0] === r)));
+        if (held && !same(held.by, r.by)) say(`${t.id} is already claimed by ${held.by} until ${claimEnds(held)}`);
+      }
+    } else say('"kind" is question, result, check or claim');
   }
   return bad;
 }
@@ -112,18 +143,44 @@ export function points(recs: Rec[]) {
 }
 
 /** What the command prints: open questions, each result's status, and the points. */
-export function summary(recs: Rec[]) {
+export function summary(recs: Rec[], today = new Date().toISOString().slice(0, 10)) {
   const p = points(recs), results = recs.filter((r): r is Result => r.kind === 'result');
   return {
     alpha: ALPHA, checkShare: CHECK_SHARE,
     questions: recs.filter((r): r is Question => r.kind === 'question').map((q) => ({ id: q.id, grade: q.grade, bounty: q.bounty, answeredBy: p.answered[q.id] ?? null, text: q.text })),
-    results: results.map((r) => ({ id: r.id, by: r.by, question: r.question, status: statusOf(r, recs), buildsOn: r.buildsOn, points: p.records[r.id] ?? 0, where: r.where })),
+    results: results.map((r) => { const k = heldBy(r.id, today, recs); return { id: r.id, by: r.by, question: r.question, status: statusOf(r, recs), claimedBy: k?.by ?? null, claimedUntil: k ? claimEnds(k) : null, buildsOn: r.buildsOn, points: p.records[r.id] ?? 0, where: r.where }; }),
     checks: recs.filter((r): r is Check => r.kind === 'check').map((c) => ({ id: c.id, by: c.by, of: c.of, verdict: c.verdict, points: p.records[c.id] ?? 0 })),
     people: Object.entries(p.people).sort((a, b) => b[1] - a[1]).map(([name, pts]) => ({ name, points: pts })),
   };
 }
 
+/** What is wrong with the records a pull request touches: each added record must be its author's, and no merged
+ *  record may change or go (a correction is a new record). `changes` is `git diff --name-status` of the records. */
+export function prProblems(author: string, changes: string, read: (file: string) => string): string[] {
+  const bad: string[] = [];
+  for (const line of changes.split('\n').filter(Boolean)) {
+    const [status, ...files] = line.split('\t'), file = files[files.length - 1];
+    if (!file.endsWith('.json')) continue;
+    if (status !== 'A') { bad.push(`${file}: a merged record is never changed, renamed or removed; add a new record that corrects it`); continue; }
+    let by: unknown;
+    try { by = JSON.parse(read(file)).by; } catch { bad.push(`${file}: not valid JSON`); continue; }
+    if (typeof by !== 'string' || !same(by, author)) bad.push(`${file}: "by" is ${JSON.stringify(by)}, but the pull request is ${author}'s`);
+  }
+  return bad;
+}
+
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  const arg = (name: string) => { const i = process.argv.indexOf(name); return i < 0 ? undefined : process.argv[i + 1]; };
+  const author = arg('--pr-author');
+  if (author !== undefined) {
+    const base = arg('--base');
+    if (!author || !base) { console.error('usage: --pr-author <account> --base <ref>'); process.exit(2); }
+    const changes = execFileSync('git', ['diff', '--name-status', `${base}...HEAD`, '--', 'research/records'], { encoding: 'utf8' });
+    const wrong = prProblems(author, changes, (f) => readFileSync(f, 'utf8'));
+    if (wrong.length) { console.error(wrong.join('\n')); process.exit(1); }
+    console.log(`records in this pull request: ${changes.split('\n').filter(Boolean).length}, all added by ${author}`);
+    process.exit(0);
+  }
   const recs = load(), bad = problems(recs);
   if (bad.length) { console.error(bad.join('\n')); process.exit(1); }
   const s = summary(recs);
@@ -132,7 +189,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     console.log(`Questions (α ${s.alpha}; the first check of a result earns ${s.checkShare * 100}% of the bounty)`);
     for (const q of s.questions) console.log(`  ${q.id}  ${q.grade}, bounty ${q.bounty}, ${q.answeredBy ? `answered by ${q.answeredBy}` : 'open'}\n      ${q.text}`);
     console.log('\nResults');
-    for (const r of s.results) console.log(`  ${r.id}  ${r.status}, by ${r.by}, for ${r.question}, ${r.points} points${r.status === 'unverified' ? '  <- open for a check' : ''}`);
+    for (const r of s.results) console.log(`  ${r.id}  ${r.status}, by ${r.by}, for ${r.question}, ${r.points} points${r.claimedBy ? `  <- being checked by ${r.claimedBy} until ${r.claimedUntil}` : r.status === 'unverified' ? '  <- open for a check' : ''}`);
     if (s.checks.length) { console.log('\nChecks'); for (const c of s.checks) console.log(`  ${c.id}  ${c.verdict}, by ${c.by}, of ${c.of}, ${c.points} points`); }
     console.log('\nPoints');
     for (const x of s.people) console.log(`  ${x.name}  ${x.points}`);

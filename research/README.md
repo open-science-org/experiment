@@ -6,7 +6,7 @@ Questions, results and checks earn points under the same rule as the [shared run
 
 **Points only.** As in the shared run, a point is a record of contribution. Nothing here promises money or tokens; whether points count toward anything else is for the OSO project to decide and to announce.
 
-## The three records
+## The records
 
 One JSON file per contribution in `records/`, added by a pull request. The file name is the record's id. `by` is the GitHub account that opens the pull request, and `at` is the day.
 
@@ -15,8 +15,9 @@ One JSON file per contribution in `records/`, added by a pull request. The file 
 | Question | `Q-<name>.json` | a maintainer | the question, its `grade` and its `bounty` |
 | Result | `R-<name>.json` | anyone | which `question` it answers, `where` the result is, its `claim`, and what it `buildsOn` |
 | Check | `C-<name>.json` | anyone but the result's author | which result it is `of`, the `verdict` (verified or contested), and what was `recomputed` |
+| Claim | `K-<name>.json` | anyone but the result's author | which result it is `of`: "I am checking this one" |
 
-Copy an existing file in `records/` to start. A test (`test/research.test.ts`) refuses records that break the rules below.
+Copy an existing file in `records/` to start. A test (`test/research.test.ts`) refuses records that break the rules below, and CI refuses a pull request that adds a record under another account's name or changes a merged one. A record is never edited: to correct one, add a new record.
 
 ## The rules
 
@@ -26,12 +27,18 @@ Copy an existing file in `records/` to start. A test (`test/research.test.ts`) r
 4. **The bounty is paid once, to the first verified result for the question.** Its author keeps α. The rest flows back in equal shares to the records it builds on, and on down; a record with nothing under it keeps all that reaches it.
 5. **The first check of a result earns 10% of the question's bounty, whatever its verdict.** Finding a fault pays as much as confirming, so there is no reason to wave a result through.
 6. **A contested result stays listed and is paid nothing.** Its author, or anyone, can post a corrected result that builds on the original and on the check that found the fault; when that is verified, value flows back to both.
+7. **Claim a result before you check it.** A claim holds the result for you for 7 days: nobody else's check or claim of it is accepted in that time, so two people do not do the same check for one payment. It ends when you post your check or when the 7 days run out, and you cannot claim the same result twice. A claim earns nothing itself. Its pull request is one small file, so it can merge at once.
 
 A result's status follows each account's latest check: any contested verdict still standing makes it contested.
 
+## What protects the rules
+
+- **A record is its author's own.** CI compares `by` in every record a pull request adds with the account that opened the pull request, and refuses changes to merged records.
+- **The rules need the owner's approval.** [`.github/CODEOWNERS`](../.github/CODEOWNERS) names who must approve a change to the points script, this page, its test, the CI workflow and the owners file itself. It takes effect when "Require a pull request before merging" with "Require review from Code Owners" is on for `master` (Settings > Branches). Until then a maintainer checks by eye. With one owner named, that owner's own changes to these files need an administrator's bypass or a second owner in the file.
+
 ## What is not automatic yet
 
-- **Who added a record.** A maintainer looks at every pull request that adds records before it merges, and checks that `by` is its author. The shared run does this with a trusted workflow; this lane does not yet.
 - **Whether `buildsOn` is honest.** The checker of a result looks at it; a list padded with unrelated records, or missing one it plainly rests on, is a reason to contest.
 - **One person with two accounts** can verify their own result. With few contributors a maintainer can see this; it needs a better answer before points are worth anything.
+- **A pull request from a fork runs its own copy of the CI check**, so the author check holds only while changes to it need the owner's approval (above).
 - Points are computed when asked (`npm run research`); they are not yet on the site.
