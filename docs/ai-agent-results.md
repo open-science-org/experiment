@@ -4,11 +4,12 @@ Last updated: 2026-12-10. Every result here has its own page under `results/` (t
 
 ## TL;DR
 
+- **Lead, Lean number theory set with strong and weak labs (nt3, section 4al, one run per setup, 2026-12-22):** 2 strong and 2 weak Claude Haiku labs, $1 each, money follows earnings. Every setup proved all 23 targets (the ceiling), so compare the money to get there: traditional $2.88, sharing only $1.68, OSO α 0.2 $1.53, OSO α 0.2 public when used $2.51. Sharing at once needed about 60% of traditional's money; public when used behaved like traditional here. One run each: a first look, not an estimate.
 - **Hypothesis, not a conclusion: keeping helpers private until a solved target uses them (sql set, medium size, section 4ak, 2 runs per setup only, 2026-12-21; needs 5 runs per setup before it counts):** same labs and money as 4aj. OSO α 0.2 with public when used (a helper goes public once a solved target of its author uses it) solved 40 and 39 of 40; traditional 14 and 28, sharing only 20 and 23, OSO α 0.2 7 and 18. Its strong labs kept 90% of the earnings, and each public helper was used in about 15 solved targets (1 to 3 when everything is public at once). Showing each helper's track record (OSO α 0.2, record shown) did not help: 9 and 8. The run was cut at 2 runs per setup by choice (a usage limit stopped repeat 3), so these are two runs, not an estimate. The simulation had predicted no gain over traditional; it does not model buggy helpers or labs reading the library, so for code sets its predictions should not guide spending (it also got the 4aj order wrong).
 - **Finding, coding with strong and weak labs and money following earnings (sql set, medium size, section 4aj, 5 runs per setup, 2026-12-15):** working alone did best. Targets of 40: traditional 33.6, sharing only 14.4, OSO α 0.2 20.0; sharing only minus traditional −19.2 (95% range −33.7 to −4.7), OSO minus sharing only +5.6 (−13.9 to +25.1). Flow-back kept money with the strong labs that build the shared parts (66% of earnings against 21% under sharing only), as the simulation predicted, but that did not clearly turn into more targets. Under sharing only the weak labs took the easy targets and the money, then spent it failing at the parser.
 - **Simulation, before the nt3 runs (section 4ah, no model runs, 2026-12-10):** on the nt3 tree with guessed success chances, sharing only proves 10 to 17 more targets of 23 than traditional. With 4 identical labs OSO α 0.2 adds nothing to sharing (+0.1, 95% range −0.2 to +0.4), with or without money following earnings. With strong and weak labs and money following earnings, OSO gains (+0.4, range 0.0 to +0.8, with 2 strong labs; +3.0, +2.5 to +3.6, with 1 strong lab), because flow-back keeps money with the labs that prove the hubs; with equal money OSO is worse (−1.7 and −3.1), which comes mostly from simulated weak labs trying lemmas they cannot prove. First real run this points to: strong and weak labs with money following earnings.
 
-Checked after every run; last checked 2026-12-21, after the medium sql run with five setups (4ak, cut at 2 runs per setup); before that 2026-12-15, after the medium sql run (4aj); before that 2026-12-10, after QR with the library lookup (4ag); before that 2026-12-09, after the first sql coding runs (4af); before that 2026-12-03, after the first coding run (4w), the Claude Haiku runs on QR with milestones (4x) the lang coding run (4y), the first db coding run (4z), QR with money following earnings (4aa) and the checks of its fix; before that 2026-11-29, after E1 (4k), the Fermat runs (4l, 4m), the QR test run (4n), the replay test of the prompt fix (4o), the first QR comparison (4p), labs choose on QR (4q) and the stopped fair QR run qr-4 (4v).
+Checked after every run; last checked 2026-12-22, after the nt3 run on Claude Haiku (4al); before that 2026-12-21, after the medium sql run with five setups (4ak, cut at 2 runs per setup); before that 2026-12-15, after the medium sql run (4aj); before that 2026-12-10, after QR with the library lookup (4ag); before that 2026-12-09, after the first sql coding runs (4af); before that 2026-12-03, after the first coding run (4w), the Claude Haiku runs on QR with milestones (4x) the lang coding run (4y), the first db coding run (4z), QR with money following earnings (4aa) and the checks of its fix; before that 2026-11-29, after E1 (4k), the Fermat runs (4l, 4m), the QR test run (4n), the replay test of the prompt fix (4o), the first QR comparison (4p), labs choose on QR (4q) and the stopped fair QR run qr-4 (4v).
 
 - **Fix after 4aa, checked (2026-12-03):** with money released round by round, a lab now finishes a turn it has started, retries included, and waits until what it owes is paid. Four Claude Haiku labs, four setups, one run each: no turn cut short (54 to 60% were in 4aa), all 283 refused first tries got another try, labs that owed waited, payout audits balance, no lab more than $0.011 over. The same check with GPT-6 Luna labs through Codex also had no cutoffs, but Luna proved no target. The repeat of 4aa can now run.
 - **Finding, QR with fixed budgets and the library lookup on (section 4ag, 5 runs per setup, 2026-12-10):** the comparison of 4ae holds with the library fault removed. Targets of 14: traditional 11.4, shared library 13.0, OSO α 0.2 12.6; shared minus traditional +1.6 (95% range +0.9 to +2.3), OSO minus shared −0.4 (−1.1 to +0.3). The lookup made turns about 30% cheaper but did not get labs to the 12th target for less work, and labs still proposed lemmas already in the library in 13 to 15% of turns with every name in front of them.
@@ -848,6 +849,38 @@ A use counts when the code calls the helper, directly or through other library h
 - **The track record did not help.** With the record shown, OSO α 0.2 solved 9 and 8, no more than OSO α 0.2 without it (7 and 18). Public helpers were rarely used in a solved target (0.4 each). The library was the largest of all setups (about 275 public helpers).
 - **Traditional, sharing only and OSO α 0.2 differ a lot from 4aj** (traditional 21.0 against 33.6, OSO 12.5 against 20.0), as single runs did there (OSO 8 to 39). With two runs here, no gap between them can be told apart from zero.
 - **Spend:** $79.37 in all: $66.71 for the 10 counted runs (about $6.67 a run, a little over $6 because a lab finishes the turn it started), and $12.66 on the stopped repeat 3.
+
+## 4al. Lean, number theory set: strong and weak labs, money follows earnings (one run each, 2026-12-22)
+
+[Run page](../results/community/nt3-haiku-1/summary.md). The first paid Lean run on `nt3` (number theory, chapters 1 to 3, 23 targets), the set the simulation picked in 4ah. 4 Claude Haiku labs through Claude Code (hooks off): 2 strong (effort high, 2 repairs) and 2 weak (effort low, 0 repairs). $1 a lab in reference money, money follows earnings (f 0.5 in 4 epochs), labs may not stop, library lookup on, bounty 4 · 2^(depth − 1), 400 rounds (a Haiku turn costs about $0.003, so money or the targets end a run, not the rounds).
+
+| Setup | public-when | α | m | m_bit | f |
+| --- | --- | --- | --- | --- | --- |
+| Traditional | when a target is proved | 1 | 0 | 0 | 0.5 |
+| Sharing only | at once | 1 | 0 | 0 | 0.5 |
+| OSO α 0.2 | at once | 0.2 | 0 | 0 | 0.5 |
+| OSO α 0.2, public when used | when used in a solved target | 0.2 | 0 | 0 | 0.5 |
+
+**One run per setup: a first look, no ranges.** The labs are Claude Haiku, not the DeepSeek labs the simulation's guesses were set for (4ah). The simulation's reward rules are unchanged, and the Lean run follows them. A first try on DeepSeek through OpenRouter (`nt3-ds-1`, 2026-12-21) stopped at once: the OpenRouter key had expired; nothing was spent.
+
+| | Traditional | Sharing only | OSO α 0.2 | OSO α 0.2, public when used |
+| --- | --- | --- | --- | --- |
+| **Targets proved of 23** | 23 | 23 | 23 | 23 |
+| **Money to prove all 23** (of $4) | $2.88 | $1.68 | **$1.53** | $2.51 |
+| Money to prove 12 | $1.31 | $0.57 | $0.92 | $1.36 |
+| Rounds to prove all 23 | 228 | 140 | 128 | 219 |
+| Strong labs' share of all earnings | 98% | 63% | 70% | 99% |
+| Lemmas proved | 281 | 167 | 185 | 323 |
+| ... made public | 107 | 167 | 185 | 94 |
+| ... of them cited by a target's proof | 62 | 72 | 75 | 56 |
+| Lemmas proved twice | 77 | 29 | 28 | 70 |
+| Targets proved twice | 10 | 17 | 13 | 3 |
+
+- **Every setup proved all 23 targets**, so the run hit the ceiling: Haiku is far stronger here than the labs the simulation guessed (it predicted about 19 of 23 for sharing and OSO, and 7 for traditional, at this money). Targets proved cannot tell the setups apart; the money spent to prove them all can.
+- **Sharing at once proved all 23 for about 60% of the money traditional needed** ($1.68 and $1.53 against $2.88). With results private, labs proved more lemmas (281 against 167) and proved more of them twice (77 against 29).
+- **Public when used behaved like traditional here** ($2.51, 70 lemmas proved twice, strong labs 99% of earnings). On sql40 (4ak) it led in two runs; on this set, where every lemma Lean accepts is correct, keeping lemmas private until a target uses them seems only to hide good work (one run).
+- **Flow-back (OSO α 0.2) against sharing only:** $1.53 against $1.68 to prove all 23, but sharing only was ahead at 12 targets ($0.57 against $0.92). One run each: no difference can be told apart.
+- Spend: $8.62 in reference money, on the Claude subscription. No turn lost to an error.
 
 ## 5. Is the test setup sound? (harness checks)
 
