@@ -11,8 +11,8 @@
 // (0.2, as in the shared run); the rest flows back in equal shares to the records the result builds on, and on
 // down. A record with nothing under it keeps all that reaches it. The first check of a result earns CHECK_SHARE
 // of the question's bounty whatever its verdict, so that finding a fault pays as much as confirming.
-// A claim says "I am checking this result": for CLAIM_DAYS nobody else's check of it is accepted, so two people do
-// not do the same check for one payment.
+// A claim is optional: it says "I am checking this result", and for CLAIM_DAYS nobody else's check of it is accepted,
+// so two people do not do the same check for one payment. A check needs no claim.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -44,11 +44,31 @@ const inOrder = <T extends Base>(xs: T[]) => [...xs].sort((a, b) => a.at.localeC
 const DAY = 86_400_000;
 /** The first day a claim no longer holds. */
 export const claimEnds = (c: Claim) => new Date(Date.parse(c.at.slice(0, 10)) + CLAIM_DAYS * DAY).toISOString().slice(0, 10);
-const day = (r: Base) => r.at.slice(0, 10);
-/** The claim, if any, that holds a result on a day: made by then, not run out, and its claimant has not checked yet. */
+/** Whether time a is strictly before time b. Both full ISO times: compare them. Otherwise only by day, so two
+ *  records on the same day count as neither before the other. */
+const before = (a: string, b: string) => a.length > 10 && b.length > 10 ? Date.parse(a) < Date.parse(b) : a.slice(0, 10) < b.slice(0, 10);
+/** The claim, if any, that holds a result at a time (a day, or a full ISO time): made by then, not run out, and its
+ *  claimant has not checked before then. A claimant's check on the same day as another account's, with dates only,
+ *  does not free the hold for that other check. */
 export function heldBy(result: string, on: string, recs: Rec[]): Claim | undefined {
-  return inOrder(recs.filter((r): r is Claim => r.kind === 'claim' && r.of === result)).find((k) => day(k) <= on && on < claimEnds(k)
-    && !recs.some((c) => c.kind === 'check' && c.of === result && same(c.by, k.by) && day(c) <= on));
+  return inOrder(recs.filter((r): r is Claim => r.kind === 'claim' && r.of === result)).find((k) => !before(on, k.at) && on.slice(0, 10) < claimEnds(k)
+    && !recs.some((c) => c.kind === 'check' && c.of === result && same(c.by, k.by) && before(c.at, on)));
+}
+
+/** The result ids a result reaches by following buildsOn through results, if that path comes back to it. */
+function cycleFrom(start: Result, byId: Map<string, Rec>): string[] | undefined {
+  const walk = (id: string, path: string[]): string[] | undefined => {
+    const r = byId.get(id);
+    if (r?.kind !== 'result' || !Array.isArray(r.buildsOn)) return undefined;
+    for (const b of r.buildsOn) {
+      if (b === start.id) return [...path, b];
+      if (path.includes(b)) continue;
+      const found = walk(b, [...path, b]);
+      if (found) return found;
+    }
+    return undefined;
+  };
+  return walk(start.id, [start.id]);
 }
 
 /** Everything wrong with the records; empty when they are sound. */
@@ -72,10 +92,12 @@ export function problems(recs: Rec[]): string[] {
       if (!Array.isArray(r.buildsOn)) say('"buildsOn" must be a list (empty if it rests on nothing here)');
       else for (const b of r.buildsOn) {
         const p = byId.get(b);
-        if (!p || p.kind === 'question') say(`builds on ${b}, which is not a result or a check`);
-        else if (p.at > r.at) say(`builds on ${b}, which is dated later`);
+        if (!p || (p.kind !== 'result' && p.kind !== 'check')) say(`builds on ${b}, which is not a result or a check`);
         else if (b === r.id) say('builds on itself');
+        else if (before(r.at, p.at)) say(`builds on ${b}, which is dated later`);
       }
+      const loop = Array.isArray(r.buildsOn) && !r.buildsOn.includes(r.id) ? cycleFrom(r, byId) : undefined;
+      if (loop) say(`builds on itself through ${loop.join(' -> ')}`);
       if (new Set(r.buildsOn ?? []).size !== (r.buildsOn ?? []).length) say('"buildsOn" names a record twice');
     } else if (r.kind === 'check') {
       const t = byId.get(r.of);
@@ -83,7 +105,7 @@ export function problems(recs: Rec[]): string[] {
       else {
         if (same(t.by, r.by)) say(`${r.by} cannot check their own result`);
         if (t.at > r.at) say(`it is dated before the result ${t.id}`);
-        const held = heldBy(t.id, day(r), recs.filter((x) => x !== r));
+        const held = heldBy(t.id, r.at, recs.filter((x) => x !== r));
         if (held && !same(held.by, r.by)) say(`${t.id} is claimed by ${held.by} until ${claimEnds(held)}`);
       }
       if (r.verdict !== 'verified' && r.verdict !== 'contested') say('"verdict" is verified or contested');
@@ -96,7 +118,7 @@ export function problems(recs: Rec[]): string[] {
         if (same(t.by, r.by)) say(`${r.by} cannot claim the check of their own result`);
         if (t.at > r.at) say(`it is dated before the result ${t.id}`);
         if (recs.some((x) => x !== r && x.kind === 'claim' && x.of === r.of && same(x.by, r.by))) say(`${r.by} has claimed ${t.id} before; a claim cannot be renewed`);
-        const held = heldBy(t.id, day(r), recs.filter((x) => x !== r && !(x.kind === 'claim' && inOrder([x, r])[0] === r)));
+        const held = heldBy(t.id, r.at, recs.filter((x) => x !== r && !(x.kind === 'claim' && inOrder([x, r])[0] === r)));
         if (held && !same(held.by, r.by)) say(`${t.id} is already claimed by ${held.by} until ${claimEnds(held)}`);
       }
     } else say('"kind" is question, result, check or claim');
@@ -130,8 +152,13 @@ export function points(recs: Rec[]) {
     for (const p of parents) pay(p, ((1 - ALPHA) * v) / parents.length, new Set([...seen, id]));
   };
   const results = recs.filter((r): r is Result => r.kind === 'result'), answered = new Map<string, string>();
-  // When a result became verified: the day of its first check, if it stands verified now.
-  const verifiedAt = (r: Result) => inOrder(recs.filter((c): c is Check => c.kind === 'check' && c.of === r.id))[0]?.at ?? r.at;
+  // When a result became verified: replay its checks in order and take the first at which its status turned
+  // verified. Only results that stand verified now are paid.
+  const verifiedAt = (r: Result) => {
+    const checks = inOrder(recs.filter((c): c is Check => c.kind === 'check' && c.of === r.id));
+    for (let i = 0; i < checks.length; i++) if (statusOf(r, checks.slice(0, i + 1)) === 'verified') return checks[i].at;
+    return r.at;
+  };
   for (const r of results.filter((x) => statusOf(x, recs) === 'verified').sort((a, b) => verifiedAt(a).localeCompare(verifiedAt(b)) || a.id.localeCompare(b.id))) {
     const q = byId.get(r.question);
     if (q?.kind !== 'question' || answered.has(q.id)) continue;
@@ -153,7 +180,7 @@ export function summary(recs: Rec[], today = new Date().toISOString().slice(0, 1
   return {
     alpha: ALPHA, checkShare: CHECK_SHARE,
     questions: recs.filter((r): r is Question => r.kind === 'question').map((q) => ({ id: q.id, grade: q.grade, bounty: q.bounty, answeredBy: p.answered[q.id] ?? null, text: q.text })),
-    results: results.map((r) => { const k = heldBy(r.id, today, recs); return { id: r.id, by: r.by, question: r.question, status: statusOf(r, recs), claimedBy: k?.by ?? null, claimedUntil: k ? claimEnds(k) : null, buildsOn: r.buildsOn, points: p.records[r.id] ?? 0, where: r.where }; }),
+    results: results.map((r) => { const k0 = heldBy(r.id, today, recs), k = k0 && !recs.some((c) => c.kind === 'check' && c.of === r.id && same(c.by, k0.by)) ? k0 : undefined; return { id: r.id, by: r.by, question: r.question, status: statusOf(r, recs), claimedBy: k?.by ?? null, claimedUntil: k ? claimEnds(k) : null, buildsOn: r.buildsOn, points: p.records[r.id] ?? 0, where: r.where }; }),
     checks: recs.filter((r): r is Check => r.kind === 'check').map((c) => ({ id: c.id, by: c.by, of: c.of, verdict: c.verdict, points: p.records[c.id] ?? 0 })),
     people: Object.entries(p.people).sort((a, b) => b[1] - a[1]).map(([name, pts]) => ({ name, points: pts })),
   };
