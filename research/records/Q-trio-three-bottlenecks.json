@@ -1,0 +1,8 @@
+{
+ "kind": "question",
+ "by": "himalayajung",
+ "at": "2026-12-24",
+ "grade": "finding",
+ "bounty": 100,
+ "text": "On the trio set (three tools that share nothing, each behind its own parser: T5, T17, T29), with the labs and money of code-sql40-confirm-1, 5 runs per setup, design fixed in advance (docs/ai-agent-results.md, 4aq): the share of the 3 parser targets a run solves, under traditional, sharing only, OSO α 0.2, public when used at α 1, and OSO α 0.2 public when used. Does flow-back add to public when used, and does keeping helpers private until used beat sharing at once, at α 0.2 and at α 1?"
+}
