@@ -2,7 +2,7 @@
 
 **For the same money, does research get further when ideas are shared at once and credit flows back to what they built on (OSO), than under traditional rules?**
 
-**Last updated:** 2026-12-23 (latest: the hard sheet set, 97 targets, with Sonnet and Haiku labs)
+**Last updated:** 2026-12-24 (latest: the 5-run confirmation of public when used on the medium sql set)
 
 Two ways to test it, with the same design:
 - **Simulation:** made-up idea graphs, simple formula agents, thousands of runs in minutes.
@@ -20,11 +20,12 @@ Labs of two strengths: strong (more effort and repairs) and weak. Money follows 
 
 **1. Writing code, medium size: working alone did best** ([4aj](docs/ai-agent-results.md#4aj-coding-sql-set-medium-size-strong-and-weak-labs-money-follows-earnings-five-runs-each-2026-12-11-to-15); 5 runs per setup). 8 labs build a small SQL database in layers, 40 targets. Targets solved: traditional (public when a target is proved · α 1) 33.6, sharing only (public at once · α 1) 14.4, OSO α 0.2 (public at once · α 0.2) 20.0. Sharing only minus traditional: −19.2 (95% range −33.7 to −4.7). With sharing, weak labs took the easy targets first, money moved to them, and they spent much of it on failed tries at the hard targets.
 
-**2. Flow-back with helpers kept private until used: a hypothesis** ([4ak](docs/ai-agent-results.md#4ak-coding-sql-set-medium-size-public-when-used-and-the-track-record-two-runs-each-2026-12-20-to-21), 2 runs per setup; [4am](docs/ai-agent-results.md#4am-coding-sql-set-large-size-five-setups-the-board-included-one-run-each-2026-12-21-to-22), one run each). A helper goes public only once a solved target of its author uses it.
-- Medium size, 40 targets: OSO α 0.2 public when used (public when used in a solved target · α 0.2) solved 40 and 39, against 14 and 28 for traditional and 7 and 18 for OSO α 0.2 with sharing at once. Single traditional runs in 4aj reached 40, 38 and 38, so this is not out of reach.
-- Large size, 70 targets: 69, against 58 for traditional, 47 for sharing only and 46 for OSO α 0.2.
-- The reading: flow-back seems to help when helpers stay private until used, but not with sharing at once. With α 1, public when used is traditional's own publishing rule, so the gain over traditional comes with flow-back.
-- Caveats: very few runs; the control without flow-back (public when used · α 1) was not run, so when helpers go public and α cannot yet be told apart; and labs were wrongly told they could see every lab's failed tries (fixed for later runs).
+**2. Flow-back with helpers kept private until used: a lead, not a finding** ([4an](docs/ai-agent-results.md#4an-coding-sql-set-medium-size-confirmation-of-4ak-design-fixed-in-advance-5-runs-per-setup-planned-2026-12-23), 5 runs per setup, design fixed in advance; first looks in [4ak](docs/ai-agent-results.md#4ak-coding-sql-set-medium-size-public-when-used-and-the-track-record-two-runs-each-2026-12-20-to-21) and [4am](docs/ai-agent-results.md#4am-coding-sql-set-large-size-five-setups-the-board-included-one-run-each-2026-12-21-to-22)). A helper goes public only once a solved target of its author uses it.
+- Medium size, 40 targets, the same labs and money as item 1. Targets solved, mean (95% range): traditional (public when a target is proved · α 1) 19.0 (0.8 to 37.2), sharing only (public at once · α 1) 19.4 (1.1 to 37.7), OSO α 0.2 (public at once · α 0.2) 24.8 (12.5 to 37.1), public when used (public when used in a solved target · α 1) 24.8 (10.3 to 39.3), OSO α 0.2 public when used (public when used in a solved target · α 0.2) 33.6 (21.9 to 45.3).
+- OSO α 0.2 public when used had the highest mean and was the most consistent: 4 of 5 runs at 35 or more. But every planned comparison's range includes 0: flow-back (α 0.2 minus α 1, both public when used) +8.8 (−9.9 to +27.5); public when used minus public at once, at α 0.2, +8.8 (−8.2 to +25.8).
+- Runs vary hugely: traditional and sharing only went from under 10 to over 30. Runs that solved the expression parser early in the second release of money did well (mean 33 of 40); most of the others stalled at 7 to 20. Running out of money did not separate them: every lab spent each release within about 25 rounds, in every run.
+- Traditional did much worse here than in item 1 (19.0 against 33.6), with the same labs and money.
+- Large size, 70 targets (one run each): OSO α 0.2 public when used 69, against 58 for traditional, 47 for sharing only and 46 for OSO α 0.2.
 - A board of who worked on each target lately (one run) did not cut work done twice: most targets solved twice are solved in the same round, by labs acting at once.
 
 **3. Proofs in Lean, number theory: every setup at the ceiling; sharing at once cheapest** ([4al](docs/ai-agent-results.md#4al-lean-number-theory-set-strong-and-weak-labs-money-follows-earnings-one-run-each-2026-12-22); one run each). 4 labs, 23 targets. Every setup proved all 23. Money to get there, of $4: traditional $2.88, sharing only $1.68, OSO α 0.2 $1.53, OSO α 0.2 public when used $2.51.
@@ -33,7 +34,7 @@ Labs of two strengths: strong (more effort and repairs) and weak. Money follows 
 
 **5. Earlier Lean runs: no clear gain from flow-back on top of sharing.** OSO α 0.2 got +0.4 targets a run against sharing only over 20 runs each (95% range −0.1 to +0.9); labs published nearly every lemma whatever α was.
 
-**Next:** a confirmation run with 5 runs per setup (running since 2026-12-23, [section 4an](docs/ai-agent-results.md)). It adds public when used at α 1, which publishes as traditional does, so the gap between it and OSO α 0.2 public when used measures flow-back; OSO α 0.2 public when used against OSO α 0.2 measures when helpers go public.
+**Next:** not set yet. With this much spread between runs, 5 runs per setup could not tell a gap of about 9 targets from 0.
 
 ### Simulations (model version 6, October 2026)
 
