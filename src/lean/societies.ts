@@ -5,7 +5,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { referenceCost } from './prices.ts';
 import { kindLines } from './labs.ts';
-import { bottleneckSection, firstSolved, passedAt, resolveBottleneck, type BottleneckRun, type GraphTask } from './bottleneck.ts';
+import { bottleneckSection, firstSolved, passedAt, passedShares, resolveBottleneck, type BottleneckRun, type GraphTask } from './bottleneck.ts';
 import { LEAN_REWARDS, charged, countedOf, mintOf, progress, spendTo, stats, type CommunityOptions, type CommunityResult, type Rules } from './community.ts';
 import { effectChart, lineChart } from '../report/figures.ts';
 import { writeCard } from '../card.ts';
@@ -284,7 +284,15 @@ export function writeSocieties(id: string, runs: SocietyRun[], k: number, note =
     : `${reps < 2 ? 'One run each, no verdict yet. ' : ''}${osoRows.map(verdict).join(' ')}`;
   // The comparisons fixed in advance, each with its 95% range (only those whose setups both ran).
   const contrasts = (effects?.contrasts ?? []).filter((x) => keys.includes(x.a) && keys.includes(x.b));
-  const of = (key: string) => runs.filter((r) => r.key === key).map((r) => Number((stats(r.result) as Record<string, unknown>)[effects!.measure] ?? 0));
+  // The bottlenecks named in the plan, if any (src/lean/bottleneck.ts); the measure bottlenecksPassed is each run's
+  // share of them got past by the end.
+  const o0 = [...runs].sort((a, b) => b.result.opts.agents.length - a.result.opts.agents.length)[0].result.opts;
+  const graph = bottlenecks?.length ? domainFor(o0).tasks as unknown as GraphTask[] : [];
+  const necks = (bottlenecks ?? []).map((b) => resolveBottleneck(graph, b));
+  const neckRuns: BottleneckRun[] = !necks.length ? [] : runs.map((r) => ({ setup: r.key, rep: r.rep, solvedAt: firstSolved(r.result), targets: stats(r.result).targetsSolved }));
+  if (effects?.measure === 'bottlenecksPassed' && !necks.length) throw new Error('the measure bottlenecksPassed needs bottlenecks named in the plan');
+  const shares = passedShares(neckRuns, necks);
+  const of = (key: string) => effects?.measure === 'bottlenecksPassed' ? shares.get(key) ?? [] : runs.filter((r) => r.key === key).map((r) => Number((stats(r.result) as Record<string, unknown>)[effects!.measure] ?? 0));
   if (contrasts.length) {
     const what = (key: string) => osoParams(runs.find((r) => r.key === key)!.result.opts).split(' · ');
     writeFileSync(join(dir, 'figures', 'effects.svg'), effectChart({
@@ -300,10 +308,7 @@ export function writeSocieties(id: string, runs: SocietyRun[], k: number, note =
   }
   const o = [...runs].sort((a, b) => b.result.opts.agents.length - a.result.opts.agents.length)[0].result.opts;
   const kindTable = byKindTable(keys.map((key) => ({ name: full(key), results: runs.filter((r) => r.key === key).map((r) => r.result) })));
-  const graph = bottlenecks?.length ? domainFor(o).tasks as unknown as GraphTask[] : [];
-  const necks = (bottlenecks ?? []).map((b) => resolveBottleneck(graph, b));
-  const neckRuns: BottleneckRun[] = !necks.length ? [] : runs.map((r) => ({ setup: r.key, rep: r.rep, solvedAt: firstSolved(r.result), targets: stats(r.result).targetsSolved }));
-  const neckText = bottleneckSection(neckRuns, necks, full);
+  const neckText = bottleneckSection(neckRuns, necks, full, [100, 200], (xs) => { const m = mean(xs), h = t95(xs.length - 1) * sd(xs) / Math.sqrt(xs.length); return Number.isFinite(h) ? [m - h, m + h] : [m, m]; });
   writeCard(dir, {
     id, kind: 'race', date: new Date().toISOString().slice(0, 10), title: experimentName(id) === id ? `Societies compared: targets proved for the money (${id})` : experimentName(id),
     ranAt: new Date(Math.min(Date.now(), ...runs.flatMap((r) => r.result.actions.map((a) => a.t)).filter(Boolean))).toISOString(),

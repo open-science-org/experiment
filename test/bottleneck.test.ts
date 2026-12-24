@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { bottleneckRows, bottleneckSection, firstSolved, medianRound, passedAt, resolveBottleneck, solvedGiven, targetsResting, wilson, type BottleneckRun, type GraphTask } from '../src/lean/bottleneck.ts';
+import { bottleneckRows, bottleneckSection, combinedRows, firstSolved, passedCount, passedShares, medianRound, passedAt, resolveBottleneck, solvedGiven, targetsResting, wilson, type BottleneckRun, type GraphTask } from '../src/lean/bottleneck.ts';
 import { writeSocieties } from '../src/lean/societies.ts';
 import type { CommunityOptions, CommunityResult } from '../src/lean/community.ts';
 import { RESULTS_DIR } from '../src/paths.ts';
@@ -79,4 +79,20 @@ test('the societies summary has a bottleneck section only when bottlenecks are n
   assert.deepEqual(JSON.parse(readFileSync(join(dir, 'data.json'), 'utf8')).runs.map((r: { passed: Record<string, number> }) => r.passed.T2), [4, 40]);
   renameSync(dir, join(tmpdir(), `oso-${id}`)); // keep results/ for real runs
   writeFileSync(index, kept);
+});
+
+test('several bottlenecks: each run counts the ones it got past, a setup the mean share with its range', () => {
+  const run = (setup: string, b: number | null, c: number | null): BottleneckRun => ({ setup, rep: 1, solvedAt: new Map([...(b === null ? [] : [['B', b]]), ...(c === null ? [] : [['C', c]])] as [string, number][]), targets: 0 });
+  const runs = [run('x', 50, 250), run('x', null, 150), run('y', null, null)];
+  const necks = [resolveBottleneck(graph, 'B'), resolveBottleneck(graph, 'C')];
+  assert.deepEqual([passedCount(runs[0], necks), passedCount(runs[0], necks, 200), passedCount(runs[2], necks)], [2, 1, 0]);
+  assert.deepEqual([...passedShares(runs, necks)], [['x', [1, 0.5]], ['y', [0]]]);
+  const rows = combinedRows(runs, necks, [200], (xs) => [Math.min(...xs), Math.max(...xs)]);
+  assert.deepEqual(rows.map((r) => [r.setup, r.byRound[0].mean, r.end.mean, r.end.range, r.counts, r.rounds, r.medianRound]), [['x', 0.5, 0.75, [0.5, 1], [2, 1], [50, 150, 250], 150], ['y', 0, 0, [0, 0], [0], [], null]]);
+  const text = bottleneckSection(runs, necks, (k) => `setup ${k}`, [200], (xs) => [Math.min(...xs), Math.max(...xs)]);
+  assert.match(text, /### All 2 together \(B, C\)/);
+  assert.match(text, /\| setup x \| 2 \| 50% \(50% to 50%\) \| 75% \(50% to 100%\) \| 2, 1 \| 150\.0, 150 \|/);
+  // With one bottleneck, or no range given, there is no table of them together.
+  assert.doesNotMatch(bottleneckSection(runs, necks.slice(0, 1), String, [200], () => [0, 1]), /together/);
+  assert.doesNotMatch(bottleneckSection(runs, necks, String), /together/);
 });

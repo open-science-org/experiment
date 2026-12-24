@@ -43,6 +43,9 @@ code/sql70/layers.py
 # The sheet set (a spreadsheet engine in ten layers): reference and hidden tests stay private too.
 code/sheet/reference.py
 code/sheet/tests.json
+# The trio set (three tools that share nothing): reference and hidden tests stay private too.
+code/trio/reference.py
+code/trio/tests.json
 lean/Reference/NT*.lean
 lean/reference-dag-nt*.md
 worlds/*.names.json
