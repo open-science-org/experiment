@@ -101,8 +101,33 @@ export function solvedGiven(runs: BottleneckRun[], passedBy: string[], cut: numb
   return { early: sum(early), late: sum(late) };
 }
 
-/** The Markdown section for a summary: a table per bottleneck. `names` maps a setup key to its name. */
-export function bottleneckSection(runs: BottleneckRun[], bottlenecks: ReturnType<typeof resolveBottleneck>[], names: (key: string) => string, by = [100, 200]): string {
+/** How many of the bottlenecks a run got past by round `cut` (Infinity: by the end). */
+export const passedCount = (r: BottleneckRun, necks: { passedBy: string[] }[], cut = Infinity) =>
+  necks.filter((b) => { const a = passedAt(r.solvedAt, b.passedBy); return a !== null && a <= cut; }).length;
+
+/** Each run's share of the bottlenecks it got past by the end (the measure `bottlenecksPassed` of a run config's
+ *  effects), by setup key, in the order of `runs`. */
+export function passedShares(runs: BottleneckRun[], necks: { passedBy: string[] }[]): Map<string, number[]> {
+  const out = new Map<string, number[]>();
+  for (const r of runs) out.set(r.setup, [...(out.get(r.setup) ?? []), necks.length ? passedCount(r, necks) / necks.length : 0]);
+  return out;
+}
+
+/** With several bottlenecks: per setup, the share of them a run got past by each round in `by` and by the end (mean
+ *  of the runs with its 95% range from `ci`), each run's count, and the rounds of the passes (mean and median). */
+export function combinedRows(runs: BottleneckRun[], necks: { passedBy: string[] }[], by: number[], ci: (xs: number[]) => [number, number]) {
+  const setups = [...new Set(runs.map((r) => r.setup))], n = necks.length;
+  return setups.map((setup) => {
+    const rs = runs.filter((r) => r.setup === setup);
+    const at = (cut: number) => { const xs = rs.map((r) => passedCount(r, necks, cut) / n); return { mean: mean(xs), range: ci(xs) }; };
+    const rounds = rs.flatMap((r) => necks.flatMap((b) => { const a = passedAt(r.solvedAt, b.passedBy); return a === null ? [] : [a]; })).sort((a, b) => a - b);
+    return { setup, runs: rs.length, byRound: by.map(at), end: at(Infinity), counts: rs.map((r) => passedCount(r, necks)), rounds, meanRound: rounds.length ? mean(rounds) : null, medianRound: rounds.length ? medianRound(rounds) : null };
+  });
+}
+
+/** The Markdown section for a summary: a table per bottleneck, and with several a table of them together first.
+ *  `names` maps a setup key to its name; `ci` gives a mean's 95% range (the summary's Student t). */
+export function bottleneckSection(runs: BottleneckRun[], bottlenecks: ReturnType<typeof resolveBottleneck>[], names: (key: string) => string, by = [100, 200], ci?: (xs: number[]) => [number, number]): string {
   if (!bottlenecks.length || !runs.length) return '';
   const parts = bottlenecks.map((b) => {
     const rows = bottleneckRows(runs, b.passedBy, by);
@@ -116,5 +141,13 @@ export function bottleneckSection(runs: BottleneckRun[], bottlenecks: ReturnType
     const what = b.part ? `the hidden part \`${b.name}\` (past it: the first of the ${b.resting.length} targets resting on it solved)` : `target ${b.name} (${b.resting.length} posted target${b.resting.length === 1 ? '' : 's'} rest on it; ${b.needsAll.length} more rest on every hidden part it rests on)`;
     return `### ${b.name}\n\nBottleneck: ${what}. Shares with 95% ranges (Wilson); a run that never got past it counts as later than every round for the median.\n\n${head}\n| ${['---', '---', ...by.map(() => '---'), '---', '---'].join(' | ')} |\n${lines.join('\n')}\n\nRound past it, each run: ${per}.${givenText}`;
   });
-  return `\n## Bottlenecks\n\n${parts.join('\n\n')}\n`;
+  let together = '';
+  if (bottlenecks.length > 1 && ci) {
+    const n = bottlenecks.length, rows = combinedRows(runs, bottlenecks, by, ci);
+    const cell = (x: { mean: number; range: [number, number] }) => `${pct(x.mean)} (${pct(Math.max(0, x.range[0]))} to ${pct(Math.min(1, x.range[1]))})`;
+    const head = `| Setup | Runs | ${by.map((x) => `Share past by round ${x}`).join(' | ')} | Share past by the end | Passed, each run (of ${n}) | Round of the passes: mean, median |`;
+    const lines = rows.map((r) => `| ${names(r.setup)} | ${r.runs} | ${r.byRound.map(cell).join(' | ')} | ${cell(r.end)} | ${r.counts.join(', ')} | ${r.meanRound === null ? '—' : `${r.meanRound.toFixed(1)}, ${r.medianRound}`} |`);
+    together = `### All ${n} together (${bottlenecks.map((b) => b.name).join(', ')})\n\nThe share of the ${n} bottlenecks a run got past: the mean of the runs, with its 95% range (Student t). The rounds are those of every pass in the setup's runs.\n\n${head}\n| ${['---', '---', ...by.map(() => '---'), '---', '---', '---'].join(' | ')} |\n${lines.join('\n')}\n\n`;
+  }
+  return `\n## Bottlenecks\n\n${together}${parts.join('\n\n')}\n`;
 }
