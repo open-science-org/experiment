@@ -66,7 +66,7 @@ const runId = (key: string, rep: number) => `${name}-r${rep}-${key}`;
 
 interface Result { spent: number[]; stopped?: string; audit?: { ok: boolean }; actions: { kind: string; ok: boolean; target?: string; cost?: number; coordCost?: number }[] }
 const read = (dir: string): Result | null => { try { return JSON.parse(readFileSync(join(dir, 'result.json'), 'utf8')) as Result; } catch { return null; } };
-const complete = (r: Result | null): r is Result => !!r && !r.stopped && r.audit?.ok !== false;
+const complete = (r: Result | null): r is Result => !!r && !r.stopped && r.audit?.ok === true;
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
 /** What a run spent, the library lookup included, from its turns as they were written (so a run cut short counts too).
  *  A half-written line, from a run killed mid-write, is skipped; the rest still count. */
@@ -166,7 +166,7 @@ for (const r of todo) {
     cut.push(id);
     mkdirSync(VOID, { recursive: true });
     renameSync(join(RUNS, id), join(VOID, `${id}-cut-${Date.now()}`));
-  } else faults.push(`${id}: ${res ? res.stopped ?? 'payout audit failed' : 'no result'}`);
+  } else faults.push(`${id}: ${res ? res.stopped ?? (res.audit ? 'payout audit failed' : 'no payout audit in result.json') : 'no result'}`);
 }
 if (faults.length) { console.error(`\nBatch ${next + 1}: runs ended without a clean result (CLI exit ${code}); left in place to look at:\n  ${faults.join('\n  ')}`); report(); process.exit(1); }
 if (cut.length) { console.error(`\nBatch ${next + 1}: the usage limit cut ${cut.length} run(s), moved to lean/runs/void/: ${cut.join(', ')}. Run --go again after the reset; only those run again.`); report(); process.exit(3); }
