@@ -10,7 +10,8 @@
 // and is verified: checked by someone on another GitHub account, who recomputed its numbers. The author keeps α
 // (0.2, as in the shared run); the rest flows back in equal shares to the records the result builds on, and on
 // down. A record with nothing under it keeps all that reaches it. The first check of a result earns CHECK_SHARE
-// of the question's bounty whatever its verdict, so that finding a fault pays as much as confirming.
+// of the question's bounty whatever its verdict, so that finding a fault pays as much as confirming; at most
+// MAX_PAID_CHECKS checks are paid for one question, so posting results only to have them checked mints nothing more.
 // A claim is optional: it says "I am checking this result", and for CLAIM_DAYS nobody else's check of it is accepted,
 // so two people do not do the same check for one payment. A check needs no claim.
 import { execFileSync } from 'node:child_process';
@@ -20,6 +21,8 @@ import { pathToFileURL } from 'node:url';
 import { ALPHA } from './shared.ts';
 
 export const CHECK_SHARE = 0.1;
+/** The most checks paid for one question (the earliest first checks of its results). */
+export const MAX_PAID_CHECKS = 3;
 /** How long a claim holds a result for its claimant. One claim per account per result, so it cannot be renewed. */
 export const CLAIM_DAYS = 7;
 export const RECORDS = resolve('research', 'records');
@@ -87,7 +90,7 @@ export function problems(recs: Rec[]): string[] {
     } else if (r.kind === 'result') {
       const q = byId.get(r.question);
       if (q?.kind !== 'question') say(`its question ${r.question} is not a question record`);
-      else if (q.at > r.at) say(`it is dated before its question ${q.id}`);
+      else if (before(r.at, q.at)) say(`it is dated before its question ${q.id}`);
       if (!r.where?.trim() || !r.claim?.trim()) say('a result needs "where" and "claim"');
       if (!Array.isArray(r.buildsOn)) say('"buildsOn" must be a list (empty if it rests on nothing here)');
       else for (const b of r.buildsOn) {
@@ -104,7 +107,7 @@ export function problems(recs: Rec[]): string[] {
       if (t?.kind !== 'result') say(`checks ${r.of}, which is not a result`);
       else {
         if (same(t.by, r.by)) say(`${r.by} cannot check their own result`);
-        if (t.at > r.at) say(`it is dated before the result ${t.id}`);
+        if (before(r.at, t.at)) say(`it is dated before the result ${t.id}`);
         const held = heldBy(t.id, r.at, recs.filter((x) => x !== r));
         if (held && !same(held.by, r.by)) say(`${t.id} is claimed by ${held.by} until ${claimEnds(held)}`);
       }
@@ -116,7 +119,7 @@ export function problems(recs: Rec[]): string[] {
       if (t?.kind !== 'result') say(`claims ${r.of}, which is not a result`);
       else {
         if (same(t.by, r.by)) say(`${r.by} cannot claim the check of their own result`);
-        if (t.at > r.at) say(`it is dated before the result ${t.id}`);
+        if (before(r.at, t.at)) say(`it is dated before the result ${t.id}`);
         if (recs.some((x) => x !== r && x.kind === 'claim' && x.of === r.of && same(x.by, r.by))) say(`${r.by} has claimed ${t.id} before; a claim cannot be renewed`);
         const held = heldBy(t.id, r.at, recs.filter((x) => x !== r && !(x.kind === 'claim' && inOrder([x, r])[0] === r)));
         if (held && !same(held.by, r.by)) say(`${t.id} is already claimed by ${held.by} until ${claimEnds(held)}`);
@@ -140,7 +143,9 @@ export function statusOf(result: Result, recs: Rec[]): Status {
 }
 
 /** Everyone's points. A result is paid when it is the first verified answer to its question; a contested result
- *  is paid nothing, and neither is what it builds on, until a later result puts it right. */
+ *  is paid nothing, and neither is what it builds on, until a later result puts it right. A result that was contested
+ *  and then verified again counts from the day it was verified again, so it cannot take the bounty back from a
+ *  result that stood verified in between. */
 export function points(recs: Rec[]) {
   const byId = new Map(recs.map((r) => [r.id, r]));
   const earned = new Map<string, number>(), people = new Map<string, number>();
@@ -152,12 +157,17 @@ export function points(recs: Rec[]) {
     for (const p of parents) pay(p, ((1 - ALPHA) * v) / parents.length, new Set([...seen, id]));
   };
   const results = recs.filter((r): r is Result => r.kind === 'result'), answered = new Map<string, string>();
-  // When a result became verified: replay its checks in order and take the first at which its status turned
-  // verified. Only results that stand verified now are paid.
+  // Since when a result has stood verified: replay its checks in order and take the check that last turned its
+  // status to verified. Only results that stand verified now are paid.
   const verifiedAt = (r: Result) => {
     const checks = inOrder(recs.filter((c): c is Check => c.kind === 'check' && c.of === r.id));
-    for (let i = 0; i < checks.length; i++) if (statusOf(r, checks.slice(0, i + 1)) === 'verified') return checks[i].at;
-    return r.at;
+    let since = r.at, was: Status = 'unverified';
+    for (let i = 0; i < checks.length; i++) {
+      const now = statusOf(r, checks.slice(0, i + 1));
+      if (now === 'verified' && was !== 'verified') since = checks[i].at;
+      was = now;
+    }
+    return since;
   };
   for (const r of results.filter((x) => statusOf(x, recs) === 'verified').sort((a, b) => verifiedAt(a).localeCompare(verifiedAt(b)) || a.id.localeCompare(b.id))) {
     const q = byId.get(r.question);
@@ -165,10 +175,14 @@ export function points(recs: Rec[]) {
     answered.set(q.id, r.id);
     pay(r.id, q.bounty, new Set());
   }
-  // The first check of each result, whatever it found.
-  for (const r of results) {
-    const q = byId.get(r.question), first = inOrder(recs.filter((c): c is Check => c.kind === 'check' && c.of === r.id))[0];
-    if (first && q?.kind === 'question') give(first.id, first.by, CHECK_SHARE * q.bounty);
+  // The first check of each result, whatever it found: the earliest MAX_PAID_CHECKS of them for each question.
+  const firsts = results.flatMap((r) => { const first = inOrder(recs.filter((c): c is Check => c.kind === 'check' && c.of === r.id))[0]; return first ? [first] : []; });
+  const paidChecks = new Map<string, number>();
+  for (const first of inOrder(firsts)) {
+    const q = byId.get((byId.get(first.of) as Result).question);
+    if (q?.kind !== 'question' || (paidChecks.get(q.id) ?? 0) >= MAX_PAID_CHECKS) continue;
+    paidChecks.set(q.id, (paidChecks.get(q.id) ?? 0) + 1);
+    give(first.id, first.by, CHECK_SHARE * q.bounty);
   }
   const round = (m: Map<string, number>) => Object.fromEntries([...m].map(([k, v]) => [k, Math.round(v * 10) / 10]));
   return { records: round(earned), people: round(people), answered: Object.fromEntries(answered) };
@@ -221,7 +235,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const s = summary(recs);
   if (process.argv.includes('--json')) console.log(JSON.stringify(s, null, 1));
   else {
-    console.log(`Questions (α ${s.alpha}; the first check of a result earns ${s.checkShare * 100}% of the bounty)`);
+    console.log(`Questions (α ${s.alpha}; the first check of a result earns ${s.checkShare * 100}% of the bounty, at most ${MAX_PAID_CHECKS} checks a question)`);
     for (const q of s.questions) console.log(`  ${q.id}  ${q.grade}, bounty ${q.bounty}, ${q.answeredBy ? `answered by ${q.answeredBy}` : 'open'}\n      ${q.text}`);
     console.log('\nResults');
     for (const r of s.results) console.log(`  ${r.id}  ${r.status}, by ${r.by}, for ${r.question}, ${r.points} points${r.claimedBy ? `  <- being checked by ${r.claimedBy} until ${r.claimedUntil}` : r.status === 'unverified' ? '  <- open for a check' : ''}`);
