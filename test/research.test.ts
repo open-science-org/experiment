@@ -132,6 +132,35 @@ test('the bounty goes to the result that became verified first, not the one chec
   assert.equal(points(recs).answered['Q-a'], 'R-B');
 });
 
+test('a result contested and then verified again does not take the bounty back from one that stood verified in between', () => {
+  const contest = (id: string, by: string, of: string, at: string): Check => ({ ...c(id, by, of, 'contested', at), recomputed: [{ what: 'targets', reported: '40', got: '31' }] });
+  const recs: Rec[] = [q('Q-a'), r('R-A', 'alice', 'Q-a'), r('R-B', 'bob', 'Q-a'),
+    c('C-A1', 'carol', 'R-A', 'verified', '2026-01-03'), contest('C-A2', 'dave', 'R-A', '2026-01-04'), c('C-B', 'carol', 'R-B', 'verified', '2026-01-05')];
+  assert.equal(points(recs).answered['Q-a'], 'R-B');
+  recs.push(c('C-A3', 'erin', 'R-A', 'verified', '2026-01-06'));
+  assert.equal(statusOf(recs[1] as Result, recs), 'verified');
+  assert.equal(points(recs).answered['Q-a'], 'R-B');
+  assert.deepEqual(points(recs).people, { bob: 100, carol: 20 });
+  // If R-B is contested in its turn, R-A, verified since Jan 6, is the first standing answer.
+  recs.push(contest('C-B2', 'dave', 'R-B', '2026-01-07'));
+  assert.equal(points(recs).answered['Q-a'], 'R-A');
+});
+
+test('at most three checks are paid for one question, the earliest first: more results to check do not mint more', () => {
+  const contest = (id: string, of: string, at: string): Check => ({ ...c(id, 'bob', of, 'contested', at), recomputed: [{ what: 'targets', reported: '40', got: '31' }] });
+  const recs: Rec[] = [q('Q-a'), q('Q-b', 10), ...[1, 2, 3, 4, 5].map((i) => r(`R-${i}`, 'alice', 'Q-a')), ...[1, 2, 3, 4, 5].map((i) => contest(`C-${i}`, `R-${i}`, `2026-01-0${i + 2}`)),
+    r('R-b', 'alice', 'Q-b'), contest('C-b', 'R-b', '2026-01-09')];
+  assert.deepEqual(problems(recs), []);
+  // Three of the five checks on Q-a at 10 each, and the one on Q-b at 1: the cap is per question.
+  assert.deepEqual(points(recs).records, { 'C-1': 10, 'C-2': 10, 'C-3': 10, 'C-b': 1 });
+  assert.deepEqual(points(recs).people, { bob: 31 });
+});
+
+test('a result on the day of its question is accepted, whether either carries a time or only the day', () => {
+  assert.deepEqual(problems([q('Q-a', 100, '2026-01-02T10:00:00Z'), r('R-a', 'alice', 'Q-a')]), []);
+  assert.match(problems([q('Q-a', 100, '2026-01-03'), r('R-a', 'alice', 'Q-a')]).join('\n'), /dated before its question/);
+});
+
 test('buildsOn names only results and checks, and never loops back, even through records of the same day', () => {
   const claimed = problems([q('Q-a'), r('R-a', 'alice', 'Q-a'), k('K-bob', 'bob', 'R-a', '2026-01-02'), r('R-b', 'bob', 'Q-a', ['K-bob'], '2026-01-03')]);
   assert.match(claimed.join('\n'), /R-b: builds on K-bob, which is not a result or a check/);

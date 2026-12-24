@@ -31,7 +31,7 @@ Everything else: `--problems qrm3` (13 milestones and the theorem, 14 targets), 
 
 ## Runs and cost
 
-5 runs per setup, 45 in all, at $4 of work each: **about $180 at list price**, plus the library lookup the harness pays for. The script stops before a batch that could pass **$195**, cut runs included.
+5 runs per setup, 45 in all, at $4 of work each: **about $180 at list price**, plus the library lookup the harness pays for. The script stops before a batch that could pass **$195**, cut runs included. It counts each run still to do at $4.40 ($4 and 10% for the lookup), so 45 runs at that rate come to $198: if runs spend their whole budgets and the lookup passes about 8%, the script refuses batch 8 (OSO α 0.2, repeat 5) until `--max-spend` is raised.
 
 ## Fixed in advance
 
@@ -81,4 +81,5 @@ node scripts/funding-timing.ts --report   # means with 95% ranges, from the runs
 
 - What caused the drop in 4ac: the harness has changed since (see above).
 - Whether labs understand the funding rule: the prompt states it, and labs paid each round also see the money due next round.
+- Whether windows differ. Repeats 1 and 2 of a setup share a window, as do 3 and 4, so a setup's five runs are not fully independent; if windows differ (load, model version), the 95% ranges (df 4) are too narrow. The two gaps are compared within a window, so they are protected; a setup's own mean is less so.
 - Anything about people. This is one model on one set of targets, where fixed budgets are near the maximum, so harm shows more easily than gain.

@@ -1,5 +1,5 @@
 // What the simulation predicts about getting past bottlenecks on a coding set's reference graph, free, before any
-// paid run (docs/ai-agent-results.md, 4aq). The graph is the set's own: every reference function a result, its
+// paid run (no write-up in docs/ai-agent-results.md yet). The graph is the set's own: every reference function a result, its
 // calls its prerequisites, every posted target a bounty of 100 (as in code runs). Labs as in the code runs: 2 strong
 // and 6 weak (a weak lab's chance on results that are not posted targets × --gap), money follows earnings (f 0.5 in
 // 4 epochs). Five setups. For each: the share of the named bottlenecks a run gets past (95% ranges, Student t),
@@ -40,7 +40,7 @@ const pct = (xs: number[]) => `${Math.round(mean(xs) * 100)}% (${Math.round(Math
 function worldOf(set: string): string {
   const d = codeDomain(set);
   const tasks = [...d.tasks].sort((a, b) => a.depth - b.depth);
-  const id = new Map(tasks.map((t) => [t.name, t.posted ? t.publicId : t.publicId]));
+  const id = new Map(tasks.map((t) => [t.name, t.publicId]));
   const nodes = tasks.map((t) => ({ id: id.get(t.name)!, area: 0, ...(t.uses.length ? { prereqs: t.uses.map((u) => id.get(u)!) } : {}), ...(t.posted ? { bounty: 100 } : {}) }));
   const file = join(mkdtempSync(join(tmpdir(), 'oso-sim-')), `${set}.json`);
   writeFileSync(file, JSON.stringify({ source: `code set ${set}, reference graph (anonymous)`, nodes }));
