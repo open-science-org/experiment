@@ -5,6 +5,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { referenceCost } from './prices.ts';
 import { kindLines } from './labs.ts';
+import { bottleneckSection, firstSolved, passedAt, resolveBottleneck, type BottleneckRun, type GraphTask } from './bottleneck.ts';
 import { LEAN_REWARDS, charged, countedOf, mintOf, progress, spendTo, stats, type CommunityOptions, type CommunityResult, type Rules } from './community.ts';
 import { effectChart, lineChart } from '../report/figures.ts';
 import { writeCard } from '../card.ts';
@@ -190,7 +191,8 @@ export function byKindTable(setups: { name: string; results: CommunityResult[] }
   return [`| ${cols.join(' | ')} |`, `| ${cols.map(() => '---').join(' | ')} |`, ...rows.map((r) => `| ${cols.map((c) => (r as Record<string, unknown>)[c] ?? '—').join(' | ')} |`)].join('\n');
 }
 
-export function writeSocieties(id: string, runs: SocietyRun[], k: number, note = '', stub = false, effects?: Effects): string {
+/** `bottlenecks`: targets or hidden parts to measure getting past (src/lean/bottleneck.ts); unset, the summary is as before. */
+export function writeSocieties(id: string, runs: SocietyRun[], k: number, note = '', stub = false, effects?: Effects, bottlenecks?: string[]): string {
   const dir = join(RESULTS_DIR, 'community', id);
   mkdirSync(join(dir, 'figures'), { recursive: true });
   const keys = [...new Set(runs.map((r) => r.key))];
@@ -298,6 +300,10 @@ export function writeSocieties(id: string, runs: SocietyRun[], k: number, note =
   }
   const o = [...runs].sort((a, b) => b.result.opts.agents.length - a.result.opts.agents.length)[0].result.opts;
   const kindTable = byKindTable(keys.map((key) => ({ name: full(key), results: runs.filter((r) => r.key === key).map((r) => r.result) })));
+  const graph = bottlenecks?.length ? domainFor(o).tasks as unknown as GraphTask[] : [];
+  const necks = (bottlenecks ?? []).map((b) => resolveBottleneck(graph, b));
+  const neckRuns: BottleneckRun[] = !necks.length ? [] : runs.map((r) => ({ setup: r.key, rep: r.rep, solvedAt: firstSolved(r.result), targets: stats(r.result).targetsSolved }));
+  const neckText = bottleneckSection(neckRuns, necks, full);
   writeCard(dir, {
     id, kind: 'race', date: new Date().toISOString().slice(0, 10), title: experimentName(id) === id ? `Societies compared: targets proved for the money (${id})` : experimentName(id),
     ranAt: new Date(Math.min(Date.now(), ...runs.flatMap((r) => r.result.actions.map((a) => a.t)).filter(Boolean))).toISOString(),
@@ -329,8 +335,9 @@ ${contrasts.length ? `\n![The comparisons fixed in advance](figures/effects.svg)
 
 - **Societies:** single agent (one lab, everyone's money); independent labs (nothing shared, a target counts when any lab proves it); shared library (everything public at once, no value flows back); planner (lab 1 assigns work to the others each round, results shared, nothing flows back); traditional (private until a target is proved); OSO (public at once, value flows back to what a result used; α is the share an author keeps).
 - **Agents:** ${kindLines(o).length ? `labs of different strength. ${kindLines(o).join('; ')}` : `${o.agents.map((m) => `\`${m}\``).join(', ')}`}; up to ${o.rounds} rounds; ${kindLines(o).length ? 'repairs per action as each kind says' : `up to ${o.repairs} repairs on Lean's errors per action`}.
-${kindTable ? `\n## By kind of lab\n\nMeans a run, all labs of the kind together. Targets: first proofs. Money: what the kind's labs were given${o.follow !== undefined ? '; its share of each release shows whether money moves to a kind' : ' (fixed budgets)'}.\n\n${kindTable}\n` : ''}
+${neckText}${kindTable ? `\n## By kind of lab\n\nMeans a run, all labs of the kind together. Targets: first proofs. Money: what the kind's labs were given${o.follow !== undefined ? '; its share of each release shows whether money moves to a kind' : ' (fixed budgets)'}.\n\n${kindTable}\n` : ''}
 Transcripts are not in this repository.`);
-  writeFileSync(join(dir, 'data.json'), JSON.stringify({ id, k: K, counted, runs: runs.map((r) => ({ society: r.key, rep: r.rep, runId: r.runId, stats: stats(r.result) })) }, null, 1) + '\n');
+  writeFileSync(join(dir, 'data.json'), JSON.stringify({ id, k: K, counted, runs: runs.map((r, i) => ({ society: r.key, rep: r.rep, runId: r.runId, stats: stats(r.result),
+    ...(necks.length ? { passed: Object.fromEntries(necks.map((b) => [b.name, passedAt(neckRuns[i].solvedAt, b.passedBy)])) } : {}) })) }, null, 1) + '\n');
   return dir;
 }

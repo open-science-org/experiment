@@ -294,13 +294,15 @@ if (cmd === 'community') {
     const { experimentOf, startLiveStream } = await import('./live.ts');
     const continues = pick('continue', '');
     mkdirSync(join(LEAN_DIR, 'runs'), { recursive: true });
-    writeFileSync(join(LEAN_DIR, 'runs', `${id}.plan.json`), JSON.stringify({ id, societies, repeats, k, startedAt: Date.now(), ...(cfg.effects ? { effects: cfg.effects } : {}),
+    writeFileSync(join(LEAN_DIR, 'runs', `${id}.plan.json`), JSON.stringify({ id, societies, repeats, k, startedAt: Date.now(), ...(cfg.effects ? { effects: cfg.effects } : {}), ...(cfg.bottlenecks ? { bottlenecks: cfg.bottlenecks } : {}),
       ...(continues ? { continues, partOf: experimentOf(continues) } : {}) }) + '\n');
     // The Live page: on unless --live no; off for pipeline tests and in the test suite unless asked for.
     if (pick('live', stub || process.env.NODE_TEST_CONTEXT ? 'no' : 'yes') === 'yes') startLiveStream(id);
     else console.log(`Live page: not streaming (${flag('live') ? '--live no' : 'a test run'}).`);
     // The comparisons fixed in advance, if the plan names them (added to the plan file before results are read).
     const planEffects = () => (JSON.parse(readFileSync(join(LEAN_DIR, 'runs', `${id}.plan.json`), 'utf8')) as { effects?: import('./societies.ts').Effects }).effects;
+    // The bottlenecks to measure getting past, if the plan names them (src/lean/bottleneck.ts).
+    const planBottlenecks = () => (JSON.parse(readFileSync(join(LEAN_DIR, 'runs', `${id}.plan.json`), 'utf8')) as { bottlenecks?: string[] }).bottlenecks;
     // --parallel: every run not yet done goes at once (a redo of an earlier run included), so they all meet
     // the same provider speed and load. --from-rep N: runs before N were done earlier under the same --run
     // id; they are read, not rerun (one that is missing is run).
@@ -321,14 +323,14 @@ if (cmd === 'community') {
       }
       done.push(...(await Promise.all(jobs)));
       done.sort((a, b) => a.rep - b.rep || societies.indexOf(a.key) - societies.indexOf(b.key));
-      writeSocieties(id, done, k, stub ? 'This is a pipeline test: the labs play from the reference proofs.' : String(cfg.design ?? value('design', '')), stub, planEffects());
+      writeSocieties(id, done, k, stub ? 'This is a pipeline test: the labs play from the reference proofs.' : String(cfg.design ?? value('design', '')), stub, planEffects(), planBottlenecks());
     }
     for (let rep = 1; rep <= repeats && !parallel; rep++) {
       for (const key of societies) {
         if (have(key, rep)) done.push({ key, rep, runId: `${id}-r${rep}-${key}`, result: readCommunity(`${id}-r${rep}-${key}`) });
         else done.push(await one(key, rep));
       }
-      writeSocieties(id, done, k, stub ? 'This is a pipeline test: the labs play from the reference proofs.' : String(cfg.design ?? value('design', '')), stub, planEffects());
+      writeSocieties(id, done, k, stub ? 'This is a pipeline test: the labs play from the reference proofs.' : String(cfg.design ?? value('design', '')), stub, planEffects(), planBottlenecks());
     }
     console.log(`\nSummary: results/community/${id}/summary.md`);
     process.exit(0);
