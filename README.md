@@ -2,7 +2,7 @@
 
 **For the same money, does research get further when ideas are shared at once and credit flows back to what they built on (OSO), than under traditional rules?**
 
-**Last updated:** 2026-12-24 (latest: the 5-run confirmation of public when used on the medium sql set)
+**Last updated:** 2026-12-24 (latest: getting past the expression parser, counted from all saved medium sql runs)
 
 Two ways to test it, with the same design:
 - **Simulation:** made-up idea graphs, simple formula agents, thousands of runs in minutes.
@@ -25,6 +25,7 @@ Labs of two strengths: strong (more effort and repairs) and weak. Money follows 
 - OSO α 0.2 public when used had the highest mean and was the most consistent: 4 of 5 runs at 35 or more. But every planned comparison's range includes 0: flow-back (α 0.2 minus α 1, both public when used) +8.8 (−9.9 to +27.5); public when used minus public at once, at α 0.2, +8.8 (−8.2 to +25.8).
 - Runs vary hugely: traditional and sharing only went from under 10 to over 30. Runs that solved the expression parser early in the second release of money did well (mean 33 of 40); most of the others stalled at 7 to 20. Running out of money did not separate them: every lab spent each release within about 25 rounds, in every run.
 - Traditional did much worse here than in item 1 (19.0 against 33.6), with the same labs and money.
+- Counted afterwards over all 50 saved medium-size runs ([4ap](docs/ai-agent-results.md#4ap-coding-sql-set-medium-size-getting-past-the-expression-parser-by-setup-no-model-runs-2026-12-24)): how often a setup got past the expression parser in the first two releases of money did not differ clearly (42% to 71% of runs). Setups differed more at the next hard part, the statement parser: OSO α 0.2 public when used got past it in 6 of 7 runs, sharing only in 1 of 12, traditional in 5 of 12. Picked after looking, so a lead.
 - Large size, 70 targets (one run each): OSO α 0.2 public when used 69, against 58 for traditional, 47 for sharing only and 46 for OSO α 0.2.
 - A board of who worked on each target lately (one run) did not cut work done twice: most targets solved twice are solved in the same round, by labs acting at once.
 
