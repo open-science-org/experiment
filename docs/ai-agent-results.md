@@ -1059,6 +1059,43 @@ Each set on its own, runs past T6 by round 200 / by the end: traditional 5/5 and
 
 **How it was counted:** `node scripts/bottlenecks.ts --set sql40 --bottlenecks T6,T15,T21,T31 --pool <sources>`. Run summaries can now show the same table: name the targets in the run config (`"bottlenecks": ["T6"]`, copied to the plan) or pass `--bottlenecks T6` to `scripts/lean-summary.ts`; without them a summary is unchanged (`src/lean/bottleneck.ts`, tests in `test/bottleneck.test.ts`). The sql set's reference is private, so the counts of targets resting on each part need it on the computer that runs the script.
 
+## 4aq. Coding, trio set (three tools that share nothing): getting past three separate parsers, design fixed in advance (5 runs per setup, planned 2026-12-24)
+
+Why: on the sql set a run's result hangs on one nested chain of parsers, so each run gives about one pass or fail reading and runs swing from 7 to 40 targets (4an, 4ap). 4ap suggested a set with two or three hard parts that do not rest on each other, each with its own targets above it and one thin posted target on top that marks when it is passed. The trio set is that set ([code/README.md](../code/README.md)): a calculator language (formulas), a regular-expression engine (patterns) and a text-template language (templates). The three tools share no function. Each rests on its own hidden parser, under one thin posted target: **T5 parse_formula, T17 parse_pattern and T29 parse_template**. Eleven targets sit above each parser, in two or three layers; four starters (T1 to T4) need no parser. 40 targets, 139 functions, same rules as sql (at most 200 code tokens a function, every target pays 100).
+
+**Plan, fixed before the run** (run `code-trio-1`; options in [config/runs/code-trio-1.json](../config/runs/code-trio-1.json)). It answers the research question `Q-trio-three-bottlenecks`. Same labs and money as 4an: 8 Claude Haiku labs on the Claude subscription, 2 strong (effort high, 2 repairs) and 6 weak (effort low, 0 repairs), $0.75 a lab, money follows earnings (f 0.5 in 4 epochs: releases at rounds 1, 101, 201 and 301), labs may not stop, 400 rounds.
+
+| Setup | public-when | α | m | m_bit | f |
+| --- | --- | --- | --- | --- | --- |
+| Traditional | when a target is proved | 1 | 0 | 0 | 0.5 |
+| Sharing only | at once | 1 | 0 | 0 | 0.5 |
+| OSO α 0.2 | at once | 0.2 | 0 | 0 | 0.5 |
+| Public when used, α 1 | when used in a solved target | 1 | 0 | 0 | 0.5 |
+| OSO α 0.2, public when used | when used in a solved target | 0.2 | 0 | 0 | 0.5 |
+
+- **Runs:** 5 per setup, 25 in all, in three fresh Claude 5-hour windows: repeats 1 and 2 (10 runs at once), then 3 and 4 (10), then 5 (5). A run cut short by the usage limit cannot be carried on (money follows earnings), so it is run again from the start in the next window; the cut run is kept apart and not counted.
+- **Measure:** the share of the three parser targets (T5, T17, T29) a run solves by round 400: 0, 1/3, 2/3 or 1. Each setup's mean with its 95% range (Student t, df 4). No p-values.
+- **Second measure:** targets solved of 40, the same way.
+- **Main comparisons**, each a difference of means of the measure with its 95% range (as in 4an, after its correction):
+  1. **Flow-back:** OSO α 0.2 public when used minus public when used at α 1 (only α differs).
+  2. **When helpers go public, at α 0.2:** OSO α 0.2 public when used minus OSO α 0.2 (public at once).
+  3. **When helpers go public, at α 1:** sharing only minus traditional.
+  4. **A check, expected near 0:** public when used at α 1 minus traditional (at α 1 the two publish the same way).
+- **Described only, not tested:** each parser target alone (share of runs past it, Wilson ranges); the share past by rounds 100 and 200; the rounds of the passes; targets solved; strong labs' share of earnings; helpers made public and how often used in solved targets.
+- **Money:** about $160 at the reference price; the driver stops all runs if the total passes $175.
+
+**What the simulation predicts (free, no model runs).** The simulation run on the set's own reference graph (every function a result, its calls the results it needs, every posted target a bounty of 100), with 2 strong and 6 weak labs (a weak lab's chance on results that are not targets × 0.1), money one pass, f 0.5 in 4 epochs, 300 runs a setup (`node scripts/sim-bottlenecks.ts --seeds 300`):
+
+| Setup | Share of the 3 parsers passed | Past T5 | Past T17 | Past T29 | Targets solved of 40 |
+| --- | --- | --- | --- | --- | --- |
+| Traditional | 54% (52 to 57) | 99% | 29% | 35% | 24.2 (23.9 to 24.6) |
+| Sharing only | 99% (99 to 100) | 100% | 99% | 99% | 35.2 (34.9 to 35.5) |
+| OSO α 0.2 | 95% (94 to 97) | 100% | 91% | 94% | 35.4 (35.0 to 35.8) |
+| Public when used, α 1 | 54% (52 to 57) | 99% | 29% | 35% | 24.2 (23.9 to 24.6) |
+| OSO α 0.2, public when used | 50% (47 to 52) | 94% | 28% | 27% | 22.2 (21.8 to 22.6) |
+
+The same script on the sql set (T6, T15, T21, T31) predicts much the same order (sharing at once 88 to 93%, traditional and public when used 37 to 48%). The simulation has been wrong in this way before: in 4an sharing at once was not ahead of traditional, and OSO α 0.2 public when used had the highest mean. So the prediction is written here only to be checked against the run, not as an expectation. One thing it does show: in the simulation a run that passes one parser does not as a rule pass the others (traditional passed all three or none in 11% of runs), so three separate parsers should give more readings a run than one chain.
+
 ## 5. Is the test setup sound? (harness checks)
 
 | Check | Result |
