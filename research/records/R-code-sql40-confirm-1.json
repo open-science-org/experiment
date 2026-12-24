@@ -1,0 +1,9 @@
+{
+ "kind": "result",
+ "by": "himalayajung",
+ "at": "2026-12-24",
+ "question": "Q-sql40-public-when-used-five-runs",
+ "where": "results/community/code-sql40-confirm-1 (docs/ai-agent-results.md, section 4an)",
+ "claim": "Five runs per setup, targets solved of 40, means with 95% ranges (Student t, df 4): traditional 19.0 (0.8 to 37.2), sharing only 19.4 (1.1 to 37.7), OSO α 0.2 24.8 (12.5 to 37.1), public when used at α 1 24.8 (10.3 to 39.3), OSO α 0.2 public when used 33.6 (21.9 to 45.3); every planned comparison's range includes 0: flow-back +8.8 (−9.9 to +27.5), public when used minus at once at α 0.2 +8.8 (−8.2 to +25.8), sharing only minus traditional +0.4 (−25.5 to +26.3), and the check, public when used at α 1 minus traditional, +5.8 (−17.5 to +29.1).",
+ "buildsOn": ["R-code-sql40-five-1"]
+}
