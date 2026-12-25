@@ -22,35 +22,37 @@
   .ce { stroke: var(--ink); } .fe { fill: var(--ink); }
 </style><rect class="bg" width="930" height="320" rx="8"/>
 <text class="title" x="20" y="30">The comparisons fixed in advance: targets solved</text>
-<text class="sub" x="20" y="50">Difference of means, a run each, with 95% ranges (Student t, runs not paired); 2 runs per setup.</text>
-<line class="grid" x1="470.0677414249859" x2="470.0677414249859" y1="74" y2="276"/>
-<text class="tick" x="470.0677414249859" y="292" text-anchor="middle">−20.0</text>
-<line class="base" x1="567.2929188815974" x2="567.2929188815974" y1="74" y2="276" style="stroke-width:1.5"/>
-<text class="tick" x="567.2929188815974" y="292" text-anchor="middle">0</text>
-<line class="grid" x1="664.5180963382088" x2="664.5180963382088" y1="74" y2="276"/>
-<text class="tick" x="664.5180963382088" y="292" text-anchor="middle">+20.0</text>
+<text class="sub" x="20" y="50">Difference of means, a run each, with 95% ranges (Student t, runs not paired); 4 runs per setup.</text>
+<line class="grid" x1="392.5790729824178" x2="392.5790729824178" y1="74" y2="276"/>
+<text class="tick" x="392.5790729824178" y="292" text-anchor="middle">−10.0</text>
+<line class="grid" x1="480.7918425356581" x2="480.7918425356581" y1="74" y2="276"/>
+<text class="tick" x="480.7918425356581" y="292" text-anchor="middle">−5.0</text>
+<line class="base" x1="569.0046120888983" x2="569.0046120888983" y1="74" y2="276" style="stroke-width:1.5"/>
+<text class="tick" x="569.0046120888983" y="292" text-anchor="middle">0</text>
+<line class="grid" x1="657.2173816421385" x2="657.2173816421385" y1="74" y2="276"/>
+<text class="tick" x="657.2173816421385" y="292" text-anchor="middle">+5.0</text>
 <text class="axis" x="560" y="310" text-anchor="middle">Difference in targets solved a run</text>
 <text class="label" x="20" y="106">Collective gain (shared library minus one lab alone): Shared library minus Single agent</text>
 <text class="tick" x="20" y="122" style="font-size:11px">Changes: never shared, one lab, all the money → public</text>
 <text class="tick" x="20" y="135" style="font-size:11px">at once</text>
-<line class="line ce" x1="404.8" x2="681.1" y1="109" y2="109" style="stroke-width:2.5"/>
+<line class="line ce" x1="404.8" x2="556.8" y1="109" y2="109" style="stroke-width:2.5"/>
 <line class="line ce" x1="404.8" x2="404.8" y1="103" y2="115" style="stroke-width:2"/>
-<line class="line ce" x1="681.1" x2="681.1" y1="103" y2="115" style="stroke-width:2"/>
-<circle class="dot fe" cx="543.0" cy="109" r="6"><title>Collective gain (shared library minus one lab alone): Shared library minus Single agent: −5.0 (95% range −33.4 to +23.4)</title></circle>
-<text class="label" x="756" y="113">−5.0<tspan class="tick" style="font-weight:400"> (−33.4 to +23.4)</tspan></text>
+<line class="line ce" x1="556.8" x2="556.8" y1="103" y2="115" style="stroke-width:2"/>
+<circle class="dot fe" cx="480.8" cy="109" r="6"><title>Collective gain (shared library minus one lab alone): Shared library minus Single agent: −5.0 (95% range −9.3 to −0.7)</title></circle>
+<text class="label" x="756" y="113">−5.0<tspan class="tick" style="font-weight:400"> (−9.3 to −0.7)</tspan></text>
 <text class="label" x="20" y="168">Control, expected above 0 (one lab alone minus one lab with half): Single agent minus Single agent, half the money</text>
 <text class="tick" x="20" y="184" style="font-size:11px">Changes: one lab, half the money → one lab, all the</text>
 <text class="tick" x="20" y="197" style="font-size:11px">money</text>
-<line class="line ce" x1="468.0" x2="715.2" y1="171" y2="171" style="stroke-width:2.5"/>
-<line class="line ce" x1="468.0" x2="468.0" y1="165" y2="177" style="stroke-width:2"/>
+<line class="line ce" x1="581.6" x2="715.2" y1="171" y2="171" style="stroke-width:2.5"/>
+<line class="line ce" x1="581.6" x2="581.6" y1="165" y2="177" style="stroke-width:2"/>
 <line class="line ce" x1="715.2" x2="715.2" y1="165" y2="177" style="stroke-width:2"/>
-<circle class="dot fe" cx="591.6" cy="171" r="6"><title>Control, expected above 0 (one lab alone minus one lab with half): Single agent minus Single agent, half the money: +5.0 (95% range −20.4 to +30.4)</title></circle>
-<text class="label" x="756" y="175">+5.0<tspan class="tick" style="font-weight:400"> (−20.4 to +30.4)</tspan></text>
+<circle class="dot fe" cx="648.4" cy="171" r="6"><title>Control, expected above 0 (one lab alone minus one lab with half): Single agent minus Single agent, half the money: +4.5 (95% range +0.7 to +8.3)</title></circle>
+<text class="label" x="756" y="175">+4.5<tspan class="tick" style="font-weight:400"> (+0.7 to +8.3)</tspan></text>
 <text class="label" x="20" y="230">What sharing adds (shared library minus four labs apart): Shared library minus Independent labs</text>
 <text class="tick" x="20" y="246" style="font-size:11px">Changes: never shared → public at once</text>
-<line class="line ce" x1="468.1" x2="690.8" y1="233" y2="233" style="stroke-width:2.5"/>
-<line class="line ce" x1="468.1" x2="468.1" y1="227" y2="239" style="stroke-width:2"/>
-<line class="line ce" x1="690.8" x2="690.8" y1="227" y2="239" style="stroke-width:2"/>
-<circle class="dot fe" cx="579.4" cy="233" r="6"><title>What sharing adds (shared library minus four labs apart): Shared library minus Independent labs: +2.5 (95% range −20.4 to +25.4)</title></circle>
-<text class="label" x="756" y="237">+2.5<tspan class="tick" style="font-weight:400"> (−20.4 to +25.4)</tspan></text>
+<line class="line ce" x1="549.3" x2="685.8" y1="233" y2="233" style="stroke-width:2.5"/>
+<line class="line ce" x1="549.3" x2="549.3" y1="227" y2="239" style="stroke-width:2"/>
+<line class="line ce" x1="685.8" x2="685.8" y1="227" y2="239" style="stroke-width:2"/>
+<circle class="dot fe" cx="617.5" cy="233" r="6"><title>What sharing adds (shared library minus four labs apart): Shared library minus Independent labs: +2.8 (95% range −1.1 to +6.6)</title></circle>
+<text class="label" x="756" y="237">+2.8<tspan class="tick" style="font-weight:400"> (−1.1 to +6.6)</tspan></text>
 </svg>

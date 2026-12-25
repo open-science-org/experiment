@@ -10,16 +10,16 @@
   "fixed": "the same 4 agents (the single agent: the first, with all the money), $1.20 in all in every setup but one (Single agent, half the money has $0.60), Lean checks every proof",
   "measure": "targets proved by the end of a run, of 16; money to reach 8 targets is shown beside it",
   "better": "higher",
-  "runs": "2 runs per setup, not paired"
+  "runs": "4 runs per setup, not paired"
  },
- "answer": "Most targets proved: Single agent (never shared · α 1 · m 0 · m_bit 0 · f 0 · one lab, all the money), 14.00 of 16.",
+ "answer": "Most targets proved: Single agent (never shared · α 1 · m 0 · m_bit 0 · f 0 · one lab, all the money), 14.50 of 16.",
  "table": [
   {
    "society": "Single agent (never shared · α 1 · m 0 · m_bit 0 · f 0 · one lab, all the money)",
-   "targets proved": "14.00 ± 2.83 of 16",
-   "money to 8 targets": "$0.40 (2 of 2 got there)",
-   "spent": "$1.06",
-   "lemmas proved": "69.50",
+   "targets proved": "14.50 ± 1.91 of 16",
+   "money to 8 targets": "$0.42 (4 of 4 got there)",
+   "spent": "$1.03",
+   "lemmas proved": "66.50",
    "built on another lab": "0.00",
    "lemmas proved twice": "0.00",
    "targets proved twice": "0.00",
@@ -27,10 +27,10 @@
   },
   {
    "society": "Single agent, half the money (never shared · α 1 · m 0 · m_bit 0 · f 0 · one lab, half the money)",
-   "targets proved": "9.00 ± 0.00 of 16",
-   "money to 8 targets": "$0.46 (2 of 2 got there)",
+   "targets proved": "10.00 ± 1.41 of 16",
+   "money to 8 targets": "$0.44 (4 of 4 got there)",
    "spent": "$0.60",
-   "lemmas proved": "44.00",
+   "lemmas proved": "45.50",
    "built on another lab": "0.00",
    "lemmas proved twice": "0.00",
    "targets proved twice": "0.00",
@@ -38,25 +38,25 @@
   },
   {
    "society": "Independent labs (never shared · α 1 · m 0 · m_bit 0 · f 0)",
-   "targets proved": "6.50 ± 2.12 of 16",
-   "money to 8 targets": "$0.99 (1 of 2 got there)",
-   "spent": "$1.22",
-   "lemmas proved": "62.00",
+   "targets proved": "6.75 ± 1.50 of 16",
+   "money to 8 targets": "$1.05 (2 of 4 got there)",
+   "spent": "$1.21",
+   "lemmas proved": "62.25",
    "built on another lab": "0.00",
    "lemmas proved twice": "0.00",
-   "targets proved twice": "83.00",
-   "helpers written twice (same name, another lab)": "13.50"
+   "targets proved twice": "88.25",
+   "helpers written twice (same name, another lab)": "12.00"
   },
   {
    "society": "Shared library (public at once · α 1 · m 0 · m_bit 0 · f 0)",
-   "targets proved": "9.00 ± 1.41 of 16",
-   "money to 8 targets": "$0.79 (2 of 2 got there)",
+   "targets proved": "9.50 ± 1.91 of 16",
+   "money to 8 targets": "$0.86 (4 of 4 got there)",
    "spent": "$1.21",
-   "lemmas proved": "64.00",
-   "built on another lab": "42.00",
+   "lemmas proved": "65.25",
+   "built on another lab": "43.50",
    "lemmas proved twice": "0.00",
-   "targets proved twice": "11.50",
-   "helpers written twice (same name, another lab)": "2.00"
+   "targets proved twice": "10.50",
+   "helpers written twice (same name, another lab)": "5.00"
   }
  ],
  "caveats": [
@@ -65,7 +65,7 @@
   "Rewards differ from the current simulation model: code runs (since 2026-12-09): a function counts as used only if it ran while the work was checked, a wrapper passes its share to what it wraps, and a set may fold tiny functions into their users and pay every target the same bounty (code/README.md); the knowledge reward is off (the simulation pays 1 per new bit since v5): Lean has no agreed measure of a result's new knowledge yet, see docs/design.md; value flowing back is split by the lines each parent saves (its own proof's length in symbols), a stand-in for the work it saves (1/p) in the simulation.",
   "Table values are mean ± standard deviation over runs. Above: means with 95% ranges (Student t), and differences between setups with their 95% ranges; runs are not paired."
  ],
- "cost": "$8.20 as charged",
+ "cost": "$16.25 as charged",
  "page": "results/community/code-db-alone-1/summary.md",
  "chart": "results/community/code-db-alone-1/figures/progress.svg"
 }
