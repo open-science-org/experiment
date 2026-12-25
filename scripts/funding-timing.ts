@@ -155,7 +155,7 @@ console.log(`\nBatch ${next + 1} of ${BATCHES.length}: ${todo.length} runs at on
 const design = `Approved by the user on 2026-12-23 (about $180, stop at $195); design fixed in advance in docs/funding-timing-test.md. Three setups, each under three money rules: traditional (public when a target is proved, α 1), sharing only (public at once, α 1) and OSO α 0.2 (public at once, α 0.2); m 0, m_bit 0; f 0 with all money at the start, f 0 released each round, f 0.5 released each round. 4 Claude Haiku labs, $1 a lab, 300 rounds, labs may not stop, library lookup on. 5 runs per setup and money rule, 45 in all, in 8 batches of one 5-hour window each. Measure: targets proved of 14, means with 95% ranges.`;
 const code = await new Promise<number>((ok) => {
   // --from-rep top + 1: every earlier run of these setups is read, not rerun; only the ones missing are run.
-  const p = spawn(process.execPath, cli(['--societies', keys.join(','), '--parallel', '--run', name, '--repeats', String(top), '--from-rep', String(top + 1), '--live', value('live', stub ? 'no' : 'yes'), '--design', design]), { cwd: ROOT, stdio: ['ignore', 'inherit', 'inherit'] });
+  const p = spawn(process.execPath, cli(['--societies', keys.join(','), '--parallel', '--run', name, '--repeats', String(top), '--from-rep', String(top + 1), '--live', value('live', stub ? 'no' : 'yes'), '--design', design, '--planned-runs', String(SETUPS.length * MONEY.length * REPEATS)]), { cwd: ROOT, stdio: ['ignore', 'inherit', 'inherit'] });
   p.on('error', () => ok(1)); p.on('close', (c) => ok(c ?? 1));
 });
 const cut: string[] = [], faults: string[] = [];

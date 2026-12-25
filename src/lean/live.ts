@@ -23,7 +23,9 @@ import { marked } from 'marked';
 
 export const RUNS = join(LEAN_DIR, 'runs');
 
-export interface Plan { id: string; societies: string[]; repeats: number; startedAt: number; compare?: { experiment: string; setup: string }[];
+export interface Plan { id: string; societies: string[]; repeats: number; startedAt: number;
+  /** All the runs the experiment is planned to have, when it goes in batches (--planned-runs); absent: the runs of the plan. */
+  plannedRuns?: number; compare?: { experiment: string; setup: string }[];
   /** A piece carried on from another run (--continue): the run it carries on, and the experiment it belongs to. */
   continues?: string; partOf?: string }
 
@@ -298,7 +300,7 @@ export function liveSnapshot(id: string, runs = RUNS) {
       if (own.some((r) => r.status === 'running')) return null;
       const p = own.filter((r) => r.status === 'paused').sort((a, b) => (b.until ?? 0) - (a.until ?? 0))[0];
       return p ? { until: p.until ?? null, resets: p.resets ?? '' } : null;
-    })(), question: EXPERIMENT_QUESTIONS[id] ?? null, answer: EXPERIMENT_ANSWERS[id] ?? null, results: resultsSection(id), updatedAt: Date.now(), startedAt: plan.startedAt,
+    })(), question: EXPERIMENT_QUESTIONS[id] ?? null, answer: EXPERIMENT_ANSWERS[id] ?? null, results: resultsSection(id), updatedAt: Date.now(), startedAt: plan.startedAt, ...(plan.plannedRuns ? { plannedRuns: plan.plannedRuns } : {}),
     problems, moneyPerRun: cap,
     // What checks a result ("Lean", or "Tests" for code): the page's feed names it.
     checker: domain.checker,
@@ -364,7 +366,7 @@ export function writeIndex(dir: string) {
   const experiments = (existsSync(folder) ? readdirSync(folder) : []).filter((f) => f.endsWith('.json')).map((f) => {
     const d = JSON.parse(readFileSync(join(folder, f), 'utf8')) as Snapshot;
     const runs = d.setups.reduce((a, s) => ({ done: a.done + s.runs.done, total: a.total + s.runs.total }), { done: 0, total: 0 });
-    return { id: d.id, title: d.title, file: `experiments/${f}`, updatedAt: d.updatedAt, startedAt: d.startedAt, running: runs.done < runs.total, paused: !!d.paused, runs, setups: d.setups.length, problems: d.targets.length };
+    return { id: d.id, title: d.title, file: `experiments/${f}`, updatedAt: d.updatedAt, startedAt: d.startedAt, ...(d.plannedRuns ? { plannedRuns: d.plannedRuns } : {}), running: runs.done < runs.total, paused: !!d.paused, runs, setups: d.setups.length, problems: d.targets.length };
   }).sort((a, b) => Number(b.running) - Number(a.running) || b.updatedAt - a.updatedAt);
   writeFileSync(join(dir, 'index.json'), JSON.stringify({ updatedAt: Date.now(), experiments }) + '\n');
   if (experiments[0]) copyFileSync(join(dir, experiments[0].file), join(dir, 'live.json'));

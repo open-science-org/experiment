@@ -204,7 +204,7 @@ if (cmd === 'community') {
   const societies = pick('societies', '').split(',').filter(Boolean);
   if (societies.length) rules.splice(0, rules.length, ...(societies as never[]));
   // Stop a bad run before it spends: an unknown flag (a typo runs with the default), or a setting out of range.
-  const KNOWN = ['labs', 'strong', 'weak', 'live', 'budget-turns', 'lookup', 'notebook', 'notebook-tokens', 'codex-price', 'stuck-note', 'max-size', 'domain', 'problems', 'config', 'agents', 'budget', 'rounds', 'repairs', 'knowledge', 'pricing', 'providers', 'follow', 'epoch', 'effort', 'conjectures', 'conjectureBounty', 'may-stop', 'counted', 'only', 'rules', 'societies', 'dry-run', 'stub', 'run', 'repeats', 'from-rep', 'k', 'parallel', 'max-tokens', 'think', 'design', 'small-steps', 'targets-in-system', 'show-failures', 'continue', 'free-search-tokens', 'library-search', 'related', 'retry-duplicates', 'free-coordination'];
+  const KNOWN = ['labs', 'strong', 'weak', 'live', 'budget-turns', 'lookup', 'notebook', 'notebook-tokens', 'codex-price', 'stuck-note', 'max-size', 'domain', 'problems', 'config', 'agents', 'budget', 'rounds', 'repairs', 'knowledge', 'pricing', 'providers', 'follow', 'epoch', 'effort', 'conjectures', 'conjectureBounty', 'may-stop', 'counted', 'only', 'rules', 'societies', 'dry-run', 'stub', 'run', 'repeats', 'from-rep', 'k', 'parallel', 'max-tokens', 'think', 'design', 'planned-runs', 'small-steps', 'targets-in-system', 'show-failures', 'continue', 'free-search-tokens', 'library-search', 'related', 'retry-duplicates', 'free-coordination'];
   const unknown = args.filter((a) => a.startsWith('--') && !KNOWN.includes(a.slice(2)));
   const { checkOptions } = await import('./community.ts');
   const { societyOptions } = await import('./societies.ts');
@@ -297,7 +297,7 @@ if (cmd === 'community') {
     const { experimentOf, startLiveStream } = await import('./live.ts');
     const continues = pick('continue', '');
     mkdirSync(join(LEAN_DIR, 'runs'), { recursive: true });
-    writeFileSync(join(LEAN_DIR, 'runs', `${id}.plan.json`), JSON.stringify({ id, societies, repeats, k, startedAt: Date.now(), ...(cfg.effects ? { effects: cfg.effects } : {}), ...(cfg.bottlenecks ? { bottlenecks: cfg.bottlenecks } : {}),
+    writeFileSync(join(LEAN_DIR, 'runs', `${id}.plan.json`), JSON.stringify({ id, societies, repeats, k, startedAt: Date.now(), ...(Number(pick('planned-runs', '')) > 0 ? { plannedRuns: Number(pick('planned-runs', '')) } : {}), ...(cfg.effects ? { effects: cfg.effects } : {}), ...(cfg.bottlenecks ? { bottlenecks: cfg.bottlenecks } : {}),
       ...(continues ? { continues, partOf: experimentOf(continues) } : {}) }) + '\n');
     // The Live page: on unless --live no; off for pipeline tests and in the test suite unless asked for.
     if (pick('live', stub || process.env.NODE_TEST_CONTEXT ? 'no' : 'yes') === 'yes') startLiveStream(id);
