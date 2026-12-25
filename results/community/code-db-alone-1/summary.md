@@ -2,18 +2,18 @@
 
 **Question:** With the same total money, how many targets does each way of organizing the labs solve, and does one lab with half the money solve fewer?
 
-**Answer:** Most targets proved: Single agent (never shared · α 1 · m 0 · m_bit 0 · f 0 · one lab, all the money), 13.50 of 16.
+**Answer:** Most targets proved: Single agent (never shared · α 1 · m 0 · m_bit 0 · f 0 · one lab, all the money), 13.13 of 16.
 
 ![SQL database, small size (16 targets): one Claude Haiku lab alone against four labs with the same $1.20, sharing nothing or sharing a library, and one lab alone with half the money as a control; 6 runs per setup, then up to 20 by the spread of step 1 (planned Dec 25)](figures/progress.svg)
 
 | society | targets proved | money to 8 targets | spent | lemmas proved | built on another lab | lemmas proved twice | targets proved twice | helpers written twice (same name, another lab) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Single agent (never shared · α 1 · m 0 · m_bit 0 · f 0 · one lab, all the money) | 13.50 ± 3.56 of 16 | $0.54 (5 of 6 got there) | $1.03 | 64.83 | 0.00 | 0.00 | 0.00 | 0.00 |
-| Single agent, half the money (never shared · α 1 · m 0 · m_bit 0 · f 0 · one lab, half the money) | 8.50 ± 3.83 of 16 | $0.46 (5 of 6 got there) | $0.60 | 42.50 | 0.00 | 0.00 | 0.00 | 0.00 |
-| Independent labs (never shared · α 1 · m 0 · m_bit 0 · f 0) | 6.17 ± 1.47 of 16 | $1.10 (2 of 6 got there) | $1.21 | 58.00 | 0.00 | 0.00 | 94.50 | 11.00 |
-| Shared library (public at once · α 1 · m 0 · m_bit 0 · f 0) | 9.50 ± 1.52 of 16 | $0.81 (6 of 6 got there) | $1.22 | 66.17 | 43.00 | 0.00 | 10.67 | 5.00 |
+| Single agent (never shared · α 1 · m 0 · m_bit 0 · f 0 · one lab, all the money) | 13.13 ± 3.76 of 16 | $0.59 (7 of 8 got there) | $1.01 | 63.25 | 0.00 | 0.00 | 0.00 | 0.00 |
+| Single agent, half the money (never shared · α 1 · m 0 · m_bit 0 · f 0 · one lab, half the money) | 8.50 ± 3.25 of 16 | $0.46 (7 of 8 got there) | $0.60 | 42.13 | 0.00 | 0.00 | 0.00 | 0.00 |
+| Independent labs (never shared · α 1 · m 0 · m_bit 0 · f 0) | 6.13 ± 1.25 of 16 | $1.13 (2 of 8 got there) | $1.21 | 58.00 | 0.00 | 0.00 | 95.38 | 11.38 |
+| Shared library (public at once · α 1 · m 0 · m_bit 0 · f 0) | 9.75 ± 1.39 of 16 | $0.77 (8 of 8 got there) | $1.22 | 67.63 | 43.50 | 0.00 | 11.38 | 5.75 |
 
-**Design** (fixed before the run): compared Single agent (never shared · α 1 · m 0 · m_bit 0 · f 0 · one lab, all the money); Single agent, half the money (never shared · α 1 · m 0 · m_bit 0 · f 0 · one lab, half the money); Independent labs (never shared · α 1 · m 0 · m_bit 0 · f 0); Shared library (public at once · α 1 · m 0 · m_bit 0 · f 0) · held the same: the same 4 agents (the single agent: the first, with all the money), $1.20 in all in every setup but one (Single agent, half the money has $0.60), Lean checks every proof · measure: targets proved by the end of a run, of 16; money to reach 8 targets is shown beside it, higher is better · 6 runs per setup, not paired. Cost: $24.39 as charged.
+**Design** (fixed before the run): compared Single agent (never shared · α 1 · m 0 · m_bit 0 · f 0 · one lab, all the money); Single agent, half the money (never shared · α 1 · m 0 · m_bit 0 · f 0 · one lab, half the money); Independent labs (never shared · α 1 · m 0 · m_bit 0 · f 0); Shared library (public at once · α 1 · m 0 · m_bit 0 · f 0) · held the same: the same 4 agents (the single agent: the first, with all the money), $1.20 in all in every setup but one (Single agent, half the money has $0.60), Lean checks every proof · measure: targets proved by the end of a run, of 16; money to reach 8 targets is shown beside it, higher is better · 8 runs per setup, not paired. Cost: $32.33 as charged.
 
 **Caveats:**
 - Labs could not stop early: each worked until its money or the rounds ran out, so setups are compared at the same money spent.
