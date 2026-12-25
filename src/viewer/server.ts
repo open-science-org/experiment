@@ -4,7 +4,7 @@
 import { MODEL_HISTORY, MODEL_VERSION } from '../engine/version.ts';
 import { createServer } from 'node:http';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { dirname, extname, join, normalize, relative } from 'node:path';
+import { basename, dirname, extname, join, normalize, relative } from 'node:path';
 import { marked } from 'marked';
 import katex from 'katex';
 import { ROOT, REPORTS_DIR, RESULTS_DIR } from '../paths.ts';
@@ -193,7 +193,7 @@ function pilotRuns() {
   const dir = join(LEAN_DIR, 'runs');
   if (!existsSync(dir)) return [];
   return readdirSync(dir).filter((d) => existsSync(join(dir, d, 'attempts.jsonl')) && !d.startsWith('stub-')).flatMap((d) => { try {
-    const opts = JSON.parse(readFileSync(join(dir, d, 'options.json'), 'utf8'));
+    const opts = readOptions(join(dir, d));
     const files = ['attempts.jsonl', 'events.jsonl'].map((f) => join(dir, d, f)).filter(existsSync);
     const modified = Math.max(0, ...files.map((f) => statSync(f).mtimeMs));
     const attempts = jsonl(join(dir, d, 'attempts.jsonl'));
@@ -215,7 +215,7 @@ function communityRuns() {
   for (const d of readdirSync(dir)) {
     const m = /^(.*)-(traditional|oso)$/.exec(d);
     if (!m || m[1].startsWith('test-') || !existsSync(join(dir, d, 'options.json'))) continue;
-    const opts = JSON.parse(readFileSync(join(dir, d, 'options.json'), 'utf8'));
+    const opts = readOptions(join(dir, d));
     if (opts.kind !== 'community') continue;
     const f = join(dir, d, 'actions.jsonl');
     const run = ids.get(m[1]) ?? { id: m[1], rules: [], modified: 0, actions: 0 };
@@ -252,13 +252,20 @@ function history() {
   return rows.sort((a, b) => b.at - a.at);
 }
 
+/** A run folder's options.json for the pages. `continuedFrom` keeps only the earlier run's folder name: older runs
+ *  saved a full local path there, which must not reach the public site. */
+function readOptions(dir: string) {
+  const o = JSON.parse(readFileSync(join(dir, 'options.json'), 'utf8'));
+  return typeof o.continuedFrom === 'string' ? { ...o, continuedFrom: basename(o.continuedFrom) } : o;
+}
+
 function communityRun(id: string) {
   if (!/^[\w.-]+$/.test(id)) throw new Error('bad run id');
   const out: Record<string, unknown> = { id };
   for (const rules of ['traditional', 'oso']) {
     const dir = join(LEAN_DIR, 'runs', `${id}-${rules}`);
     if (!existsSync(join(dir, 'options.json'))) continue;
-    out[rules] = { options: JSON.parse(readFileSync(join(dir, 'options.json'), 'utf8')), actions: jsonl(join(dir, 'actions.jsonl')), finished: existsSync(join(dir, 'result.json')) };
+    out[rules] = { options: readOptions(dir), actions: jsonl(join(dir, 'actions.jsonl')), finished: existsSync(join(dir, 'result.json')) };
   }
   out.targets = loadTasks().filter((t) => t.posted).map((t) => ({ id: t.publicId, depth: t.depth, bounty: 4 * 2 ** (t.depth - 1) }));
   return out;
@@ -267,7 +274,7 @@ function communityRun(id: string) {
 function pilotRun(id: string) {
   if (!/^[\w.-]+$/.test(id)) throw new Error('bad run id');
   const dir = join(LEAN_DIR, 'runs', id);
-  const opts = JSON.parse(readFileSync(join(dir, 'options.json'), 'utf8'));
+  const opts = readOptions(dir);
   const tasks = loadTasks(opts.problems ?? (id.startsWith('hard-check') ? 'hard' : 'main'));
   const pid = new Map(tasks.map((t) => [t.name, t.publicId]));
   return {
@@ -366,7 +373,7 @@ function leanData(exp: string) {
   const posted = tasks.filter((t) => t.posted).map((t) => ({ id: t.publicId, bounty: 4 * 2 ** (t.depth - 1), depth: t.depth }));
   const setups = [...new Set(mine.map((r) => r.key))].sort((a, b) => Object.keys(SOCIETIES).indexOf(a) - Object.keys(SOCIETIES).indexOf(b)).map((key) => {
     const first = mine.filter((r) => r.key === key).sort((a, b) => a.rep - b.rep)[0];
-    const options = JSON.parse(readFileSync(join(dir, `${id}-r${first.rep}-${key}`, 'options.json'), 'utf8'));
+    const options = readOptions(join(dir, `${id}-r${first.rep}-${key}`));
     const com = new Community(options);
     const lab = Math.min(1, options.agents.length - 1);
     const done = mine.filter((r) => r.key === key && r.done).map((r) => JSON.parse(readFileSync(join(dir, `${id}-r${r.rep}-${key}`, 'result.json'), 'utf8')) as CommunityResult);
@@ -422,7 +429,7 @@ function leanRun(id: string) {
   if (!existsSync(join(d, 'options.json'))) throw new Error('no such run');
   // The model's thinking, saved since 2026-11-07 in its own file: action number → one entry per reply.
   const thinking = Object.fromEntries(jsonl(join(d, 'reasoning.jsonl')).map((x) => [x.action, x.reasoning]));
-  return { id, options: JSON.parse(readFileSync(join(d, 'options.json'), 'utf8')), actions: jsonl(join(d, 'actions.jsonl')), thinking, finished: existsSync(join(d, 'result.json')) };
+  return { id, options: readOptions(d), actions: jsonl(join(d, 'actions.jsonl')), thinking, finished: existsSync(join(d, 'result.json')) };
 }
 
 /** Money spent on model calls, as charged, for every Lean run and benchmark: per experiment, in all, and over time.
@@ -458,7 +465,8 @@ async function costData() {
     const recs = files.flatMap((f) => jsonl(f));
     // A run carried on with --continue starts with the earlier run's turns copied in: count only its own.
     const from = existsSync(join(p, 'options.json')) ? (JSON.parse(readFileSync(join(p, 'options.json'), 'utf8')).continuedFrom as string | undefined) : undefined;
-    if (from && existsSync(join(from, 'actions.jsonl'))) recs.splice(0, jsonl(join(from, 'actions.jsonl')).length);
+    const prev = from ? join(dir, basename(from)) : '';
+    if (prev && existsSync(join(prev, 'actions.jsonl'))) recs.splice(0, jsonl(join(prev, 'actions.jsonl')).length);
     const modified = Math.max(statSync(p).mtimeMs, ...files.map((f) => statSync(f).mtimeMs));
     const undated = files.length ? Math.min(...files.map((f) => statSync(f).mtimeMs)) : modified;
     const m = /^(.*)-r(\d+)-(.+)$/.exec(d);
@@ -488,7 +496,7 @@ async function progressData() {
   for (const d of existsSync(dir) ? readdirSync(dir) : []) {
     const m = /^(.*)-r(\d+)-(.+)$/.exec(d);
     if (!m || !keys.includes(m[3]) || m[1].startsWith('test-') || !existsSync(join(dir, d, 'options.json'))) continue;
-    const opts = JSON.parse(readFileSync(join(dir, d, 'options.json'), 'utf8'));
+    const opts = readOptions(join(dir, d));
     const actions = jsonl(join(dir, d, 'actions.jsonl'));
     const f = join(dir, d, 'actions.jsonl');
     const modified = existsSync(f) ? statSync(f).mtimeMs : 0;

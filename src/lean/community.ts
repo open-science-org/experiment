@@ -17,7 +17,7 @@
 //                back, as in a shared library. A strong orchestration baseline, at the same total money.
 // Transcripts are large, so they stay in lean/runs/, out of git.
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { type CheckOptions } from './checker.ts';
 import { domainFor, listDomains, type Domain, type Written } from '../domain.ts';
 import { search, statementKey } from './search.ts';
@@ -1280,7 +1280,8 @@ export async function runCommunity(opts: CommunityOptions, chatFor: (com: Commun
     firstRound = Math.max(0, ...prev.actions.map((x) => x.round)) + 1;
     log(`  continuing ${from} from round ${firstRound}: ${prev.library.length} results, $${prev.spent.reduce((s, x) => s + x, 0).toFixed(2)} spent`);
   }
-  writeFileSync(join(dir, 'options.json'), JSON.stringify({ kind: 'community', ...opts, ...(from ? { continuedFrom: from } : {}), rewards: { gaps: LEAN_REWARDS.gaps(opts) } }, null, 1));
+  // continuedFrom is the earlier run's folder name (its run id), never a full path: options.json goes on the public site.
+  writeFileSync(join(dir, 'options.json'), JSON.stringify({ kind: 'community', ...opts, ...(from ? { continuedFrom: basename(from) } : {}), rewards: { gaps: LEAN_REWARDS.gaps(opts) } }, null, 1));
   // The exact instructions each lab gets, as sent (the viewer shows these; the code's wording may change later).
   const prompts = opts.agents.map((_, i) => com.systemPrompt(i));
   writeFileSync(join(dir, 'prompts.json'), JSON.stringify(prompts, null, 1));
