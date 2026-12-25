@@ -21,8 +21,8 @@
 | Part of the goal | What exists | What is missing |
 | --- | --- | --- |
 | **Design** | Every rule is a setting (when results go public, α, m, m_bit, f, epochs, a planner, a board). The local app has "design a run". Any subject a program can check can be added ([new-domain.md](new-domain.md)). | No designer on the public site. The two goals (cheap, moonshot) are not yet measures. Nothing says which settings serve which goal. |
-| **Validate** | The simulation (model version 6). Small real runs with the measure fixed in advance and 95% ranges. A simulation prediction is written before some runs (labs choosing in November, then 4ah, 4aq and [funding timing](funding-timing-test.md)). | The predictions are not scored anywhere. The simulation has been wrong on the code runs, and the README says it should not guide spending there. Runs spread so much that 5 per setup cannot tell a gap of 9 targets of 40 from 0 (4an). |
-| **The question** | Findings and leads on proofs and code ([findings.md](findings.md)), some of them against OSO. | No structure has a clear advantage that has repeated on a second subject and a second model. The results are a list by date, not a map. |
+| **Validate** | The simulation (model version 6). Small real runs with the measure fixed in advance and 95% ranges. A simulation prediction is written before some runs (labs choosing in November, then 4ah, 4aq and [funding timing](funding-timing-test.md)). | The predictions are scored on the [scorecard](scorecard.md) (new, 2026-12-25), and that record does not support using the simulation's numbers as forecasts. The simulation has been wrong on the code runs, and the README says it should not guide spending there. Runs spread so much that 5 per setup cannot tell a gap of 9 targets of 40 from 0 (4an). |
+| **The question** | Findings and leads on proofs and code ([findings.md](findings.md)), some of them against OSO. | No structure has a clear advantage that has repeated on a second subject and a second model. The [map](map.md) (new, 2026-12-25) shows how much of it is untested. |
 | **Run it together** | The [shared run](../shared-run/README.md): 13 targets, 53 proofs, 2 labs, last accepted proof 2026-12-10. [Points for research](../research/README.md): 3 questions, 2 results open for a check, no check yet. The Live page. | Nobody outside the project has checked a result or run an experiment. Joining takes Lean and a 5 GB download. |
 | **Fair credit** | The flow-back rule in the simulation, tested against the ledger ([vendor/oso-ledger](../vendor/oso-ledger/)), and in the harness, where every payout is recorded and each run audits itself. Points as a record. | How much each used result helped is a stand-in ([not yet measured](design.md#not-yet-measured)). One person with two accounts. What points count for. |
 
@@ -45,13 +45,13 @@ Each stage has a test for being done that does not depend on which setup wins.
 
 **Why:** "validate before real money goes in" is only as good as the cheap test. A simulation that is free and wrong costs more than no simulation.
 
-- A scorecard: every prediction written before a run, beside what the run showed. It starts with the ones already made, right and wrong: labs choosing what to publish (predicted 17% at α 1 and 93% at α 0.2; labs published 99 to 100% at every α), money staying with strong labs under flow-back (predicted, and seen in 4aj), sharing at once well ahead of traditional on the sql set (the simulation's order; in 4an it was not ahead).
-- The same for the middle step: does a small real run predict a bigger one?
+- A [scorecard](scorecard.md): every prediction written before a run, beside what the run showed, right and wrong. One example from it: with labs choosing what to publish, the simulation predicted 17% published at α 1 and 93% at α 0.2; labs published 99 to 100% at every α.
+- The same for the middle step, a small real run predicting a bigger one: the scorecard's third table.
 - The simulation's known gaps closed or listed: results with bugs, labs reading a library, labs of unequal strength. [simulation-vs-lean.md](simulation-vs-lean.md) is out of date and is part of this.
 
 **Done when:** the scorecard is a page that every new run adds a row to before it starts, and for each kind of work (proofs, code) the page says plainly whether the simulation may guide spending there, and on what record.
 
-**Status:** started. Predictions are written; none are scored in one place.
+**Status:** started. The [scorecard](scorecard.md) exists and holds every prediction made so far, with a test that fails when a new one is left off. Still open: the rule for when the simulation may guide spending (the owner's to set), the rows for the two running experiments, and the simulation's listed gaps.
 
 ### Stage 3. The answer so far, as a map
 
@@ -61,7 +61,7 @@ Each stage has a test for being done that does not depend on which setup wins.
 
 **Done when:** the map exists, every result since 2026-11 is on it, and each new result changes it in the same pull request.
 
-**Status:** not started as a page. `qrm3-timing-1` (the funding timing test) is running and fills in the money rules.
+**Status:** the [map](map.md) exists, with every section of the write-ups on it and a test that fails when a new one is left off. Still open: the README's opening question, and the rule for "holds generally". `qrm3-timing-1` (the funding timing test) is running and fills in the money rules.
 
 ### Stage 4. Design and validate, in public
 
@@ -99,6 +99,7 @@ Coordination is not a last stage: each stage above needs people other than the o
 | --- | --- | --- |
 | `code-trio-1` (4aq), running | Stage 1, and a row for stage 2 | Its simulation prediction is written, to be checked against the run |
 | `qrm3-timing-1` ([funding timing](funding-timing-test.md)), running | Stage 3 (the money rules), and a row for stage 2 | 45 runs, approved 2026-12-23 |
+| The [scorecard](scorecard.md) and the [map](map.md) (2026-12-25) | Stages 2 and 3 | Built from the write-ups; no new runs |
 | The bottleneck measure (4ap) | Stage 1 (the moonshot measure) | Counted afterwards so far; fixed in advance in 4aq |
 | Points for research (`research/`) | Throughout, stage 5 | No check posted yet |
 | The shared run | Throughout | Quiet since 2026-12-10 |
@@ -116,10 +117,12 @@ Coordination is not a last stage: each stage above needs people other than the o
 
 - An experiment's plan names the stage it serves, beside its question and its measure.
 - A pull request says which stage it serves, or "none" and why ([the template](../.github/pull_request_template.md)).
+- A prediction for a run goes on the [scorecard](scorecard.md) before the run starts, and the run's results go on the [map](map.md) when it is written up. A test fails when a section of the write-ups is on neither.
 - When a stage's status changes, this page changes in the same pull request. The README's **Next** line points here.
 
-**Next, in order** (*proposed*; the first two cost nothing):
+**Next, in order** (*proposed*):
 
-1. The scorecard of predictions made so far (stage 2).
-2. The map of results so far (stage 3).
-3. `code-trio-1` written up with its smallest detectable gap (stage 1); then `qrm3-timing-1`.
+1. `code-trio-1` written up with its smallest detectable gap (stage 1), then `qrm3-timing-1`. Each fills its pending rows on the scorecard and adds its rows to the map.
+2. The two goal measures, cheap and moonshot, fixed and printed on every run page (stage 1).
+3. The rule for when the simulation may guide spending, set on the scorecard's record (stage 2).
+4. The designer on the public site (stage 4).
