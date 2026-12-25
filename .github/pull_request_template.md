@@ -2,6 +2,8 @@
 
 **What and why:**
 
+**Roadmap stage it serves** ([docs/roadmap.md](../docs/roadmap.md)), or "none" and why:
+
 **Kind:** code · subject · experiment design · results · research record (question, result, check or claim) · docs · site rebuild
 
 **Checks:**

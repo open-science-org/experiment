@@ -1096,6 +1096,95 @@ Why: on the sql set a run's result hangs on one nested chain of parsers, so each
 
 The same script on the sql set (T6, T15, T21, T31) predicts much the same order (sharing at once 88 to 93%, traditional and public when used 37 to 48%). The simulation has been wrong in this way before: in 4an sharing at once was not ahead of traditional, and OSO α 0.2 public when used had the highest mean. So the prediction is written here only to be checked against the run, not as an expectation. One thing it does show: in the simulation a run that passes one parser does not as a rule pass the others (traditional passed all three or none in 11% of runs), so three separate parsers should give more readings a run than one chain.
 
+## 4ar. Coding, db set: one lab alone against four labs with the same money, design fixed in advance (6 to 20 runs per setup, planned 2026-12-25)
+
+**Why.** The [roadmap](roadmap.md#what-is-measured) measures collective intelligence as what a group gets beyond one lab alone with the same total money. No comparison since the November pilot has included that lab. This run does, and it is the first written to meet the five conditions of [stage 1](roadmap.md#stage-1-a-test-that-can-tell-designs-apart). It was proposed in [issue #189](https://github.com/open-science-org/experiment/issues/189).
+
+**Question:** With the same total money, does a group of four labs solve more of a software project than one lab alone? And if it does, is that because they share results, or only because there are four of them?
+
+**Plan, fixed before the run** (run `code-db-alone-1`; design and comparisons in [config/runs/code-db-alone-1.json](../config/runs/code-db-alone-1.json)). The set is the db set ([code/README.md](../code/README.md)): a small SQL database, public, 16 targets. Every lab is Claude Haiku through Claude Code (`code:haiku`), effort medium, 2 repairs (the settings of [4ab](#4ab-coding-db-set-five-runs-each-cut-short-by-the-usage-limit-2026-12-03)), library lookup on, budgets shown in turns, labs may not stop, fixed budgets (no `--follow`), knowledge reward off, 300 rounds. A lab alone gets as many rounds as four labs have turns (1,200), so money is its limit. Money is at the reference price.
+
+| Setup | Key | public-when | α | m | m_bit | f | Labs | Money a run |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| One lab alone | `single` | never shared | 1 | 0 | 0 | 0 | 1 | $1.20 |
+| Four labs, nothing shared | `independent` | never shared | 1 | 0 | 0 | 0 | 4 | $0.30 each |
+| Four labs, shared library | `shared` | at once | 1 | 0 | 0 | 0 | 4 | $0.30 each |
+| Control: one lab alone, half the money | `single-half` | never shared | 1 | 0 | 0 | 0 | 1 | $0.60 |
+
+- **Measure:** targets solved of 16 by the end of a run. Each difference of means with its 95% range (Student t, runs not paired). No p-values.
+- **Planned comparisons:**
+  1. **The collective gain:** `shared` minus `single`.
+  2. **Control,** expected clearly above 0: `single` minus `single-half`. If its range includes 0, the other comparisons are not read.
+  3. **What sharing adds:** `shared` minus `independent`.
+- **The gap the run is meant to see:** 3 targets of 16.
+- **Runs, in two steps fixed in advance:**
+  - Step 1: 6 runs per setup, 24 runs, $25.20 at the reference price (6 × ($1.20 + $1.20 + $1.20 + $0.60)).
+  - Then the spread of step 1 sets the runs a gap of 3 needs. The spread is the standard deviation of targets solved, pooled over the `single` and `shared` runs. The runs per setup are 15.7 × (spread ÷ 3)², rounded up, plus 1. That gives an 80% chance of seeing the gap at the 5% level (15.7 = 2 × (1.96 + 0.84)²). Only the spread is used, whatever the means show.
+  - With the spread seen at $1.20 of work in 4ab (about 1.9 targets, pooled over its three setups) that is 8. The saved file of 4ab holds the end counts of its cut runs, which give a spread of 3.0 in `runs-needed`. The 1.9 comes from the counts at $1.20 of work listed in 4ab.
+  - Step 2: further repeats up to that number, at most 20 per setup ($84 in all; hard cap $90). If more than 20 would be needed, the run stops after step 1 and reports the smallest gap it could have seen.
+- **Also reported, not planned:** `independent` minus `single`; functions built on another lab's function under the shared library (50.2 a run in 4ab); work spent when a setup reached 8 targets.
+- **Validity:** a run cut by the usage limit is run again from the start and the cut run is not counted. Payout audits must balance.
+- **No flow-back setup.** Flow-back is not under test, and labs have not acted on it ([issue #43](https://github.com/open-science-org/experiment/issues/43)).
+
+**Commands.** Step 1 is three batches of 2 repeats (8 runs, $8.40), one batch in each Claude usage window. Commit first, so every run uses one version. The code sandbox needs macOS `sandbox-exec`, Docker or bubblewrap. Add `--dry-run` to see what a command would do without calling a model.
+
+```sh
+run="node src/lean/cli.ts community --domain code --problems db --config config/runs/code-db-alone-1.json \
+  --societies single,single-half,independent,shared --agents code:haiku,code:haiku,code:haiku,code:haiku \
+  --effort medium --repairs 2 --lookup yes --budget-turns yes --may-stop no --knowledge off \
+  --budget 0.30 --rounds 300 --k 8 --run code-db-alone-1 --parallel"
+$run --repeats 2                  # batch 1
+$run --repeats 4 --from-rep 3     # batch 2
+$run --repeats 6 --from-rep 5     # batch 3
+node scripts/audit-runs.ts code-db-alone-1
+node scripts/runs-needed.ts --run code-db-alone-1 --a shared --b single --gap 3
+```
+
+In zsh, the Mac's default shell, write `${=run}` in place of `$run`. `--from-rep` reads the earlier runs from `lean/runs/`, so all batches run on one computer. `--k 8` puts the work spent to reach 8 targets in the summary.
+
+- **A cut run** has a `stopped.json` in its folder. Move the folder to `lean/runs/cut-<its name>` (add a number if that exists), then give the batch's command again with `--from-rep` one above its `--repeats` (for batch 1: `--repeats 2 --from-rep 3`). Only the missing run is run.
+- **Step 2's number** is the last line of `runs-needed`. At 6 or less there is no step 2. Above 20 the run stops. Otherwise go on in the same way, at most 2 repeats a batch, up to that number (`--repeats 8 --from-rep 7`, and so on).
+- **The hard cap** is $90, cut runs included. The command line has no cap across commands, so it is kept by hand. Before each batch, add up what has been spent, and do not start the batch if that plus the batch ($4.20 a repeat, and a little for library searches the harness pays) would pass $90:
+
+```sh
+node -e "const fs=require('fs');import('./scripts/funding-timing-measures.ts').then(m=>{let t=0;for(const d of fs.readdirSync('lean/runs'))if(d.includes('code-db-alone-1-r')&&fs.existsSync('lean/runs/'+d+'/actions.jsonl'))t+=m.costOfLines(fs.readFileSync('lean/runs/'+d+'/actions.jsonl','utf8'));console.log(t.toFixed(2))})"
+```
+
+**Leads it starts from.** On the small sql set one Haiku lab alone solved all 20 targets for $0.78 of work, and four labs sharing needed $1.81 ([4af](#4af-coding-sql-set-small-size-of-the-big-software-test-first-look-one-run-each-2026-12-09), one run each). On the db set one lab with $1 solved 2 of 16 (`test-db-haiku-cal`, [4z](#4z-coding-db-set-first-look-one-run-each-2026-12-03)). Groups of four had solved 7.4 to 8.0 of 16 by $1.20 of work ([4z](#4z-coding-db-set-first-look-one-run-each-2026-12-03), [4ab](#4ab-coding-db-set-five-runs-each-cut-short-by-the-usage-limit-2026-12-03)).
+
+**What the proposer expects (written before any run; a stated expectation, not the simulation).** Written by Claude Code for the owner.
+
+- (a) Control: one lab with $1.20 solves at least 3 more targets than one lab with $0.60.
+- (b) The collective gain: no gap of 3. Shared library near 7 to 8 of 16 as in 4ab, one lab alone near 6, so shared minus alone between 0 and +3 with a range that includes 0 or sits below 3.
+- (c) What sharing adds: the shared library solves at least 3 more targets than four labs sharing nothing (expected about 4 of 16).
+
+**What the simulation predicts (free, no model runs).** The simulation run on the db set's own reference graph (98 results, its calls the results it needs, 16 targets), with identical labs and equal fixed budgets, 40 rounds, 20,000 runs a setup. The money was set so that four sharing labs solve 7.4 of 16, the shared library's mean at $1.20 of work in [4ab](#4ab-coding-db-set-five-runs-each-cut-short-by-the-usage-limit-2026-12-03): 0.15 of one pass of the graph (726 units), and 363 for the control. That one number is fitted; the other three setups are predicted. Four labs sharing nothing are four runs of one lab with a quarter of the money each; a target counts when any of them solves it. Command: `node scripts/sim-bottlenecks.ts --alone --money 0.15 --seeds 20000 --eta 0.6 --sets db`.
+
+| Setup | Targets solved of 16 (95% range) |
+| --- | --- |
+| One lab, all the money | 7.4 (7.4 to 7.4) |
+| Four labs, nothing shared | 3.6 (3.6 to 3.6) |
+| Four labs, everything public at once | 7.4 (7.4 to 7.4) |
+| One lab, half the money | 6.1 (6.0 to 6.1) |
+
+| Planned difference | Targets (95% range) |
+| --- | --- |
+| Collective gain: `shared` minus `single` | 0.0 (0.0 to 0.0) |
+| Control: `single` minus `single-half` | +1.3 (1.3 to 1.3) |
+| What sharing adds: `shared` minus `independent` | +3.8 (3.7 to 3.8) |
+
+The prediction is written only to be checked against the run. At one pass of money both one lab and four sharing labs end near the ceiling (15.5 of 16). The simulation has no dollar scale. The ranges show only the spread between simulated runs, not how far the simulation may be from real labs.
+
+**How the run meets [stage 1](roadmap.md#stage-1-a-test-that-can-tell-designs-apart)'s five conditions.**
+
+| Condition | In this plan |
+| --- | --- |
+| The gap, with its runs and money, from the test bed's known spread | 3 targets of 16. 8 runs per setup on 4ab's spread; step 1's spread sets the number, at most 20 ($84, cap $90). |
+| A positive control | `single` minus `single-half`: twice the money. |
+| The baseline: one lab alone with the same money | `single`, $1.20. |
+| Labs that act on the rule under test | The rule under test is sharing. Labs built on another lab's function 50.2 times a run under the shared library in 4ab; this run reports it again. |
+| Both goal measures, once saved runs show they differ | The check on saved runs has not been done. So only targets solved is fixed, with work to reach 8 targets reported beside it. |
+
 ## 5. Is the test setup sound? (harness checks)
 
 | Check | Result |

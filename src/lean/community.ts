@@ -258,6 +258,9 @@ export interface CommunityOptions {
   /** Which problem set: the main 8 targets (default) or those plus the harder targets (see lean/reference-dag-hard.md).
    *  For another subject, the name of one of its sets. */
   problems?: Problems;
+  /** One lab with half of what the other setups have in all (the setup 'single-half', src/lean/societies.ts). It changes
+   *  nothing in the run; summaries use it to say how much money the setup had. */
+  halfMoney?: boolean;
   /** Enforced persona features, per lab: repairs per action, reasoning effort, and whether it sees others' results. */
   repairsByLab?: number[];
   effortByLab?: ('low' | 'medium' | 'high')[];

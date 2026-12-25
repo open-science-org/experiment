@@ -5,7 +5,7 @@ import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { BENCH_DIR, bannedTactics, compile, extractTactics, indentProof } from '../src/bench/check.ts';
-import { SOCIETIES, societyOptions, writeSocieties } from '../src/lean/societies.ts';
+import { SOCIETIES, osoParams, societyOptions, writeSocieties } from '../src/lean/societies.ts';
 import { Community, runCommunity, stats, referenceAgent, type CommunityOptions } from '../src/lean/community.ts';
 import { leanReady } from '../src/lean/tasks.ts';
 import { RESULTS_DIR } from '../src/paths.ts';
@@ -43,14 +43,43 @@ test('with Mathlib: a proof starting at the margin with nested lines is accepted
 
 const base: CommunityOptions = { agents: ['a', 'b', 'c', 'd'], budget: 0.5, rounds: 30, repairs: 2, alpha: 0.8, mint: 1, effort: 'medium', allowGrind: true, rules: 'oso' } as CommunityOptions;
 
-test('every society has the same total money; the single agent has it all, with rounds to spend it', () => {
+test('every society but the half-money control has the same total money; the single agent has it all, with rounds to spend it', () => {
   for (const key of Object.keys(SOCIETIES)) {
     const o = societyOptions(key, base);
-    assert.equal(o.budget * o.agents.length, 2, key);
+    assert.equal(o.budget * o.agents.length, key === 'single-half' ? 1 : 2, key);
+    assert.equal(o.halfMoney, key === 'single-half' ? true : undefined, key);
   }
   const one = societyOptions('single', base);
   assert.deepEqual([one.agents.length, one.rounds], [1, 120]);
   assert.equal(societyOptions('oso-0.2', base).alpha, 0.2);
+});
+
+test('the half-money control is the single agent with half the money and nothing else changed, and says so', () => {
+  const com: CommunityOptions = { ...base, budget: 0.3, rounds: 300 };
+  const one = societyOptions('single', com), half = societyOptions('single-half', com);
+  assert.deepEqual([one.agents, one.budget, one.rounds], [['a'], 1.2, 1200]);
+  assert.deepEqual([half.budget, half.rounds], [0.6, 1200]);
+  const { budget: _b, halfMoney: _h, ...rest } = half, { budget: _c, ...whole } = one;
+  assert.deepEqual(rest, whole);
+  assert.match(osoParams(one), /one lab, all the money$/);
+  assert.match(osoParams(half), /one lab, half the money$/);
+});
+
+test('a summary with the half-money control says it has half, and draws the three contrasts', () => {
+  const com: CommunityOptions = { ...base, budget: 0.3, problems: undefined };
+  const run = (key: string) => {
+    const opts = { ...societyOptions(key, com), counted: ['T1'] };
+    return { key, rep: 1, runId: key, result: { opts, actions: [], library: [], earnings: opts.agents.map(() => 0), spent: opts.agents.map(() => 0) } };
+  };
+  const index = join(RESULTS_DIR, 'README.md'), kept = readFileSync(index, 'utf8');
+  const effects = { measure: 'targetsSolved', name: 'targets solved', contrasts: [{ label: 'Collective gain', a: 'shared', b: 'single' }, { label: 'Control', a: 'single', b: 'single-half' }, { label: 'Sharing', a: 'shared', b: 'independent' }] };
+  const dir = writeSocieties(`test-half-${process.pid}`, ['single', 'single-half', 'independent', 'shared'].map(run), 1, '', true, effects);
+  const summary = readFileSync(join(dir, 'summary.md'), 'utf8');
+  assert.match(summary, /\$1\.20 in all in every setup but one \(Single agent, half the money has \$0\.60\)/);
+  const chart = readFileSync(join(dir, 'figures', 'effects.svg'), 'utf8');
+  for (const c of effects.contrasts) assert.ok(chart.includes(c.label), c.label);
+  renameSync(dir, join(tmpdir(), `oso-test-half-${process.pid}`));
+  writeFileSync(index, kept);
 });
 
 test('the planner reads `LAB n:` lines and charges lab 1; a reply without them is an unusable plan, not a failed attempt', async () => {
