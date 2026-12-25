@@ -412,7 +412,7 @@ These setups in [src/lean/societies.ts](../src/lean/societies.ts) have never had
 
 ## Against one lab alone
 
-The [roadmap](roadmap.md) proposes to measure collective intelligence as what a group gets beyond one lab alone with the same total money. No comparison here with 5 or more runs per setup includes that lab. What exists:
+The [roadmap](roadmap.md) proposes to measure collective intelligence as what a group gets beyond one lab alone with the same total money. No comparison here with 5 or more runs per setup includes that lab. `code-db-alone-1` ([4ar](ai-agent-results.md#4ar-coding-db-set-one-lab-alone-against-four-labs-with-the-same-money-design-fixed-in-advance-6-to-20-runs-per-setup-planned-2026-12-25)) is planned to be the first comparison with that lab. What exists:
 
 - **The November pilot** ([3](ai-agent-results.md#3-seven-setups-pilot-2026-11-07), 2 runs per setup, group H): shared library against single agent, one lab with all the money, 5.0 against 4.0 targets of 8.
 - **Four labs against one on the theorem** ([4ad](ai-agent-results.md#4ad-qr-with-stronger-labs-four-gpt-62-sol-labs-prove-the-theorem-under-the-shared-library-not-under-oso-one-run-each-2026-12-04), group H): four GPT-6.2 Sol labs sharing proved it for $6.03; one such lab, in a separate calibration, did not for $5. One run a side, and the four were offered more money.
@@ -463,6 +463,7 @@ These sections of [the write-ups](ai-agent-results.md) add no row.
 | [4ai](ai-agent-results.md#4ai-coding-sql-set-medium-and-full-sizes-one-lab-alone-calibration-one-run-each-2026-12-10) | Calibration, one lab alone |
 | [4ap](ai-agent-results.md#4ap-coding-sql-set-medium-size-getting-past-the-expression-parser-by-setup-no-model-runs-2026-12-24) | Recount, no model runs |
 | [4aq](ai-agent-results.md#4aq-coding-trio-set-three-tools-that-share-nothing-getting-past-three-separate-parsers-design-fixed-in-advance-5-runs-per-setup-planned-2026-12-24) | Planned, no results yet |
+| [4ar](ai-agent-results.md#4ar-coding-db-set-one-lab-alone-against-four-labs-with-the-same-money-design-fixed-in-advance-6-to-20-runs-per-setup-planned-2026-12-25) | Planned, no results yet |
 | [5](ai-agent-results.md#5-is-the-test-setup-sound-harness-checks) | Harness checks |
 | [6](ai-agent-results.md#6-what-is-still-open) | Open questions |
 

@@ -52,6 +52,16 @@ Each stage ends in an outcome, not a page, and no test depends on which setup wi
 
 **What it costs, said plainly.** Across the 25 runs of 4an the spread between runs of one setup is about 12 targets of 40 (standard deviation, pooled over the five setups; calculated for this page from the runs listed in 4an). To see a gap of 9 targets four times in five, a comparison needs about 30 runs per setup: about $190 a setup at 4an's $6.34 a run. A gap of 15 needs about 11 runs; a gap of 20 needs about 6. So a comparison of five setups at 5 runs each can only see very large gaps. The choices are fewer setups at a time, a test bed with less spread, or a bigger gap.
 
+**The other test beds spread less.** The same sum for every saved experiment with 5 or more runs per setup (`node scripts/runs-needed.ts --all`; two experiments the usage limit cut, `code-db-haiku-2` and `qrm3-fixed-1`, are left out):
+
+| Test bed | Spread between runs of one setup | Smallest gap its runs could see |
+| --- | --- | --- |
+| Code, medium sql set (40 targets), 2 experiments | 9.9 and 12.3 targets | 17.6 and 21.8 targets, with 5 runs per setup |
+| Code, db set (16 targets) | 1.9 targets at $1.20 of work (4ab, counted from its listed runs) | about 3.3 targets, with 5 runs per setup |
+| Proofs (8 to 27 targets), 13 experiments | 0.5 to 1.8 targets | 0.8 to 3.2 targets, with 5 to 20 runs per setup |
+
+So the cost above belongs to the medium sql set, not to every test bed. A gap of 3 targets of 16 on the db set needs about 8 runs per setup. Low spread is not enough by itself: on the QR set it goes with the ceiling.
+
 A comparison counts for this stage when, before it starts, its plan gives:
 
 - **The gap it is meant to see**, with the number of runs and the money that needs, worked out from the test bed's known spread.
@@ -62,7 +72,7 @@ A comparison counts for this stage when, before it starts, its plan gives:
 
 **Done when:** one comparison that meets all five has been run, and its 95% range is narrower than the gap its plan named.
 
-**Status:** not met. `code-trio-1` (4aq) is running with five setups at 5 runs each, no gap named and no single lab. It will give the spread on a new test bed, which the next plan needs. Its plan expects three separate readings a run; so far only the simulation says so.
+**Status:** not met. `code-trio-1` (4aq) is running with five setups at 5 runs each, no gap named and no single lab. It will give the spread on a new test bed, which the next plan needs. Its plan expects three separate readings a run; so far only the simulation says so. `code-db-alone-1` (4ar, [issue #189](https://github.com/open-science-org/experiment/issues/189)) is planned as the first comparison written to meet the conditions: one lab alone against four labs with the same money, on the public db set, with a gap of 3 targets of 16 named and a control. It has not run.
 
 ### Stage 2. A cheap test that can be trusted
 
@@ -135,6 +145,7 @@ Coordination is not a last stage: every stage above needs people other than the 
 | --- | --- | --- |
 | `code-trio-1` (4aq), running | Stage 1, in part | Gives the spread on a new test bed. Names no gap and has no single lab, so it cannot finish the stage |
 | `qrm3-timing-1` ([funding timing](funding-timing-test.md)), running | Stage 3, the money rules | Approved 2026-12-23, before this roadmap. QR is near its ceiling. Its simulation prediction is for another tree, so it cannot be scored as written |
+| `code-db-alone-1` (4ar, issue #189), planned | Stage 1 | One lab alone against four labs sharing or not, same money, public set. Design fixed; waits for the owner's go-ahead to run |
 | The [scorecard](scorecard.md) and the [map](map.md) (2026-12-25) | Stages 2 and 3 | Built from the write-ups; no new runs. They are records, not the stages' outcomes |
 | The bottleneck measure (4ap) | Stage 1 (the moonshot measure) | Counted afterwards so far; fixed in advance in 4aq. Its hard parts are named from a private reference |
 | Points for research (`research/`) | Throughout, stage 5 | No check posted yet |
@@ -161,8 +172,8 @@ Coordination is not a last stage: every stage above needs people other than the 
 
 **Next, in order** (*proposed*; the first two cost nothing):
 
-1. **On saved runs:** the spread of each test bed, the runs a named gap would need, and whether the two goal measures rank the setups differently (stage 1).
-2. **The plan for the next comparison,** before any run: its gap, its runs and money, two or three setups, the single lab, and a positive control (stage 1). A budget for the plan as a whole.
+1. **On saved runs:** whether the two goal measures rank the setups differently (stage 1). The spread of each test bed and the runs a named gap needs are done (stage 1, above; `node scripts/runs-needed.ts`).
+2. **Run `code-db-alone-1`** (4ar): the first comparison planned with a gap, its runs and money, the single lab and a control (stage 1). A budget for the plan as a whole.
 3. `code-trio-1` and `qrm3-timing-1` written up, each with the smallest gap it could have seen. Each fills its rows on the scorecard and the map.
 4. **A check run for issue #43:** do labs act on the rule when it is the only thing that changes (stage 1).
 5. **The first outside rerun,** on a public set (stage 4, throughout).
