@@ -22,6 +22,7 @@
 //     --societies choose-off-1,choose-off-0.8,choose-off-0.2: the same with the knowledge reward off (these setups set it; --knowledge does not change a choose setup)
 //     --societies shared-used,oso-0.2-used: public when used (a helper is public once a solved target of its author rests
 //                                 on it; every lab sees every lab's failed tries), α 1 and α 0.2 (2026-12-18)
+//     --societies single,single-half: one lab alone with everyone's money, and the same lab with half of it (a control)
 //     --societies oso-0.2-record: OSO α 0.2 with the track record shown (next to each public result, how many solved
 //                                 targets and failed tries called it); rewards unchanged (2026-12-20)
 //     --societies oso-0.2-used-board: OSO α 0.2, public when used, with the board shown (next to each open target,
@@ -233,7 +234,9 @@ if (cmd === 'community') {
     if (model.startsWith('codex:') && !Object.hasOwn(CODEX_PRICES, model.slice(6)) && !(codexGiven?.length === 3 && codexGiven.every((x) => Number.isFinite(x) && x >= 0))) bad.push(`No list price for ${model}: add --codex-price input,cached,output (dollars per million tokens). Listed: ${Object.keys(CODEX_PRICES).join(', ')}`);
   }
   if (bad.length) { console.error(`Not started:\n- ${bad.join('\n- ')}`); process.exit(1); }
-  console.log(`${rules.length} communities × ${agents.length} labs × $${base.budget} = $${(rules.length * agents.length * base.budget).toFixed(2)} at most; up to ${base.rounds} rounds.`);
+  // The half-money control has less than the others, so the total is summed over the setups, not multiplied out.
+  const halves = societies.filter((r) => societyOptions(r, { ...base, rules: 'oso' }).halfMoney).length;
+  console.log(`${rules.length} communities × ${agents.length} labs × $${base.budget}${halves ? `, less half of ${halves} (the half-money control)` : ''} = $${((rules.length - halves / 2) * agents.length * base.budget).toFixed(2)} at most; up to ${base.rounds} rounds.`);
   for (const line of kindLines(base)) console.log(`  ${line}`);
   if (flag('dry-run')) process.exit(0);
   // Models on this machine (`local:<ollama model>`) need no key and cost nothing; see LOCAL_PRICE.
