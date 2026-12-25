@@ -2158,6 +2158,8 @@ async function drawHome() {
     $('h-ms').innerHTML = r.milestones.map((m) => { const st = /^((?:first runs )?done(?: [\d-]+)?|planned|running)[:\s]*(.*)$/i.exec(m.status || 'planned'), chip = st ? st[1] : m.status, more = st ? st[2] : ''; return `<div class="ms"><span class="id">${esc(m.id)}</span><span>${esc(m.title)}</span><span class="chip ${cls(m.status)}">${esc(chip)}</span>${more ? `<span class="q">${esc(more)}</span>` : ''}${m.question ? `<span class="q">${esc(m.question)}</span>` : ''}</div>`; }).join('') || '<p class="muted">No roadmap found.</p>';
   }).catch((e) => { $('h-ms').textContent = e.message; });
   api('/api/doc?path=docs/findings.md').then((d) => { $('h-findings').innerHTML = d.html; }).catch((e) => { $('h-findings').textContent = e.message; });
+  // The public copy has no running panel and no money panel (both app-only), and no data saved for them.
+  if (STATIC) return;
   drawHomeRunning();
   api('/api/costs').then((c) => {
     const cut = new Date().setHours(0, 0, 0, 0), before = c.series.filter(([t]) => t < cut).at(-1)?.[1] ?? 0;
