@@ -1185,6 +1185,49 @@ The prediction is written only to be checked against the run. At one pass of mon
 | Labs that act on the rule under test | The rule under test is sharing. Labs built on another lab's function 50.2 times a run under the shared library in 4ab; this run reports it again. |
 | Both goal measures, once saved runs show they differ | The check on saved runs has not been done. So only targets solved is fixed, with work to reach 8 targets reported beside it. |
 
+### Step 1 (6 runs per setup), 2026-12-25: not the result
+
+Nothing here is a result. Step 1 exists to measure the spread. The saved runs are in [results/community/code-db-alone-1](../results/community/code-db-alone-1/summary.md).
+
+| Setup (targets solved of 16) | Repeat 1 | 2 | 3 | 4 | 5 | 6 | Mean |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `single` | 12 | 16 | 16 | 14 | 16 | 7 | 13.50 |
+| `single-half` | 9 | 9 | 12 | 10 | 1 | 10 | 8.50 |
+| `independent` | 5 | 8 | 8 | 6 | 5 | 5 | 6.17 |
+| `shared` | 8 | 10 | 8 | 12 | 9 | 10 | 9.50 |
+
+| Planned difference | Targets (95% range) |
+| --- | --- |
+| Collective gain: `shared` minus `single` | −4.0 (−8.1 to +0.1) |
+| Control: `single` minus `single-half` | +5.0 (−0.5 to +10.5) |
+| What sharing adds: `shared` minus `independent` | +3.3 (+1.1 to +5.6) |
+
+**The reading rule.** The control's range includes 0 after step 1. So by the plan the other two comparisons are not read yet.
+
+**Step 2.** The spread pooled over `single` and `shared` is 2.74. The smallest gap 6 runs per setup could see is 4.43. A gap of 3 needs 15 runs per setup:
+
+```
+$ node scripts/runs-needed.ts --run code-db-alone-1 --a shared --b single --gap 3
+shared: 6 runs, mean 9.50, standard deviation 1.52
+single: 6 runs, mean 13.50, standard deviation 3.56
+pooled standard deviation: 2.74
+smallest gap 6 runs per setup could see (80% chance, 5% level): 4.43
+runs per setup a gap of 3 needs: 15
+```
+
+So step 2 is 9 more repeats per setup (repeats 7 to 15): 36 runs, at most $37.80, inside the $90 cap. On the control pair alone (`single` and `single-half`) the spread is 3.70, which would need 25 runs. The plan's rule uses `single` and `shared`. The write-up will say if the control is still unclear at 15.
+
+**How it was run, and where that departs from the plan.**
+
+- It ran in a cloud container, not on the owner's Mac. The code sandbox was bubblewrap (the manifests say `bwrap`).
+- The Live page was off.
+- The three batches ran in two usage windows, not one batch per window.
+- The design was fixed at commit 1c14defe. PR #187 was not merged before the runs, on the owner's word. Batches 2 and 3 ran from later commits that added only saved results.
+- Each lab call carried about 1,250 extra tokens of the cloud session's own context, the same in every setup.
+- The first attempt at batch 2 (repeats 3 and 4) was cut by the usage limit at about 09:20 UTC. Its eight runs were discarded, run again from the start, and are not counted.
+- Money: $24.53 of work in the 24 counted runs plus $1.31 in the cut runs, $25.84 in all.
+- All 24 runs balance in the audit (`node scripts/audit-runs.ts code-db-alone-1`).
+
 ## 5. Is the test setup sound? (harness checks)
 
 | Check | Result |
