@@ -22,37 +22,37 @@
   .ce { stroke: var(--ink); } .fe { fill: var(--ink); }
 </style><rect class="bg" width="930" height="320" rx="8"/>
 <text class="title" x="20" y="30">The comparisons fixed in advance: targets solved</text>
-<text class="sub" x="20" y="50">Difference of means, a run each, with 95% ranges (Student t, runs not paired); 4 runs per setup.</text>
-<line class="grid" x1="392.5790729824178" x2="392.5790729824178" y1="74" y2="276"/>
-<text class="tick" x="392.5790729824178" y="292" text-anchor="middle">−10.0</text>
-<line class="grid" x1="480.7918425356581" x2="480.7918425356581" y1="74" y2="276"/>
-<text class="tick" x="480.7918425356581" y="292" text-anchor="middle">−5.0</text>
-<line class="base" x1="569.0046120888983" x2="569.0046120888983" y1="74" y2="276" style="stroke-width:1.5"/>
-<text class="tick" x="569.0046120888983" y="292" text-anchor="middle">0</text>
-<line class="grid" x1="657.2173816421385" x2="657.2173816421385" y1="74" y2="276"/>
-<text class="tick" x="657.2173816421385" y="292" text-anchor="middle">+5.0</text>
+<text class="sub" x="20" y="50">Difference of means, a run each, with 95% ranges (Student t, runs not paired); 6 runs per setup.</text>
+<line class="grid" x1="456.0655945129001" x2="456.0655945129001" y1="74" y2="276"/>
+<text class="tick" x="456.0655945129001" y="292" text-anchor="middle">−5.0</text>
+<line class="base" x1="539.6914475946953" x2="539.6914475946953" y1="74" y2="276" style="stroke-width:1.5"/>
+<text class="tick" x="539.6914475946953" y="292" text-anchor="middle">0</text>
+<line class="grid" x1="623.3173006764906" x2="623.3173006764906" y1="74" y2="276"/>
+<text class="tick" x="623.3173006764906" y="292" text-anchor="middle">+5.0</text>
+<line class="grid" x1="706.9431537582858" x2="706.9431537582858" y1="74" y2="276"/>
+<text class="tick" x="706.9431537582858" y="292" text-anchor="middle">+10.0</text>
 <text class="axis" x="560" y="310" text-anchor="middle">Difference in targets solved a run</text>
 <text class="label" x="20" y="106">Collective gain (shared library minus one lab alone): Shared library minus Single agent</text>
 <text class="tick" x="20" y="122" style="font-size:11px">Changes: never shared, one lab, all the money → public</text>
 <text class="tick" x="20" y="135" style="font-size:11px">at once</text>
-<line class="line ce" x1="404.8" x2="556.8" y1="109" y2="109" style="stroke-width:2.5"/>
+<line class="line ce" x1="404.8" x2="540.8" y1="109" y2="109" style="stroke-width:2.5"/>
 <line class="line ce" x1="404.8" x2="404.8" y1="103" y2="115" style="stroke-width:2"/>
-<line class="line ce" x1="556.8" x2="556.8" y1="103" y2="115" style="stroke-width:2"/>
-<circle class="dot fe" cx="480.8" cy="109" r="6"><title>Collective gain (shared library minus one lab alone): Shared library minus Single agent: −5.0 (95% range −9.3 to −0.7)</title></circle>
-<text class="label" x="756" y="113">−5.0<tspan class="tick" style="font-weight:400"> (−9.3 to −0.7)</tspan></text>
+<line class="line ce" x1="540.8" x2="540.8" y1="103" y2="115" style="stroke-width:2"/>
+<circle class="dot fe" cx="472.8" cy="109" r="6"><title>Collective gain (shared library minus one lab alone): Shared library minus Single agent: −4.0 (95% range −8.1 to +0.1)</title></circle>
+<text class="label" x="756" y="113">−4.0<tspan class="tick" style="font-weight:400"> (−8.1 to +0.1)</tspan></text>
 <text class="label" x="20" y="168">Control, expected above 0 (one lab alone minus one lab with half): Single agent minus Single agent, half the money</text>
 <text class="tick" x="20" y="184" style="font-size:11px">Changes: one lab, half the money → one lab, all the</text>
 <text class="tick" x="20" y="197" style="font-size:11px">money</text>
-<line class="line ce" x1="581.6" x2="715.2" y1="171" y2="171" style="stroke-width:2.5"/>
-<line class="line ce" x1="581.6" x2="581.6" y1="165" y2="177" style="stroke-width:2"/>
+<line class="line ce" x1="531.5" x2="715.2" y1="171" y2="171" style="stroke-width:2.5"/>
+<line class="line ce" x1="531.5" x2="531.5" y1="165" y2="177" style="stroke-width:2"/>
 <line class="line ce" x1="715.2" x2="715.2" y1="165" y2="177" style="stroke-width:2"/>
-<circle class="dot fe" cx="648.4" cy="171" r="6"><title>Control, expected above 0 (one lab alone minus one lab with half): Single agent minus Single agent, half the money: +4.5 (95% range +0.7 to +8.3)</title></circle>
-<text class="label" x="756" y="175">+4.5<tspan class="tick" style="font-weight:400"> (+0.7 to +8.3)</tspan></text>
+<circle class="dot fe" cx="623.3" cy="171" r="6"><title>Control, expected above 0 (one lab alone minus one lab with half): Single agent minus Single agent, half the money: +5.0 (95% range −0.5 to +10.5)</title></circle>
+<text class="label" x="756" y="175">+5.0<tspan class="tick" style="font-weight:400"> (−0.5 to +10.5)</tspan></text>
 <text class="label" x="20" y="230">What sharing adds (shared library minus four labs apart): Shared library minus Independent labs</text>
 <text class="tick" x="20" y="246" style="font-size:11px">Changes: never shared → public at once</text>
-<line class="line ce" x1="549.3" x2="685.8" y1="233" y2="233" style="stroke-width:2.5"/>
-<line class="line ce" x1="549.3" x2="549.3" y1="227" y2="239" style="stroke-width:2"/>
-<line class="line ce" x1="685.8" x2="685.8" y1="227" y2="239" style="stroke-width:2"/>
-<circle class="dot fe" cx="617.5" cy="233" r="6"><title>What sharing adds (shared library minus four labs apart): Shared library minus Independent labs: +2.8 (95% range −1.1 to +6.6)</title></circle>
-<text class="label" x="756" y="237">+2.8<tspan class="tick" style="font-weight:400"> (−1.1 to +6.6)</tspan></text>
+<line class="line ce" x1="558.4" x2="632.5" y1="233" y2="233" style="stroke-width:2.5"/>
+<line class="line ce" x1="558.4" x2="558.4" y1="227" y2="239" style="stroke-width:2"/>
+<line class="line ce" x1="632.5" x2="632.5" y1="227" y2="239" style="stroke-width:2"/>
+<circle class="dot fe" cx="595.4" cy="233" r="6"><title>What sharing adds (shared library minus four labs apart): Shared library minus Independent labs: +3.3 (95% range +1.1 to +5.6)</title></circle>
+<text class="label" x="756" y="237">+3.3<tspan class="tick" style="font-weight:400"> (+1.1 to +5.6)</tspan></text>
 </svg>
