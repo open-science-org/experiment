@@ -35,7 +35,7 @@ Labs of two strengths: strong (more effort and repairs) and weak. Money follows 
 
 **5. Earlier Lean runs: no clear gain from flow-back on top of sharing.** OSO α 0.2 got +0.4 targets a run against sharing only over 20 runs each (95% range −0.1 to +0.9); labs published nearly every lemma whatever α was.
 
-**Next:** the [roadmap](docs/roadmap.md) says where this is going and which stage each piece of work serves. With this much spread between runs, 5 runs per setup could not tell a gap of about 9 targets from 0, so its first stage is a test that can tell designs apart (`code-trio-1`, running).
+**Next:** the [roadmap](docs/roadmap.md) says where this is going and which stage each piece of work serves. With this much spread between runs, 5 runs per setup could not tell a gap of about 9 targets from 0, so its first stage is a test that can tell designs apart, with one lab alone as the baseline.
 
 ### Simulations (model version 6, October 2026)
 

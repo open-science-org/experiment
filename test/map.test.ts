@@ -18,6 +18,19 @@ test('every numbered section of the write-ups is on the map', () => {
   assert.deepEqual(missing, [], `docs/map.md does not link sections ${missing.join(', ')}: add a row to its group, or list it under "Sections that are not comparisons"`);
 });
 
+/** Sections with a "### Results" part that no row of a group table links: listing them elsewhere is not enough. */
+function resultsWithoutRows(writeUps: string, page: string) {
+  const tables = page.split(/^## The comparisons$/m)[1]?.split(/^## /m)[0] ?? '';
+  const rows = tables.split('\n').filter((l) => l.startsWith('|')).join('\n');
+  return writeUps.split(/^## /m).slice(1).filter((s) => /^### Results\b/m.test(s))
+    .map((s) => s.match(/^(\d+[a-z]*)\. /)?.[1]).filter((id) => id !== undefined && !rows.includes(`[${id}](`));
+}
+
+test('every section with results has a row in a group table', () => {
+  const missing = resultsWithoutRows(results, map);
+  assert.deepEqual(missing, [], missing.map((id) => `section ${id} has results: add its rows to a group`).join('; '));
+});
+
 test('every link from the map into the write-ups resolves to a heading', () => {
   const anchors = new Set([...results.matchAll(/^#{1,6} (.+)$/gm)].map((m) => anchor(m[1].trim())));
   const links = [...map.matchAll(/ai-agent-results\.md#([^)\s]+)\)/g)].map((m) => m[1]);

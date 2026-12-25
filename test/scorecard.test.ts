@@ -60,3 +60,16 @@ test('every "Did it hold?" cell of the first looks starts with one of its five w
   const bad = cells.filter(c => !HELD.includes(c.cell.split('.')[0]!)).map(c => `line ${c.line}: ${c.cell}`);
   assert.deepEqual(bad, [], `"Did it hold?" is one of: ${HELD.join(', ')}`);
 });
+
+test('no row is still Pending once its run is written up', () => {
+  const written = new Set(results.split(/^(?=## )/m)
+    .filter(s => /^### Results/m.test(s))
+    .map(s => anchor(/^## (.+?)\s*$/m.exec(s)![1]!)));
+  assert.ok(written.size > 0, 'found no section of docs/ai-agent-results.md with a "### Results" line');
+  const stale = card.split('\n')
+    .map((line, i) => ({ line, at: i + 1 }))
+    .filter(l => l.line.startsWith('|') && l.line.split('|').some(c => c.trim() === 'Pending'))
+    .filter(l => [...l.line.matchAll(/ai-agent-results\.md#([^)\s]+)/g)].some(m => written.has(m[1]!)))
+    .map(l => `line ${l.at}`);
+  assert.deepEqual(stale, [], `the run is written up: give the row its outcome (${stale.join(', ')} of docs/scorecard.md)`);
+});
