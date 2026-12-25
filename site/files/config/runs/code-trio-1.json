@@ -1,0 +1,34 @@
+{
+ "design": "2026-12-24, approved by the user (about $160 at the reference price, hard cap $175). Design fixed in advance (docs/ai-agent-results.md, section 4aq). Set: trio (three tools that share no function, 40 targets), with three bottlenecks that do not rest on each other: T5 parse_formula, T17 parse_pattern, T29 parse_template. Setups: traditional (public when a target is proved, α 1), sharing only (public at once, α 1), OSO α 0.2 (public at once, α 0.2), public when used (a helper is public once a solved target of its author uses it, α 1), OSO α 0.2 public when used (α 0.2); m 0, m_bit 0, f 0.5 in 4 epochs in all. Same labs and money as code-sql40-confirm-1: 8 Claude Haiku labs, 2 strong (effort high, 2 repairs), 6 weak (effort low, 0 repairs), $0.75 a lab, labs may not stop, every target pays 100, 400 rounds. 5 runs per setup (25 in all), in 3 fresh Claude 5-hour windows: repeats 1 and 2 (10 runs at once), 3 and 4 (10), 5 (5); a run cut by the usage limit is run again from the start in the next window and the cut run is not counted. Measure fixed in advance: the share of the 3 bottlenecks a run gets past by the end (0, 1/3, 2/3 or 1), each setup's mean with its 95% range (Student t, df 4), no p-values. Second measure: targets solved of 40. Main comparisons as in 4an: flow-back (OSO α 0.2 public when used minus public when used); when helpers go public at α 0.2 (OSO α 0.2 public when used minus OSO α 0.2); when helpers go public at α 1 (sharing only minus traditional); a check expected near 0 (public when used minus traditional). Described only: rounds of the passes, each bottleneck alone, strong labs' share of earnings, helpers made public and how often used in solved targets.",
+ "bottlenecks": [
+  "T5",
+  "T17",
+  "T29"
+ ],
+ "effects": {
+  "measure": "bottlenecksPassed",
+  "name": "share of the 3 bottlenecks passed",
+  "contrasts": [
+   {
+    "label": "Flow-back (public when used, α 0.2 minus α 1)",
+    "a": "oso-0.2-used",
+    "b": "shared-used"
+   },
+   {
+    "label": "When helpers go public, α 0.2 (when used minus at once)",
+    "a": "oso-0.2-used",
+    "b": "oso-0.2"
+   },
+   {
+    "label": "When helpers go public, α 1 (at once minus traditional)",
+    "a": "shared",
+    "b": "traditional"
+   },
+   {
+    "label": "Check, expected near 0 (public when used at α 1 minus traditional)",
+    "a": "shared-used",
+    "b": "traditional"
+   }
+  ]
+ }
+}
