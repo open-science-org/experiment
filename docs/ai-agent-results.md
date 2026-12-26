@@ -1228,6 +1228,67 @@ So step 2 is 9 more repeats per setup (repeats 7 to 15): 36 runs, at most $37.80
 - Money: $24.53 of work in the 24 counted runs plus $1.31 in the cut runs, $25.84 in all.
 - All 24 runs balance in the audit (`node scripts/audit-runs.ts code-db-alone-1`).
 
+### Results (15 runs per setup), 2026-12-26
+
+**One lab alone with all the money solved more targets than four labs sharing a library.** Shared minus single is −4.3 of 16 (95% range −6.1 to −2.4). The collective gain is negative. The saved runs are in [results/community/code-db-alone-1](../results/community/code-db-alone-1/summary.md).
+
+| Setup (targets solved of 16) | Repeat 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | Mean |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `single` | 12 | 16 | 16 | 14 | 16 | 7 | 8 | 16 | 16 | 16 | 12 | 16 | 16 | 16 | 12 | 13.93 |
+| `single-half` | 9 | 9 | 12 | 10 | 1 | 10 | 9 | 8 | 10 | 10 | 8 | 9 | 9 | 8 | 8 | 8.67 |
+| `independent` | 5 | 8 | 8 | 6 | 5 | 5 | 6 | 6 | 6 | 6 | 6 | 7 | 7 | 6 | 6 | 6.20 |
+| `shared` | 8 | 10 | 8 | 12 | 9 | 10 | 11 | 10 | 9 | 8 | 10 | 9 | 9 | 12 | 10 | 9.67 |
+
+| Planned difference | Targets (95% range) |
+| --- | --- |
+| Collective gain: `shared` minus `single` | −4.3 (−6.1 to −2.4) |
+| Control: `single` minus `single-half` | +5.3 (+3.1 to +7.4) |
+| What sharing adds: `shared` minus `independent` | +3.5 (+2.6 to +4.3) |
+
+![The comparisons fixed in advance](../results/community/code-db-alone-1/figures/effects.svg)
+
+**The reading rule, in order.**
+
+1. The control's range excludes 0. The test bed can tell more money from less, so the other two comparisons are read.
+2. The collective gain is −4.3. On this set, with these labs, one lab with all the money solved more than four labs sharing, by about 4 targets.
+3. Sharing adds +3.5 to a group of four. That is not enough to match one lab.
+
+**Beside the planned comparisons** (not planned, or reported only):
+
+- `independent` minus `single`: −7.7 targets (−9.5 to −5.9), calculated for this section from the saved counts in the same way.
+- Under the shared library a function was built on another lab's function 43.20 times a run (50.2 in 4ab).
+- Work to reach 8 targets, counted only over the runs that got there: `single` $0.52 (14 of 15), `single-half` $0.47 (14 of 15), `independent` $1.16 (2 of 15), `shared` $0.80 (15 of 15).
+- `single` spent $0.97 of its $1.20 on average. `shared` spent $1.22.
+
+**The smallest gap the run could see.** The spread pooled over `single` and `shared` fell from 2.74 after step 1 to 2.36. So 15 runs per setup could see a gap of 2.42 targets, less than the 3 named:
+
+```
+$ node scripts/runs-needed.ts --run code-db-alone-1 --a shared --b single --gap 3
+shared: 15 runs, mean 9.67, standard deviation 1.29
+single: 15 runs, mean 13.93, standard deviation 3.08
+pooled standard deviation: 2.36
+smallest gap 15 runs per setup could see (80% chance, 5% level): 2.42
+runs per setup a gap of 3 needs: 11
+```
+
+**Stage 1's conditions.** The run met four of the five: a gap named with its runs and money (15 runs could see 2.42 against the 3 named), a positive control (it passed), one lab alone with the same money, and labs that act on the rule (43.20 builds on another lab a run under the shared library). It did not meet the fifth: only targets solved was fixed in advance, not both goal measures. Stage 1 is also "done" only when the comparison's 95% range is narrower than the gap named. The collective gain's range is 3.7 targets wide, wider than 3.
+
+**What this does and does not show.**
+
+- One problem set (db, 16 targets), one model (Claude Haiku) for every lab, one money level.
+- `single` solved all 16 targets, the ceiling, in 9 of 15 runs. The true gap may be larger than measured.
+- Four labs each got a quarter of the money. So this tests splitting a fixed sum, not adding labs.
+- It says nothing about harder sets where one lab cannot finish, about mixed models, or about flow-back. No setup had flow-back.
+- Step 2's number of runs was set by the plan's rule from step 1's spread.
+
+**How step 2 was run,** beside the list under step 1:
+
+- The owner approved step 2 after seeing step 1. The plan's rule had already set its size.
+- It was repeats 7 to 15, run from 2026-12-25 18:26 UTC to 2026-12-26 05:49 UTC, in batches of two repeats (the last batch one repeat), all with the same design. The later batches ran from commits that added saved results and this section's step 1 note.
+- Batches from repeat 11 on streamed to the Live page (`--live yes`). Repeats 9 and 10 were streamed by hand (`scripts/live-push.sh`). Earlier repeats were not streamed while running.
+- Money: $60.32 of work in the 60 counted runs, $61.63 with the $1.31 of cut runs. The cap was $90.
+- Audit (`node scripts/audit-runs.ts code-db-alone-1`): `60 runs: 60 balance, 0 do not; 60 have a ledger. Spent beyond budgets: $0.483 of $63.00 (0.8%).`
+
 ## 5. Is the test setup sound? (harness checks)
 
 | Check | Result |
