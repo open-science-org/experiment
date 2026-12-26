@@ -1,7 +1,7 @@
 {
  "id": "code-db-alone-1",
  "kind": "race",
- "date": "2026-12-25",
+ "date": "2026-12-26",
  "title": "SQL database, small size (16 targets): one Claude Haiku lab alone against four labs with the same $1.20, sharing nothing or sharing a library, and one lab alone with half the money as a control; 6 runs per setup, then up to 20 by the spread of step 1 (planned Dec 25)",
  "ranAt": "2026-12-25T07:55:09.144Z",
  "design": {
@@ -10,16 +10,16 @@
   "fixed": "the same 4 agents (the single agent: the first, with all the money), $1.20 in all in every setup but one (Single agent, half the money has $0.60), Lean checks every proof",
   "measure": "targets proved by the end of a run, of 16; money to reach 8 targets is shown beside it",
   "better": "higher",
-  "runs": "10 runs per setup, not paired"
+  "runs": "12 runs per setup, not paired"
  },
- "answer": "Most targets proved: Single agent (never shared · α 1 · m 0 · m_bit 0 · f 0 · one lab, all the money), 13.70 of 16.",
+ "answer": "Most targets proved: Single agent (never shared · α 1 · m 0 · m_bit 0 · f 0 · one lab, all the money), 13.75 of 16.",
  "table": [
   {
    "society": "Single agent (never shared · α 1 · m 0 · m_bit 0 · f 0 · one lab, all the money)",
-   "targets proved": "13.70 ± 3.53 of 16",
-   "money to 8 targets": "$0.56 (9 of 10 got there)",
+   "targets proved": "13.75 ± 3.31 of 16",
+   "money to 8 targets": "$0.54 (11 of 12 got there)",
    "spent": "$0.97",
-   "lemmas proved": "63.70",
+   "lemmas proved": "65.00",
    "built on another lab": "0.00",
    "lemmas proved twice": "0.00",
    "targets proved twice": "0.00",
@@ -27,10 +27,10 @@
   },
   {
    "society": "Single agent, half the money (never shared · α 1 · m 0 · m_bit 0 · f 0 · one lab, half the money)",
-   "targets proved": "8.80 ± 2.94 of 16",
-   "money to 8 targets": "$0.46 (9 of 10 got there)",
+   "targets proved": "8.75 ± 2.67 of 16",
+   "money to 8 targets": "$0.45 (11 of 12 got there)",
    "spent": "$0.60",
-   "lemmas proved": "43.40",
+   "lemmas proved": "43.08",
    "built on another lab": "0.00",
    "lemmas proved twice": "0.00",
    "targets proved twice": "0.00",
@@ -38,25 +38,25 @@
   },
   {
    "society": "Independent labs (never shared · α 1 · m 0 · m_bit 0 · f 0)",
-   "targets proved": "6.10 ± 1.10 of 16",
-   "money to 8 targets": "$1.14 (2 of 10 got there)",
+   "targets proved": "6.17 ± 1.03 of 16",
+   "money to 8 targets": "$1.15 (2 of 12 got there)",
    "spent": "$1.21",
-   "lemmas proved": "58.00",
+   "lemmas proved": "58.08",
    "built on another lab": "0.00",
    "lemmas proved twice": "0.00",
-   "targets proved twice": "92.30",
-   "helpers written twice (same name, another lab)": "11.20"
+   "targets proved twice": "95.25",
+   "helpers written twice (same name, another lab)": "11.00"
   },
   {
    "society": "Shared library (public at once · α 1 · m 0 · m_bit 0 · f 0)",
-   "targets proved": "9.50 ± 1.35 of 16",
-   "money to 8 targets": "$0.83 (10 of 10 got there)",
+   "targets proved": "9.50 ± 1.24 of 16",
+   "money to 8 targets": "$0.81 (12 of 12 got there)",
    "spent": "$1.22",
-   "lemmas proved": "68.10",
-   "built on another lab": "42.90",
+   "lemmas proved": "68.08",
+   "built on another lab": "42.33",
    "lemmas proved twice": "0.00",
-   "targets proved twice": "10.90",
-   "helpers written twice (same name, another lab)": "5.40"
+   "targets proved twice": "11.00",
+   "helpers written twice (same name, another lab)": "5.00"
   }
  ],
  "caveats": [
@@ -65,7 +65,7 @@
   "Rewards differ from the current simulation model: code runs (since 2026-12-09): a function counts as used only if it ran while the work was checked, a wrapper passes its share to what it wraps, and a set may fold tiny functions into their users and pay every target the same bounty (code/README.md); the knowledge reward is off (the simulation pays 1 per new bit since v5): Lean has no agreed measure of a result's new knowledge yet, see docs/design.md; value flowing back is split by the lines each parent saves (its own proof's length in symbols), a stand-in for the work it saves (1/p) in the simulation.",
   "Table values are mean ± standard deviation over runs. Above: means with 95% ranges (Student t), and differences between setups with their 95% ranges; runs are not paired."
  ],
- "cost": "$40.00 as charged",
+ "cost": "$48.07 as charged",
  "page": "results/community/code-db-alone-1/summary.md",
  "chart": "results/community/code-db-alone-1/figures/progress.svg"
 }
