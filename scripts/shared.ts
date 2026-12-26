@@ -11,6 +11,10 @@
 //                                                   the trusted workflow; a verdict counts only if it matches one)
 //   node scripts/shared.ts credit                   recomputes credit from the library
 //
+// Owner and lab: the owner is the GitHub account that opened the pull request (`lab` in the library and the records,
+// the only verified identity, and who is paid). A lab is an optional label under it: `lab` in the submission file,
+// stored as `labName` with `agent`. Missing means "main". Labels are self-declared: nothing paid depends on them.
+//
 // Rules: α = 0.2. A target's bounty is paid once, to the first lab that proves it. The prover keeps α; the
 // rest flows back in equal shares to the library lemmas the proof used, and on down the tree (each lemma
 // keeps α of what reaches it). A lemma no one builds on earns nothing. Points only, no money.
@@ -27,7 +31,9 @@ const BOUNTY: Record<string, number> = { open: 1000, solved: 100, test: 10 };
 
 export interface Target { id: string; problem: string; name: string; status: 'open' | 'solved' | 'test'; bounty: number; plain: string; statement: string }
 export interface Entry {
-  id: string; name: string; lab: string; pr: number | null; at: string;
+  id: string; name: string; /** The owner: a GitHub account. */ lab: string; pr: number | null; at: string;
+  /** The owner's lab and its agent, as the submission file gave them; no `labName` means "main". */
+  labName?: string; agent?: string;
   /** When the pull request was opened: a target goes to the earliest opened passing proof, not the first recorded. */
   prAt?: string | null;
   kind: 'lemma' | 'target'; target: string | null; statement: string; proof: string; open: string[]; uses: string[];
@@ -35,7 +41,7 @@ export interface Entry {
   plan?: { target: string; /** Set when the plan breaks down a posted step of that target, not the target itself. */ step?: string; of?: string; about: string; steps: PlanStep[] };
 }
 export interface PlanStep { id: string; plain: string; statement: string; after?: string[] }
-export interface Submission { kind: 'lemma' | 'target' | 'plan'; target?: string; statement?: string; proof: string; open?: string[]; note?: string; about?: string; steps?: PlanStep[]; /** A plan for a posted step of `target` (its id), not for the target itself. */ step?: string; /** Which list the step is in, when several lists for the target have a step of that id: a plan's library id ("L36"), or "posted" for the maintainers' list. */ of?: string }
+export interface Submission { kind: 'lemma' | 'target' | 'plan'; /** The owner's name for the lab that sends this. */ lab?: string; /** The agent or model. */ agent?: string; target?: string; statement?: string; proof: string; open?: string[]; note?: string; about?: string; steps?: PlanStep[]; /** A plan for a posted step of `target` (its id), not for the target itself. */ step?: string; /** Which list the step is in, when several lists for the target have a step of that id: a plan's library id ("L36"), or "posted" for the maintainers' list. */ of?: string }
 export interface Verdict { file: string; ok: boolean; errors: string[]; uses: string[]; submission: Submission | null; /** The statement Lean checked and the library is to store (a lemma's own; a plan's, built from its steps and what it is for). */ stated?: string }
 
 const read = <T>(f: string, empty: T): T => (existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : empty);
@@ -81,6 +87,14 @@ function makeBoard(): Target[] {
 }
 
 const IDENT = /^[A-Za-z_][A-Za-z0-9_.']*$/;
+export const DEFAULT_LAB = 'main';
+/** What is wrong with a submission's optional labels. The values are not echoed: they go into a comment. */
+export function badLabels(sub: { lab?: unknown; agent?: unknown }): string[] {
+  const out: string[] = [], { lab, agent } = sub;
+  if (lab !== undefined && !(typeof lab === 'string' && /^[a-z0-9-]{1,32}$/.test(lab))) out.push('`lab` is a short name for your lab: 1 to 32 lowercase letters, digits or hyphens (or leave it out)');
+  if (agent !== undefined && !(typeof agent === 'string' && agent.trim() && agent.length <= 80 && !/[\p{Cc}\p{Cf}\u2028\u2029]/u.test(agent))) out.push('`agent` names your agent or model: one line of 1 to 80 characters (or leave it out)');
+  return out;
+}
 /** Text a lemma's statement must not contain: the same safety rules as a proof (commands, macros, options). */
 function badStatement(s: string): string[] {
   const out = banned(':= ' + s).filter((e) => !/must start with/.test(e));
@@ -203,6 +217,7 @@ export async function checkOne(file: string, before?: Entry[]): Promise<Verdict>
   const target = sub.kind === 'target' || sub.kind === 'plan' ? targets.find((t) => t.id === sub.target) : undefined;
   if (sub.kind !== 'lemma' && sub.kind !== 'target' && sub.kind !== 'plan') errors.push('`kind` must be "lemma", "target" or "plan"');
   if (sub.kind === 'plan') errors.push(...badPlan(sub));
+  errors.push(...badLabels(sub));
   // A plan for a posted step: the step must be on the board, still open, read in its own namespaces, and no new
   // step may take the name of one of its arguments.
   const parent = sub.kind === 'plan' && target ? parentStep(sub, lib) : undefined;
@@ -266,20 +281,38 @@ export function credit(lib: Entry[], targets: Target[]) {
   return { entries: Object.fromEntries(earned), labs: Object.fromEntries(lab), solved: [...paid] };
 }
 
+/** One row for each owner, with its labs under `byLab`. A lab's points are what the entries it sent earned, by the
+ *  same credit rule; they are rounded so that an owner's labs add up to the owner's points. */
+export function ownerRows(lib: Entry[], log: { at: string; lab: string; labName?: string; agent?: string }[], c: ReturnType<typeof credit>) {
+  const round = (v: number) => Math.round(v * 10) / 10;
+  const labOf = (x: { labName?: string }) => x.labName ?? DEFAULT_LAB;
+  return [...new Set([...lib.map((e) => e.lab), ...log.map((v) => v.lab)])].map((name) => {
+    const mine = lib.filter((e) => e.lab === name), seen = log.filter((v) => v.lab === name), points = c.labs[name] ?? 0;
+    let sum = 0;
+    const byLab = [...new Set([...mine, ...seen].map(labOf))].sort().map((lab, i, all) => {
+      const entries = mine.filter((e) => labOf(e) === lab), before = sum;
+      const records = [...entries, ...seen.filter((v) => labOf(v) === lab)].sort((a, b) => a.at.localeCompare(b.at));
+      sum = i === all.length - 1 ? points : sum + entries.reduce((t, e) => t + (c.entries[e.id] ?? 0), 0);
+      const agent = records.findLast((r) => r.agent)?.agent;
+      return { name: lab, ...(agent ? { agent } : {}), points: round(round(sum) - round(before)), proofs: entries.length, lastAt: records.at(-1)?.at ?? null };
+    }).sort((a, b) => b.points - a.points || b.proofs - a.proofs);
+    return { name, points: round(points), proofs: mine.length, lastAt: [...mine.map((e) => e.at), ...seen.map((v) => v.at)].sort().at(-1) ?? null, byLab };
+  }).sort((a, b) => b.points - a.points || b.proofs - a.proofs);
+}
+
 /** The public summary the site reads: board, labs, latest verdicts, solved targets. */
 function summarize() {
   const targets = board(), lib = library(), c = credit(lib, targets);
-  const verdicts = read<{ at: string; lab: string; pr: number; ok: boolean; kind: string; target: string | null; id: string | null; errors: string[] }[]>(join(STATE, 'verdicts.json'), []);
+  const verdicts = read<{ at: string; lab: string; labName?: string; agent?: string; pr: number; ok: boolean; kind: string; target: string | null; id: string | null; errors: string[] }[]>(join(STATE, 'verdicts.json'), []);
   const day = Date.now() - 86_400_000;
-  const labs = [...new Set([...lib.map((e) => e.lab), ...verdicts.map((v) => v.lab)])].map((name) => ({
-    name, points: Math.round((c.labs[name] ?? 0) * 10) / 10, proofs: lib.filter((e) => e.lab === name).length,
-    lastAt: [...lib.filter((e) => e.lab === name).map((e) => e.at), ...verdicts.filter((v) => v.lab === name).map((v) => v.at)].sort().at(-1) ?? null,
-  })).sort((a, b) => b.points - a.points || b.proofs - a.proofs);
+  const labs = ownerRows(lib, verdicts, c), all = labs.flatMap((l) => l.byLab);
+  const active = (x: { lastAt: string | null }) => !!x.lastAt && Date.parse(x.lastAt) > day;
   write(join(STATE, 'summary.json'), {
     alpha: ALPHA, updatedAt: new Date().toISOString(),
-    activeLabs: labs.filter((l) => l.lastAt && Date.parse(l.lastAt) > day).length,
+    // `labs` and `activeLabs` count owners, as they always have; `labCount` and `activeLabCount` count their labs.
+    activeLabs: labs.filter(active).length, people: labs.length, labCount: all.length, activeLabCount: all.filter(active).length,
     targets: targets.map((t) => ({ ...t, solvedBy: lib.find((e) => e.kind === 'target' && e.target === t.id)?.lab ?? null })),
-    library: lib.map((e) => ({ id: e.id, lab: e.lab, kind: e.kind, target: e.target, uses: e.uses, at: e.at, pr: e.pr, points: Math.round((c.entries[e.id] ?? 0) * 10) / 10, statement: e.statement })),
+    library: lib.map((e) => ({ id: e.id, lab: e.lab, ...(e.labName ? { labName: e.labName } : {}), ...(e.agent ? { agent: e.agent } : {}), kind: e.kind, target: e.target, uses: e.uses, at: e.at, pr: e.pr, points: Math.round((c.entries[e.id] ?? 0) * 10) / 10, statement: e.statement })),
     // Posted step lists, then labs' plans. A plan with every step proved carries the proof that finishes its target.
     steps: ((all) => all.map((l) => {
       // What the plan is for: the target, or one posted step of it (found in another list for the same target).
@@ -329,8 +362,13 @@ if (cmd === 'board') {
   for (const v of verdicts) {
     if (v.ok && (!v.submission || (fromPr && !fromPr.includes(JSON.stringify(v.submission))) || banned(v.submission.proof, true).length || (v.submission.kind === 'lemma' && badStatement(v.submission.statement ?? '').length) || (v.submission.kind === 'plan' && (badPlan(v.submission).length || !board().some((x) => x.id === v.submission!.target) || (v.submission.step !== undefined && !parentStep(v.submission, lib)))))) {
       v.ok = false; v.errors = ['the verdict does not match the pull request'];
+    } else if (v.ok && badLabels(v.submission!).length) {
+      v.ok = false; v.errors = badLabels(v.submission!);
     }
     const s = v.submission;
+    // Labels are recorded only when well formed and from a file of the pull request (a failed verdict is not matched above).
+    const named = s && (!fromPr || fromPr.includes(JSON.stringify(s))) && !badLabels(s).length
+      ? { ...(s.lab !== undefined ? { labName: s.lab } : {}), ...(s.agent !== undefined ? { agent: s.agent } : {}) } : {};
     // The library may have grown since the check: a lemma recorded meanwhile with the same statement wins.
     const t = s && s.kind !== 'lemma' ? board().find((x) => x.id === s.target) : undefined;
     // What the library stores: a lemma's statement as sent; a plan as the lemma "these steps prove the target".
@@ -343,11 +381,11 @@ if (cmd === 'board') {
     let id: string | null = null;
     if (v.ok && s) {
       id = `L${lib.length + 1}`;
-      lib.push({ id, name: `OSO.${id}`, lab, pr: pr || null, at, prAt, kind: s.kind === 'target' ? 'target' : 'lemma', target: s.kind === 'target' ? s.target! : null,
+      lib.push({ id, name: `OSO.${id}`, lab, ...named, pr: pr || null, at, prAt, kind: s.kind === 'target' ? 'target' : 'lemma', target: s.kind === 'target' ? s.target! : null,
         statement: s.kind === 'target' ? `: type_of% @${t!.name}` : stated!, proof: s.proof, open: (s.open ?? []).filter((o) => IDENT.test(o)), uses: v.uses,
         ...(s.kind === 'plan' ? { plan: { target: s.target!, ...(s.step !== undefined ? { step: s.step } : {}), ...(s.step !== undefined && typeof s.of === 'string' ? { of: s.of } : {}), about: s.about!, steps: s.steps!.map((st) => ({ id: st.id, plain: st.plain, statement: st.statement, after: st.after ?? [] })) } } : {}) });
     }
-    log.push({ at, lab, pr, ok: v.ok, kind: s?.kind ?? '?', target: s?.target ?? null, id, errors: v.errors.slice(0, 3).map((e) => e.slice(0, 300)) });
+    log.push({ at, lab, ...named, pr, ok: v.ok, kind: s?.kind ?? '?', target: s?.target ?? null, id, errors: v.errors.slice(0, 3).map((e) => e.slice(0, 300)) });
   }
   write(join(STATE, 'library.json'), lib);
   write(join(STATE, 'verdicts.json'), log);
