@@ -49,6 +49,11 @@
 //     --only A5,...               post only these targets (the set's others are not shown to the labs)
 //     --continue ID               carry each run on from run ID's same setup and repeat (same options, more --rounds);
 //                                 on the Live page it stays part of the experiment it carries on
+//     --at-limit wait|stop (stop) what a run does when the Claude or Codex login's usage limit refuses a call. stop: the run
+//                                 stops (stopped.json), to be carried on with --continue, which cannot carry a --follow run.
+//                                 wait: the run sleeps until the limit resets (or tries every 5 minutes if the message gives
+//                                 no time) and sends the same call again, so no turn or money is lost, --follow runs too;
+//                                 after 6 hours of waiting it stops as with stop. The waits are kept in result.json (limitWaits)
 //     --live yes|no (yes)         stream the run to the Live page on oso.network (the `live` branch) every minute and
 //                                 at the end; off for --stub, in tests, and with no git remote (src/lean/live.ts)
 //     --small-steps yes|no (no)   ask labs for one small lemma a turn
@@ -177,6 +182,7 @@ if (cmd === 'community') {
     conjectures: (cfg.conjectures as string[] | undefined) ?? (value('conjectures', '') ? value('conjectures', '').split(',') : []),
     conjectureBounty: Number(pick('conjectureBounty', '1')),
     mayStop: pick('may-stop', 'yes') !== 'no',
+    ...(pick('at-limit', 'stop') === 'wait' ? { atLimit: 'wait' as const } : {}),
     ...(pick('small-steps', 'no') === 'yes' ? { smallSteps: true } : {}),
     ...(pick('targets-in-system', 'no') === 'yes' ? { targetsInSystem: true } : {}),
     ...(Number(pick('show-failures', '0')) > 0 ? { showFailures: Number(pick('show-failures', '0')) } : {}),
@@ -204,7 +210,7 @@ if (cmd === 'community') {
   const societies = pick('societies', '').split(',').filter(Boolean);
   if (societies.length) rules.splice(0, rules.length, ...(societies as never[]));
   // Stop a bad run before it spends: an unknown flag (a typo runs with the default), or a setting out of range.
-  const KNOWN = ['labs', 'strong', 'weak', 'live', 'budget-turns', 'lookup', 'notebook', 'notebook-tokens', 'codex-price', 'stuck-note', 'max-size', 'domain', 'problems', 'config', 'agents', 'budget', 'rounds', 'repairs', 'knowledge', 'pricing', 'providers', 'follow', 'epoch', 'effort', 'conjectures', 'conjectureBounty', 'may-stop', 'counted', 'only', 'rules', 'societies', 'dry-run', 'stub', 'run', 'repeats', 'from-rep', 'k', 'parallel', 'max-tokens', 'think', 'design', 'planned-runs', 'small-steps', 'targets-in-system', 'show-failures', 'continue', 'free-search-tokens', 'library-search', 'related', 'retry-duplicates', 'free-coordination'];
+  const KNOWN = ['labs', 'strong', 'weak', 'live', 'budget-turns', 'lookup', 'notebook', 'notebook-tokens', 'codex-price', 'stuck-note', 'max-size', 'domain', 'problems', 'config', 'agents', 'budget', 'rounds', 'repairs', 'knowledge', 'pricing', 'providers', 'follow', 'epoch', 'effort', 'conjectures', 'conjectureBounty', 'may-stop', 'at-limit', 'counted', 'only', 'rules', 'societies', 'dry-run', 'stub', 'run', 'repeats', 'from-rep', 'k', 'parallel', 'max-tokens', 'think', 'design', 'planned-runs', 'small-steps', 'targets-in-system', 'show-failures', 'continue', 'free-search-tokens', 'library-search', 'related', 'retry-duplicates', 'free-coordination'];
   const unknown = args.filter((a) => a.startsWith('--') && !KNOWN.includes(a.slice(2)));
   const { checkOptions } = await import('./community.ts');
   const { societyOptions } = await import('./societies.ts');
@@ -214,6 +220,7 @@ if (cmd === 'community') {
     ...(pick('domain', 'lean') === 'lean' ? [leanBuildMissing()].filter((x): x is string => x !== null) : []),
     ...(['yes', 'no'].includes(pick('live', 'yes')) ? [] : [`live must be yes or no (got ${pick('live', 'yes')})`]),
     ...(['yes', 'no'].includes(pick('may-stop', 'yes')) ? [] : [`may-stop must be yes or no (got ${pick('may-stop', 'yes')})`]),
+    ...(['wait', 'stop'].includes(pick('at-limit', 'stop')) ? [] : [`at-limit must be wait or stop (got ${pick('at-limit', 'stop')})`]),
     ...(['yes', 'no'].includes(pick('small-steps', 'no')) ? [] : [`small-steps must be yes or no (got ${pick('small-steps', 'no')})`]),
     ...(['yes', 'no'].includes(pick('targets-in-system', 'no')) ? [] : [`targets-in-system must be yes or no (got ${pick('targets-in-system', 'no')})`]),
     ...(Number.isInteger(Number(pick('library-search', '60'))) && Number(pick('library-search', '60')) >= 0 ? [] : [`library-search must be a whole number (got ${pick('library-search', '60')})`]),
