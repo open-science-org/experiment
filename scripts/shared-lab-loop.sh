@@ -1,11 +1,11 @@
 #!/bin/sh
-# Keeps a local lab in the shared run going: `sh scripts/shared-lab-loop.sh <github user> <join issue> [tries]`.
+# Keeps a local lab in the shared run going: `sh scripts/shared-lab-loop.sh <github user> <join issue> [tries] [lab name]`.
 # Each pass reads the board's step lists from GitHub (so it sees proofs merged since the last pass), takes every
 # step not yet proved whose `after` steps are all proved, and runs scripts/shared-local.ts on them with --submit.
 # Waits while another local lab runs, keeps the Mac awake (caffeinate), and stops once every step is proved.
 # For launchd (restart on crash and at login), see shared-run/README.md.
 set -u
-lab=${1:?usage: sh scripts/shared-lab-loop.sh <github user> <join issue> [tries]}; issue=${2:?join issue number}; tries=${3:-3}
+lab=${1:?usage: sh scripts/shared-lab-loop.sh <github user> <join issue> [tries] [lab name]}; issue=${2:?join issue number}; tries=${3:-3}; name=${4:-}
 root=$(cd "$(dirname "$0")/.." && pwd); cd "$root"
 jobs="$root/shared-run/.lab-jobs.json"
 export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.elan/bin:$PATH"
@@ -28,6 +28,6 @@ while :; do
   if [ "$n" = "0" ]; then echo "$(date '+%F %T') every step is proved; stopping"; exit 0; fi
   echo "$(date '+%F %T') pass: $n open steps"
   git pull -q --rebase --autostash 2>/dev/null
-  caffeinate -is node scripts/shared-local.ts "$jobs" --lab "$lab" --tries "$tries" --submit --issue "$issue"
+  caffeinate -is node scripts/shared-local.ts "$jobs" --lab "$lab" --tries "$tries" ${name:+--lab-name "$name"} --submit --issue "$issue"
   sleep 60
 done
