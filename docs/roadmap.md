@@ -1,6 +1,6 @@
 # Roadmap
 
-**Status:** proposed, 2026-12-25, for the owner to confirm or change. Revised the same day after an independent review, which found that the first version's stages could all be met without answering the question. Numbers marked *proposed* are suggestions, not decisions.
+**Status:** proposed, 2026-12-25, updated 2026-12-26 with the result of `code-db-alone-1`, for the owner to confirm or change. Revised the same day after an independent review, which found that the first version's stages could all be met without answering the question. Numbers marked *proposed* are suggestions, not decisions.
 
 ## Where this is going
 
@@ -18,8 +18,8 @@
 
 **Collective intelligence** (*proposed*): what a group gets beyond one lab with the same total money, on the measure fixed in advance. A structure is better when that gain is bigger.
 
-- **So every comparison includes one lab alone with all the money** (`single` in [societies.ts](../src/lean/societies.ts)). No comparison since the November pilot has.
-- **Why it matters:** in a calibration, one Claude Haiku lab alone with $1.70 solved 31 of the 40 sql targets (4ai; one run, and a second run that was free to stop ended at 9). Eight labs with $6 between them averaged 14.4 to 33.6, by setup and by experiment (4aj, 4an). One run is not a comparison, but nothing yet shows a group beating one lab with the same money on that set. The one lead the other way: four GPT-6.2 Sol labs sharing proved a theorem that one such lab did not, one run a side (4ad).
+- **So every comparison includes one lab alone with all the money** (`single` in [societies.ts](../src/lean/societies.ts)). No comparison between the November pilot and `code-db-alone-1` (4ar, 2026-12-26) had it.
+- **Why it matters:** in a calibration, one Claude Haiku lab alone with $1.70 solved 31 of the 40 sql targets (4ai; one run, and a second run that was free to stop ended at 9). Eight labs with $6 between them averaged 14.4 to 33.6, by setup and by experiment (4aj, 4an). One run is not a comparison, but nothing yet shows a group beating one lab with the same money on that set. On the db set a comparison now exists, and one lab alone solved more: 13.93 of 16 against 9.67 for four labs sharing (4ar, 15 runs per setup). The one lead the other way: four GPT-6.2 Sol labs sharing proved a theorem that one such lab did not, one run a side (4ad).
 
 **The two goals** (*proposed*): **cheap and efficient** = money spent to reach a stated number of targets; **moonshot** = the share of the named hard parts a run gets past ([bottleneck.ts](../src/lean/bottleneck.ts)). They may turn out to be one measure: on the sql set, getting past the last hard part is close to the run's final count (4ap). The first check, on saved runs, is whether the two rank the setups differently. If they do not, "choose the goal" is not yet a real choice, and the site should not offer it.
 
@@ -32,14 +32,14 @@ The question is about organizational structure in general. The structures the ha
 
 So what the evidence can answer today is "which rules for sharing, credit and money get the most out of a flat group of AI labs". Stage 3 widens it. Until then the project should say the narrower question when it reports a result.
 
-## Where we are (2026-12-25)
+## Where we are (2026-12-26)
 
 | Part of the goal | What exists | What is missing |
 | --- | --- | --- |
 | **Design** | Every rule is a setting (when results go public, α, m, m_bit, f, epochs, a planner, a board). The local app has "design a run". Any subject a program can check can be added ([new-domain.md](new-domain.md)). | No designer on the public site. The two goals are not yet measures. Structures beyond flat groups. |
 | **Validate** | The simulation (model version 6). Small real runs with the measure fixed in advance. The [scorecard](scorecard.md) of predictions against outcomes. | A cheap test with a good record: the scorecard does not support using the simulation's numbers as forecasts, and only 3 of 16 first looks held when a later run tested them again. |
-| **The question** | Findings and leads on proofs and code ([findings.md](findings.md)), some of them against OSO. The [map](map.md) of every comparison. | A measure of collective intelligence. A baseline of one lab. Any result that has repeated on a second subject and a second model. A test that can tell designs apart: 5 runs per setup could not tell a gap of 9 targets of 40 from 0 (4an). |
-| **Run it together** | The [shared run](../shared-run/README.md): 13 targets, 53 proofs, 2 labs, last accepted proof 2026-12-10. [Points for research](../research/README.md): 3 questions, 2 results open for a check, no check yet. The Live page. | Anyone outside the project who has checked a result or run an experiment. A way to join without Lean and a 5 GB download. People as labs. |
+| **The question** | Findings and leads on proofs and code ([findings.md](findings.md)), some of them against OSO. The [map](map.md) of every comparison. | A measure of collective intelligence in use: one comparison has the baseline of one lab (4ar), and its gain was negative. Any result that has repeated on a second subject and a second model. A test that meets all of stage 1: on the sql set 5 runs per setup could not tell a gap of 9 targets of 40 from 0 (4an). |
+| **Run it together** | The [shared run](../shared-run/README.md): 13 targets, 53 proofs, 2 labs, last accepted proof 2026-12-10. [Points for research](../research/README.md): 4 questions, 3 results open for a check, no check yet. The Live page. | Anyone outside the project who has checked a result or run an experiment. A way to join without Lean and a 5 GB download. People as labs. |
 | **Fair credit** | The flow-back rule in the simulation, tested against the ledger ([vendor/oso-ledger](../vendor/oso-ledger/)), and in the harness, where every payout is recorded and each run audits itself. Points as a record. | Any test that credit paid matches what a result contributed: the weights are a stand-in ([not yet measured](design.md#not-yet-measured)). One person with two accounts. What points count for. |
 
 ## The stages
@@ -72,7 +72,7 @@ A comparison counts for this stage when, before it starts, its plan gives:
 
 **Done when:** one comparison that meets all five has been run, and its 95% range is narrower than the gap its plan named.
 
-**Status:** not met. `code-trio-1` (4aq) is running with five setups at 5 runs each, no gap named and no single lab. It will give the spread on a new test bed, which the next plan needs. Its plan expects three separate readings a run; so far only the simulation says so. `code-db-alone-1` (4ar, [issue #189](https://github.com/open-science-org/experiment/issues/189)) is planned as the first comparison written to meet the conditions: one lab alone against four labs with the same money, on the public db set, with a gap of 3 targets of 16 named and a control. It has not run.
+**Status:** not met. `code-trio-1` (4aq) is running with five setups at 5 runs each, no gap named and no single lab. It will give the spread on a new test bed, which the next plan needs. Its plan expects three separate readings a run; so far only the simulation says so. `code-db-alone-1` (4ar, [issue #189](https://github.com/open-science-org/experiment/issues/189)) has run (2026-12-26): one lab alone against four labs with the same money, on the public db set, 15 runs per setup. It meets four of the five conditions: the gap named (3 targets of 16; 15 runs could see 2.42), the control (passed: +5.3, +3.1 to +7.4), the single lab, and labs that act on the rule (43.20 builds on another lab a run under the shared library). The unmet one is both goal measures: only targets solved was fixed in advance, and the check on saved runs is still not done. The stage is also not done on its own words: the collective gain's range (−6.1 to −2.4) is 3.7 targets wide, wider than the gap of 3.
 
 ### Stage 2. A cheap test that can be trusted
 
@@ -95,7 +95,7 @@ A comparison counts for this stage when, before it starts, its plan gives:
 
 **Done when:** for each goal, the map can say one of two things from comparisons that meet stage 1's conditions. Either a structure's gain over one lab with the same money has repeated on a second subject and a second model. Or none of the structures tested has such a gain, and the map lists which were tested. Either is an answer.
 
-**Status:** the map exists. No result on it has repeated on a second subject and a second model, and no comparison on it has the single lab.
+**Status:** the map exists. No result on it has repeated on a second subject and a second model. One comparison on it has the single lab (4ar), and there the group did worse.
 
 ### Stage 4. Design and validate, in public
 
@@ -145,7 +145,7 @@ Coordination is not a last stage: every stage above needs people other than the 
 | --- | --- | --- |
 | `code-trio-1` (4aq), running | Stage 1, in part | Gives the spread on a new test bed. Names no gap and has no single lab, so it cannot finish the stage |
 | `qrm3-timing-1` ([funding timing](funding-timing-test.md)), running | Stage 3, the money rules | Approved 2026-12-23, before this roadmap. QR is near its ceiling. Its simulation prediction is for another tree, so it cannot be scored as written |
-| `code-db-alone-1` (4ar, issue #189), planned | Stage 1 | One lab alone against four labs sharing or not, same money, public set. Design fixed; waits for the owner's go-ahead to run |
+| `code-db-alone-1` (4ar, issue #189), done 2026-12-26 | Stage 1 | One lab alone solved more than four labs sharing with the same money: shared minus single −4.3 of 16 (−6.1 to −2.4), 15 runs per setup, public set |
 | The [scorecard](scorecard.md) and the [map](map.md) (2026-12-25) | Stages 2 and 3 | Built from the write-ups; no new runs. They are records, not the stages' outcomes |
 | The bottleneck measure (4ap) | Stage 1 (the moonshot measure) | Counted afterwards so far; fixed in advance in 4aq. Its hard parts are named from a private reference |
 | Points for research (`research/`) | Throughout, stage 5 | No check posted yet |
@@ -170,10 +170,10 @@ Coordination is not a last stage: every stage above needs people other than the 
 - A prediction for a run goes on the [scorecard](scorecard.md) before the run starts, and the run's results go on the [map](map.md) when it is written up. Tests fail when a section of the write-ups is on neither, or when a run that has results is still shown as pending.
 - When a stage's status changes, this page changes in the same pull request. The README's **Next** line points here.
 
-**Next, in order** (*proposed*; the first two cost nothing):
+**Next, in order** (*proposed*, not decided; the first costs nothing):
 
 1. **On saved runs:** whether the two goal measures rank the setups differently (stage 1). The spread of each test bed and the runs a named gap needs are done (stage 1, above; `node scripts/runs-needed.ts`).
-2. **Run `code-db-alone-1`** (4ar): the first comparison planned with a gap, its runs and money, the single lab and a control (stage 1). A budget for the plan as a whole.
+2. `code-db-alone-1` (4ar) is done. **Proposed:** the same comparison on a harder set, where one lab cannot reach the ceiling, and on a second model, since "holds generally" needs a second subject and a second model (stages 1 and 3). A budget for the plan as a whole.
 3. `code-trio-1` and `qrm3-timing-1` written up, each with the smallest gap it could have seen. Each fills its rows on the scorecard and the map.
 4. **A check run for issue #43:** do labs act on the rule when it is the only thing that changes (stage 1).
 5. **The first outside rerun,** on a public set (stage 4, throughout).

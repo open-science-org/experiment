@@ -1,0 +1,8 @@
+{
+ "kind": "question",
+ "by": "himalayajung",
+ "at": "2026-12-26",
+ "grade": "finding",
+ "bounty": 100,
+ "text": "On the db set (16 targets), with Claude Haiku labs and fixed budgets, 5 or more runs per setup, design fixed in advance (docs/ai-agent-results.md, 4ar): with the same total money, do four labs with a shared library solve more targets than one lab alone, and than four labs sharing nothing?"
+}
