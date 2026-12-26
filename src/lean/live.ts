@@ -218,6 +218,8 @@ export function liveSnapshot(id: string, runs = RUNS) {
         // One a usage limit stopped is paused: --continue carries it on, as a new piece read in its place.
         piece: /^(.*)-r\d+-/.exec(basename(realDir(dir)))?.[1], rep: k + 1, status: pause ? 'paused' as const : existsSync(join(dir, 'result.json')) || existsSync(join(dir, 'stopped.json')) ? 'done' as const : 'running' as const,
         ...(pause ? { until: pause.until, resets: pause.text } : {}),
+        // --at-limit wait: still running, asleep until the usage limit resets (waiting.json, while the wait lasts).
+        ...(!pause && !existsSync(result) && existsSync(join(dir, 'waiting.json')) ? (() => { try { const w = JSON.parse(readFileSync(join(dir, 'waiting.json'), 'utf8')) as { until: number; resets: string }; return { waitUntil: w.until, resets: w.resets }; } catch { return {}; } })() : {}),
         // Ended before its money or rounds ran out and before every target was proved: stopped by hand or by a usage limit.
         cut: existsSync(join(dir, 'stopped.json')) || !!stopped,
         round: Math.max(0, ...actions.map((a) => a.round)), spent, targets,
@@ -300,6 +302,11 @@ export function liveSnapshot(id: string, runs = RUNS) {
       if (own.some((r) => r.status === 'running')) return null;
       const p = own.filter((r) => r.status === 'paused').sort((a, b) => (b.until ?? 0) - (a.until ?? 0))[0];
       return p ? { until: p.until ?? null, resets: p.resets ?? '' } : null;
+    })(),
+    // --at-limit wait: running, but asleep until the usage limit resets (until: ms; resets: the time as the message wrote it).
+    waitingAtLimit: (() => {
+      const w = setups.filter((s) => !s.earlier).flatMap((s) => s.reps).filter((r) => r.status === 'running' && 'waitUntil' in r && r.waitUntil).sort((a, b) => ((b as { waitUntil: number }).waitUntil) - ((a as { waitUntil: number }).waitUntil))[0] as { waitUntil: number; resets?: string } | undefined;
+      return w ? { until: w.waitUntil, resets: w.resets ?? '' } : null;
     })(), question: EXPERIMENT_QUESTIONS[id] ?? null, answer: EXPERIMENT_ANSWERS[id] ?? null, results: resultsSection(id), updatedAt: Date.now(), startedAt: plan.startedAt, ...(plan.plannedRuns ? { plannedRuns: plan.plannedRuns } : {}),
     problems, moneyPerRun: cap,
     // What checks a result ("Lean", or "Tests" for code): the page's feed names it.

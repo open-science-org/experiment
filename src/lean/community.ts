@@ -16,7 +16,7 @@
 //                target, or a lemma to state and prove). Results are shared at once and nothing flows
 //                back, as in a shared library. A strong orchestration baseline, at the same total money.
 // Transcripts are large, so they stay in lean/runs/, out of git.
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { type CheckOptions } from './checker.ts';
 import { domainFor, listDomains, type Domain, type Written } from '../domain.ts';
@@ -176,6 +176,9 @@ export interface CommunityOptions {
   /** Whether a lab sees its own earnings each turn (default yes). No: the rules are stated, the numbers are not shown. */
   earningsShown?: boolean;
   mayStop?: boolean;
+  /** --at-limit wait (runs from 2026-12-26): a call refused by the usage limit waits until it resets and is sent again,
+   *  so the run goes on with no turn lost (waitAtLimit). Unset: the limit stops the run, as before. */
+  atLimit?: 'wait';
   effort: 'low' | 'medium' | 'high';
   /** Allow grind (only for the stand-in agents, whose reference proofs use it). */
   allowGrind?: boolean;
@@ -385,6 +388,53 @@ export const stopsRun = (message: string): string | null =>
   /hit your .{0,40}limit|usage limit reached|rate limit reached/i.test(message) ? `usage limit (${(/You.ve hit your[^"]*/.exec(message)?.[0] ?? message.replace(/^(Claude Code|Codex CLI): /, '')).slice(0, 260)}); carry on with --continue after it resets`
   : /\b402\b|credits/i.test(message) ? 'out of credit'
   : null;
+
+/** --at-limit wait: how long to wait for a usage limit (tests replace `now` and `sleep`, so they do not really wait).
+ *  A message with no reset time is tried again every `retryMs`; a call waits at most `maxMs` in all, then the run stops
+ *  as before. `graceMs` after the reset time, and up to `jitterMs` more for each call, so the calls do not all go at once. */
+export const LIMIT_WAIT = {
+  maxMs: 6 * 3_600_000, retryMs: 5 * 60_000, graceMs: 60_000, jitterMs: 30_000,
+  now: () => Date.now(), sleep: (ms: number) => new Promise<void>((r) => setTimeout(r, ms)), random: Math.random,
+};
+export const isUsageLimit = (message: string) => /^usage limit/.test(stopsRun(message) ?? '');
+/** One wait at a time for the whole process: with --parallel every setup hits the limit together and joins it. */
+let sharedWait: { id: number; until: number; resets: string; done: Promise<void> } | null = null;
+let waitIds = 0;
+/** A chat that, when the usage limit refuses a call, waits for it to reset and sends the same call again. A refused
+ *  call returns nothing and is charged nothing, so the turn goes on as if the call had gone through the first time:
+ *  no extra turn, nothing counted twice. `onWait` hears of each wait (its id, start, end, the reset as written).
+ *  Other errors, a limit with a reset time beyond the cap (a weekly limit), and a wait past the cap fail as before. */
+export function waitAtLimit(chat: Chat, onWait: (w: { id: number; at: number; until: number; resets: string; ended?: number }) => void): Chat {
+  return async (system, messages) => {
+    let first: number | undefined, waits = 0;
+    for (;;) {
+      try { return await chat(system, messages); } catch (e) {
+        const msg = (e as Error).message;
+        if (!isUsageLimit(msg)) throw e;
+        const { resetTime } = await import('./live.ts');
+        const now = LIMIT_WAIT.now();
+        first ??= now;
+        const reset = resetTime(msg, now);
+        // After a wait the same reset time reads as tomorrow's: the limit is still on, so try again in a few minutes.
+        const at = reset?.until != null && !(waits && reset.until - now > LIMIT_WAIT.maxMs) ? reset.until + LIMIT_WAIT.graceMs : now + LIMIT_WAIT.retryMs;
+        if (at - first > LIMIT_WAIT.maxMs) throw e;
+        waits++;
+        if (!sharedWait) {
+          const w = { id: ++waitIds, until: at, resets: reset?.text ?? '', done: Promise.resolve() };
+          w.done = LIMIT_WAIT.sleep(Math.max(0, at - now)).finally(() => { if (sharedWait === w) sharedWait = null; });
+          sharedWait = w;
+        }
+        const w = sharedWait;
+        // The wait already under way (another call's) may end later than this call's own: the cap holds for it too.
+        if (w.until - first > LIMIT_WAIT.maxMs) throw e;
+        onWait({ id: w.id, at: now, until: w.until, resets: w.resets });
+        await w.done;
+        onWait({ id: w.id, at: now, until: w.until, resets: w.resets, ended: LIMIT_WAIT.now() });
+        await LIMIT_WAIT.sleep(Math.floor(LIMIT_WAIT.random() * LIMIT_WAIT.jitterMs));
+      }
+    }
+  };
+}
 
 /** A model call that came back with nothing (2026-12-12): an empty reply, "No messages returned from query", a call
  *  cut off by a hook, or one that timed out. Not a lab's answer being refused: that is an ordinary failed turn. */
@@ -1122,6 +1172,8 @@ export function referenceAgent(com: Community, i: number): Chat {
 export interface CommunityResult {
   opts: CommunityOptions; actions: Action[]; library: Entry[]; earnings: number[]; spent: number[];
   /** Why the run ended early, if it did (for example, out of credit). */ stopped?: string;
+  /** --at-limit wait: each wait for the usage limit to reset (when it began, ms, and how long), and their total. */
+  limitWaits?: { count: number; ms: number; waits: { at: number; ms: number; round: number; resets: string }[] };
   /** Runs from 2026-11-24: every amount earned, the money released to each lab (money follows earnings), and the audit. */
   ledger?: Payout[]; released?: number[]; audit?: Audit;
   /** With the option `notebook` (runs from 2026-12-06): each lab's notebook at the end of the run, and how many lines
@@ -1298,10 +1350,25 @@ export async function runCommunity(opts: CommunityOptions, chatFor: (com: Commun
     const { combosFinal: _f, ...m } = JSON.parse(readFileSync(join(from, 'matches.json'), 'utf8'));
     writeFileSync(join(dir, 'matches.json'), JSON.stringify({ ...m, combosAt: 0 }));
   }
-  const chats = opts.agents.map((_, i) => chatFor(com, i));
+  // --at-limit wait: the waits this run took part in (one per shared wait, however many of its labs joined it).
+  // While one lasts, waiting.json says until when, for the Live page.
+  const waits = new Map<number, { at: number; ms: number; round: number; resets: string }>();
+  const waitingFile = join(dir, 'waiting.json');
+  let round = firstRound;
+  const onWait = (w: { id: number; at: number; until: number; resets: string; ended?: number }) => {
+    const seen = waits.get(w.id);
+    if (w.ended === undefined) {
+      if (!seen) { waits.set(w.id, { at: w.at, ms: 0, round, resets: w.resets }); log(`  round ${round}: usage limit, waiting until ${new Date(w.until).toISOString()}${w.resets ? ` (resets ${w.resets})` : ''}`); }
+      writeFileSync(waitingFile, JSON.stringify({ since: seen?.at ?? w.at, until: w.until, resets: w.resets }) + '\n');
+    } else if (seen) {
+      seen.ms = Math.max(seen.ms, w.ended - seen.at);
+      rmSync(waitingFile, { force: true });
+    }
+  };
+  const chats = opts.agents.map((_, i) => (opts.atLimit === 'wait' ? waitAtLimit(chatFor(com, i), onWait) : chatFor(com, i)));
   let stopped: string | undefined;
   const guard = new NoReplyGuard();
-  for (let round = firstRound; round <= opts.rounds && !com.done() && !stopped; round++) {
+  for (; round <= opts.rounds && !com.done() && !stopped; round++) {
     com.fund(round);
     const before = [...com.earnings], spentBefore = [...com.spent], coordBefore = [...com.coord];
     if (opts.rules === 'planner') {
@@ -1341,7 +1408,7 @@ export async function runCommunity(opts: CommunityOptions, chatFor: (com: Commun
     com.settle(before);
   }
   if (stopped) { log(`  stopped: ${stopped}`); writeFileSync(join(dir, 'stopped.json'), JSON.stringify({ reason: stopped, round: com.actions.at(-1)?.round ?? 0 }) + '\n'); }
-  const result: CommunityResult = { opts, actions: com.actions, library: com.library, earnings: com.earnings, spent: com.spent, ...(stopped ? { stopped } : {}), ledger: com.ledger, ...(opts.follow !== undefined ? { released: com.released, releases: com.releases } : {}), ...(opts.notebook ? { notebooks: com.notebooks, notebookCut: com.notebookCut } : {}) };
+  const result: CommunityResult = { opts, actions: com.actions, library: com.library, earnings: com.earnings, spent: com.spent, ...(stopped ? { stopped } : {}), ...(opts.atLimit === 'wait' ? { limitWaits: { count: waits.size, ms: [...waits.values()].reduce((x, w) => x + w.ms, 0), waits: [...waits.values()] } } : {}), ledger: com.ledger, ...(opts.follow !== undefined ? { released: com.released, releases: com.releases } : {}), ...(opts.notebook ? { notebooks: com.notebooks, notebookCut: com.notebookCut } : {}) };
   result.audit = audit(result);
   if (!result.audit.ok) log(`  audit: ${result.audit.problems.join('; ')}`);
   writeFileSync(join(dir, 'result.json'), JSON.stringify(result, null, 1));
