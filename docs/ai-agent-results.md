@@ -1514,6 +1514,39 @@ The repo's method (`diffRange` in `src/lean/societies.ts`, used for the run page
 - **Against 4ac and 4ae:** the harness differs (lookup on, whole turns), so the numbers are not pooled with them. Here sharing only with f 0.5 proved 11.8, not 6.4.
 - **Departures from the design:** batch 1 was voided once (the Mac slept) and run again; 18 runs started in one window were cut by the usage limit, and 4 more in the next, and all 22 were run again; for sharing only, repeats 1 and 2, the three money rules did not all meet the same window; the cap was raised from $195 to $240 and then $275.
 
+## 4at. Coding, trio set: why does a group fall short of one lab? Design fixed in advance (5 runs per setup, planned 2026-12-27)
+
+**Why.** Section 4aq found that one strong lab alone solved all 40 targets in all 5 runs for about $1.60 a run, while groups of 8 strong labs with the same $6 fell 8 to 9 targets short and spent all of it. In the strong groups' runs, another lab solved a target again 25 to 101 times a run, almost always in the same round ($0.34 to $1.14 a run); failed tries at targets cost $1.84 to $3.15 a run, mostly at the template targets; and in 3 of 5 sharing-only runs the last new target came by round 128, with about half the money spent after it. What 4aq does not separate: each lab has only $0.75, money follows earnings, and several labs work the same target at once.
+
+**Question.** Which of these costs the group its targets, and does any way of organizing 8 strong labs match one strong lab with the same $6?
+
+**Plan, fixed before any run.** Trio set (40 targets), strong Claude Haiku labs (effort high, 2 repairs), $6 a run, 400 rounds, labs may not stop, `--at-limit wait`, every target pays 100. Four new setups, each changing one thing against "8 strong labs, sharing only". Each is its own run id; two use the same society key `shared`, so one id would collide. Options are in [config/runs/](../config/runs/).
+
+| Setup | Run id | Society key | What changes | public-when | α | m | m_bit | f | Labs |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Fewer labs | `code-trio-two-1` | `shared` | 2 labs with $3 each, not 8 with $0.75 | at once | 1 | 0 | 0 | 0.5 in 4 epochs | 2 strong |
+| Money at the start | `code-trio-upfront-1` | `shared` | all money given at the start, none by earnings, no epochs | at once | 1 | 0 | 0 | 0 | 8 strong |
+| Plain planner | `code-trio-planner-1` | `planner-plain` | lab 1 assigns targets each round and does not prove; the other 7 work; same information as the labs | at once | 1 | 0 | 0 | 0.5 in 4 epochs | 8 strong (1 plans, 7 work) |
+| OSO α 0.2 | `code-trio-oso-1` | `oso-0.2` | value flows back to what a result used | at once | 0.2 | 0 | 0 | 0.5 in 4 epochs | 8 strong |
+
+**Baselines, in hand and not run again** (4aq, 5 runs each): 8 strong labs, sharing only (public at once, α 1, m 0, m_bit 0, f 0.5 in 4 epochs; `code-trio-strong-1`): 31.0 targets (28.0 to 34.0); the same under traditional rules: 31.6 (28.0 to 35.2); one strong lab alone (`code-trio-single-1`): 40.0 of 40 in all 5 runs. They ran on Dec 26 to 27, not side by side with the new runs, and the write-up will say so.
+
+- **Measure, fixed in advance:** targets solved of 40. Second: the share of the three parsers (T5, T17, T29) passed. Also reported: targets solved twice, money on failed tries, and the round of the last new target.
+- **Comparisons, fixed in advance:** each new setup minus "8 strong labs, sharing only"; each new setup minus one strong lab alone. Differences of means with 95% ranges (Student t), runs not paired. No p-value as a verdict.
+- **Runs:** 5 per setup, 20 in all. On the strong groups' spread (a pooled standard deviation of 2.67 targets, `node scripts/runs-needed.ts --run code-trio-strong-1 --a shared --b traditional --gap 5`), 5 runs per setup can see a gap of about 4.7 targets, so about 5.
+- **The plain planner in this domain.** Lab 1 is the planner and does not prove; it is charged for its planning calls from its own $0.75. The planner sees the posted targets and the public library but no strategy advice and no report of what failed last round, the same information as the labs. Money follows earnings, and lab 1 earns nothing, so after the first epoch it gets only the equal part.
+- **Money at the start.** No `--follow` and no `--epoch`: every lab holds its $0.75 from round 1 and money does not follow earnings. The run's record then reads f 0.
+- **How it runs.** One run at a time, back to back, in rounds: run 1 of each setup, then run 2 of each, and so on, so the live feed is never stale and a partial result is balanced across setups. Inside a run all labs act at once every round. A run that reaches the 5-hour usage limit waits for the reset and carries on. The Live page shows the planned total (20) from the first run.
+- **Money:** about $120 at the reference price (20 × $6), cap $130. The weekly allowance resets on Dec 30 at 14:00; before then the queue stops starting new runs once it has spent $90, and goes on after the reset. One run alone should take 2 to 3 hours (to be measured on the first run).
+
+**What each outcome would mean, fixed in advance**
+
+- Fewer labs does better: splitting the money thin, or many labs on one target, is the cost. Next: group size from 1 to 8.
+- Money at the start does better: the money rule inside the group is the cost, as the funding timing test found on proofs.
+- The planner does better: the cost is labs working the same targets, and a role fixes it. Next: other roles.
+- OSO α 0.2 does better: the first clear gain for flow-back.
+- Nothing moves by about 5 targets: none of these is the main cost on this set; the next test is a task one lab cannot hold.
+
 ## 5. Is the test setup sound? (harness checks)
 
 | Check | Result |
