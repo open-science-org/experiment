@@ -1112,7 +1112,7 @@ The same script on the sql set (T6, T15, T21, T31) predicts much the same order 
 
 ### Results (run 2026-12-24 to 26, written up 2026-12-26)
 
-[Run page](../results/community/code-trio-1/summary.md). 25 runs counted, all on one code version (commit `f0353673`, recorded as changed in every run; the set's files are the same in all 25). The payouts balance in all 25 (`node scripts/audit-runs.ts code-trio-1`: 25 balance, 0 do not; spent beyond budgets $0.75 of $150.00, 0.5%, the last turn a lab may finish). Spend of the counted runs: **$158.02** at the reference price ($150.12 for the labs' turns, $7.90 for the library lookups the harness pays). With the runs cut by the usage limit and run again, $259.26 in all (see how it was run, below). The late arm, one lab alone (`code-trio-single-1`), is still running; it will be added here when it ends.
+[Run page](../results/community/code-trio-1/summary.md). 25 runs counted, all on one code version (commit `f0353673`, recorded as changed in every run; the set's files are the same in all 25). The payouts balance in all 25 (`node scripts/audit-runs.ts code-trio-1`: 25 balance, 0 do not; spent beyond budgets $0.75 of $150.00, 0.5%, the last turn a lab may finish). Spend of the counted runs: **$158.02** at the reference price ($150.12 for the labs' turns, $7.90 for the library lookups the harness pays). With the runs cut by the usage limit and run again, $259.26 in all (see how it was run, below). The late arm, one lab alone, is reported below.
 
 | | Traditional | Sharing only | OSO α 0.2 | Public when used, α 1 | OSO α 0.2, public when used |
 | --- | --- | --- | --- | --- | --- |
@@ -1160,6 +1160,28 @@ Means with 95% ranges (Student t, df 4), from the run page; the targets match th
 - **Repeats 3, 4 and 5 each ran alone, in a window of its own** (Dec 25 07:15 to 10:28; Dec 25 23:51 to Dec 26 02:24; Dec 26 13:15 to 16:30), not 3 and 4 together as planned. No counted run was cut.
 - **Cut runs not counted, as the plan says.** Each cut or stopped run was run again from the start, and the cut one kept apart: 28 run folders (20 cut by the usage limit, 8 stopped by mistake), in `lean/runs/runs-cut` on the run's computer (not in git). They cost $101.24.
 - **Money.** The plan said about $160 with a hard cap of $175. The counted runs cost $158.02, as planned; with the runs run again the total was $259.26. The driver's cap was raised to $245 on Dec 24 and to $265 on Dec 25 to pay for the runs run again.
+
+### Results of the late arm: one lab alone (run 2026-12-26, written up 2026-12-26)
+
+[Run page](../results/community/code-trio-single-1/summary.md) (run `code-trio-single-1`, the arm of the addendum of 2026-12-25). 5 runs at once, Dec 26 16:49 to 19:06 (Pacific), none cut by the usage limit. The payouts balance in all 5 (`node scripts/audit-runs.ts code-trio-single-1`: 5 balance, 0 do not). The setup: one strong lab alone (effort high, 2 repairs) with all $6; never shared · α 1 · m 0 · m_bit 0 · f 0.5 in 4 epochs; 3,200 rounds.
+
+- **Share of the 3 parsers passed: 100% in all 5 runs. Targets solved: 40 of 40 in all 5.** The 95% range is a single point (100% to 100%, and 40 to 40) because every run gave the same value, at the top of the scale, so there is no spread to make a range from. It does not mean the true mean is known exactly.
+- **Money:** it spent $1.46, $1.72, $1.86, $1.36 and $1.53 on its turns (131, 148, 155, 125 and 130 actions), $1.59 a run, about a quarter of the $6 it was given; $7.92 on turns and $8.02 with the library lookups, for all 5. A run ends when every target is solved. In 2 runs that came before the second release of money (round 801); in the other 3 the lab used up the first $1.50, waited for round 801, and finished within 20 rounds of it.
+- **The parsers:** it passed T5 by its 20th to 27th action, T17 by its 57th to 71st and T29 by its 106th to 123rd, all within the first $1.50. The groups above had the same $1.50 in their first release and passed few parsers with it.
+
+**The gap to each group setup** (one lab alone minus the setup; difference of means with its 95% range, by `diffRange`, runs not paired; the groups ran Dec 24 to 26, so the two are not side by side):
+
+| Group setup (public-when · α; m 0, m_bit 0, f 0.5) | Share of the 3 parsers passed (points) | Targets solved of 40 |
+| --- | --- | --- |
+| Traditional (when a target is proved · 1) | +27 (+8 to +45) | +10.0 (+5.7 to +14.3) |
+| Sharing only (at once · 1) | +53 (+16 to +90) | +16.8 (+1.1 to +32.5) |
+| OSO α 0.2 (at once · 0.2) | +53 (+16 to +90) | +17.6 (+3.8 to +31.4) |
+| Public when used (when used in a solved target · 1) | +47 (+10 to +84) | +15.8 (+2.2 to +29.4) |
+| OSO α 0.2, public when used (when used in a solved target · 0.2) | +33 (+4 to +63) | +9.2 (0.0 to +18.4) |
+
+- **The reading:** one strong lab alone solved the whole set for about a quarter of the money, and every group fell short of it. Each range is clear of 0 except OSO α 0.2 public when used on targets, whose range starts at 0.0. With the lab's runs all the same, each range here comes from the group's spread alone.
+- **What this does not separate:** the lab alone is strong, while each group is 2 strong and 6 weak labs with money following earnings. So it does not show whether the groups fell short because they were groups or because most of their labs were weak. The two arms of the addendum of 2026-12-26 (one weak lab alone, `code-trio-single-weak-1`, and groups of 8 strong labs, `code-trio-strong-1`) separate this; they are running.
+- **What it may say about the set:** a set that one lab finishes for $1.59 is easy at this money. If a weak lab alone also finishes it, the set is too easy to compare structures on (the addendum of 2026-12-26 fixes that reading in advance).
 
 ## 4ar. Coding, db set: one lab alone against four labs with the same money, design fixed in advance (6 to 20 runs per setup, planned 2026-12-25)
 
