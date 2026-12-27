@@ -55,6 +55,8 @@ npm run pilot -- community --problems deep --societies traditional,shared,oso-0.
 
 A run streams itself to the [Live page](https://www.oso.network/live.html) every minute and once at the end (`--live no` turns this off; with no right to push to this repository it stops by itself, with one line in the log). It pushes only the `live` branch. A run carried on with `--continue` after a usage limit shows there as part of the run it carries on, marked paused while it waits. `sh scripts/live-push.sh <run id>` streams an older run by hand.
 
+With `--at-limit wait`, a run that hits the Claude or Codex usage limit does not stop: it sleeps until the limit resets and sends the same call again, so no turn or money is lost, and runs with `--follow` (which `--continue` cannot carry on) go on too. It waits at most 6 hours, then stops as before. `result.json` keeps the waits (`limitWaits`), and the Live snapshot shows `waitingAtLimit` while one lasts. The default, `--at-limit stop`, stops the run as before, for runs whose plans were fixed with that rule.
+
 Other subjects are named the same way: `--domain code` (Python functions checked by hidden tests, in macOS's sandbox or in Docker elsewhere; see [code/README.md](code/README.md)), `--domain swebench` (real GitHub issues; see [domains/swebench/README.md](domains/swebench/README.md)), or any folder under `domains/` (`npm run domain -- list`).
 
 ## Subjects

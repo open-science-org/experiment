@@ -1096,6 +1096,20 @@ Why: on the sql set a run's result hangs on one nested chain of parsers, so each
 
 The same script on the sql set (T6, T15, T21, T31) predicts much the same order (sharing at once 88 to 93%, traditional and public when used 37 to 48%). The simulation has been wrong in this way before: in 4an sharing at once was not ahead of traditional, and OSO α 0.2 public when used had the highest mean. So the prediction is written here only to be checked against the run, not as an expectation. One thing it does show: in the simulation a run that passes one parser does not as a rule pass the others (traditional passed all three or none in 11% of runs), so three separate parsers should give more readings a run than one chain.
 
+**Addendum, 2026-12-25: a late arm, one lab alone.** Added after the design above was fixed, and reported as a late arm (run `code-trio-single-1`; [config/runs/code-trio-single-1.json](../config/runs/code-trio-single-1.json)). The owner approved it on 2026-12-24.
+
+**Question:** on the trio set, does a group of 8 labs get further than one lab alone with the same $6?
+
+| Setup | Key | public-when | α | m | m_bit | f | Labs | Money a run |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| One lab alone | `single` | never shared | 1 | 0 | 0 | 0.5 | 1 | $6 |
+
+- **Same as the plan above:** the set, the rules, money released in 4 epochs, labs may not stop, Claude Haiku. The lab is the first of the 8 (strong: effort high, 2 repairs). It gets 3,200 rounds, one action a round, as many as the 8 labs have together, so money is its only limit.
+- **Runs:** 5, one batch of 5 at once.
+- **Measure and report:** the same two measures as above. The gap to each setup above is a difference of means with its 95% range (Student t, runs not paired). No p-value as a verdict.
+- **The smallest gap 5 runs per setup can see:** there is no saved trio data yet. On the sql40 set, runs spread from 9.9 to 12.3 targets of 40, and 5 runs per setup can see a gap of 18 to 22 targets. It will be recomputed with `node scripts/runs-needed.ts` when the trio repeats are saved.
+- **Money:** about $30 at the reference price (5 × $6).
+
 ## 4ar. Coding, db set: one lab alone against four labs with the same money, design fixed in advance (6 to 20 runs per setup, planned 2026-12-25)
 
 **Why.** The [roadmap](roadmap.md#what-is-measured) measures collective intelligence as what a group gets beyond one lab alone with the same total money. No comparison since the November pilot has included that lab. This run does, and it is the first written to meet the five conditions of [stage 1](roadmap.md#stage-1-a-test-that-can-tell-designs-apart). It was proposed in [issue #189](https://github.com/open-science-org/experiment/issues/189).
