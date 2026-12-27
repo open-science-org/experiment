@@ -1110,6 +1110,25 @@ The same script on the sql set (T6, T15, T21, T31) predicts much the same order 
 - **The smallest gap 5 runs per setup can see:** there is no saved trio data yet. On the sql40 set, runs spread from 9.9 to 12.3 targets of 40, and 5 runs per setup can see a gap of 18 to 22 targets. It will be recomputed with `node scripts/runs-needed.ts` when the trio repeats are saved.
 - **Money:** about $30 at the reference price (5 × $6).
 
+**Addendum, 2026-12-26: two more late arms, a weak lab alone and a group of strong labs.** Added after the design above was fixed and after `code-trio-1` and `code-trio-single-1` were seen, so they are follow-ups, not confirmations. The owner approved both on 2026-12-26 (runs `code-trio-single-weak-1` and `code-trio-strong-1`; [config/runs/code-trio-single-weak-1.json](../config/runs/code-trio-single-weak-1.json), [config/runs/code-trio-strong-1.json](../config/runs/code-trio-strong-1.json)).
+
+**Why.** In `code-trio-1` (2 strong and 6 weak labs in a group, 5 runs per setup) the mean targets solved of 40 were: traditional 30.0, sharing only 23.2, OSO α 0.2 22.4, public when used (α 1) 24.2, OSO α 0.2 public when used 30.8. In `code-trio-single-1`, one strong lab alone with all $6 solved 40 of 40 in all 5 runs, and spent $1.36 to $1.86 a run (saved runs, write-up to follow). So one strong lab beat every group. What these do not separate: the one lab is strong, and the groups are mostly weak labs. The two arms below separate that.
+
+| Arm | Setup | Key | public-when | α | m | m_bit | f | Labs | Money a run |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| A | One weak lab alone | `single` | never shared | 1 | 0 | 0 | 0.5 | 1 weak (effort low, 0 repairs) | $6 |
+| B | Traditional, 8 strong labs | `traditional` | when a target is proved | 1 | 0 | 0 | 0.5 | 8 strong (effort high, 2 repairs) | $6 |
+| B | Sharing only, 8 strong labs | `shared` | at once | 1 | 0 | 0 | 0.5 | 8 strong | $6 |
+
+**Questions.** A: does one weak lab alone also finish the trio set with $6? B: does a group of 8 strong labs match one strong lab alone with the same $6?
+
+- **Same as the plan above:** the set, the rules, money released in 4 epochs, labs may not stop, Claude Haiku, $0.75 a lab, 400 rounds a lab. In arm A the lab gets 3,200 rounds, as many as the 8 labs have together, so money is its only limit; the setup keeps the first lab of the list, so the list starts with a weak lab.
+- **Runs:** arm A 5 runs; arm B 5 runs per setup, 10 in all. Runs use `--at-limit wait`: a run that reaches the usage limit waits for the reset and carries on, and each run's record says how often and how long.
+- **Left out on purpose:** OSO α 0.2 is not in arm B. This small arm tests the labs, not flow-back. OSO α 0.2 belongs in the next full comparison.
+- **Measures:** as above, the share of the three bottlenecks (T5, T17, T29) passed, then targets solved of 40, each with the mean and its 95% range. Also the money spent when a run ends, since one strong lab stopped at about $1.60 with every target solved. Gaps to the runs above are differences of means with 95% ranges (runs not paired). No p-value as a verdict. The one planned contrast in arm B is sharing only minus traditional.
+- **What each outcome means, fixed in advance:** if one weak lab also finishes the set, the set is too easy to compare structures on at this money. If the strong group matches the strong lab alone, the earlier groups lost because of their weak labs. If the strong group still falls short, the group itself, or money following earnings inside it, costs targets.
+- **Money:** arm A about $30 (5 × $6), cap $35. Arm B about $63 (10 × $6, plus labs that spend more than the strong lab alone), cap $70.
+
 ## 4ar. Coding, db set: one lab alone against four labs with the same money, design fixed in advance (6 to 20 runs per setup, planned 2026-12-25)
 
 **Why.** The [roadmap](roadmap.md#what-is-measured) measures collective intelligence as what a group gets beyond one lab alone with the same total money. No comparison since the November pilot has included that lab. This run does, and it is the first written to meet the five conditions of [stage 1](roadmap.md#stage-1-a-test-that-can-tell-designs-apart). It was proposed in [issue #189](https://github.com/open-science-org/experiment/issues/189).

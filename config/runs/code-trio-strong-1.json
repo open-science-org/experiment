@@ -1,0 +1,19 @@
+{
+ "design": "2026-12-26, approved by the owner on 2026-12-26 (about $63 at the reference price, cap $70). A late arm of code-trio-1, added after its design was fixed and after code-trio-1 and code-trio-single-1 were seen, so a follow-up and not a confirmation (docs/ai-agent-results.md, section 4aq, second addendum). Set: trio (40 targets). Setups: traditional (public when a target is proved, α 1) and sharing only (public at once, α 1); m 0, m_bit 0, f 0.5 in 4 epochs in both. 8 STRONG Claude Haiku labs (effort high, 2 repairs), $0.75 a lab = $6 a run, labs may not stop, every target pays 100, 400 rounds. OSO α 0.2 is left out on purpose: this arm tests the labs, not flow-back, and OSO α 0.2 belongs in the next full comparison. 5 runs per setup, 10 in all, --at-limit wait. Measure fixed in advance: the share of the 3 bottlenecks (T5, T17, T29) a run gets past, then targets solved of 40, and money spent when a run ends; each with the mean and its 95% range (Student t, df 4); no p-values. One planned contrast: sharing only minus traditional. Gaps to the other trio runs are differences of means with 95% ranges, runs not paired.",
+ "bottlenecks": [
+  "T5",
+  "T17",
+  "T29"
+ ],
+ "effects": {
+  "measure": "bottlenecksPassed",
+  "name": "share of the 3 bottlenecks passed",
+  "contrasts": [
+   {
+    "label": "When helpers go public, α 1, 8 strong labs (at once minus traditional)",
+    "a": "shared",
+    "b": "traditional"
+   }
+  ]
+ }
+}
