@@ -1110,6 +1110,25 @@ The same script on the sql set (T6, T15, T21, T31) predicts much the same order 
 - **The smallest gap 5 runs per setup can see:** there is no saved trio data yet. On the sql40 set, runs spread from 9.9 to 12.3 targets of 40, and 5 runs per setup can see a gap of 18 to 22 targets. It will be recomputed with `node scripts/runs-needed.ts` when the trio repeats are saved.
 - **Money:** about $30 at the reference price (5 × $6).
 
+**Addendum, 2026-12-26: two more late arms, a weak lab alone and a group of strong labs.** Added after the design above was fixed and after `code-trio-1` and `code-trio-single-1` were seen, so they are follow-ups, not confirmations. The owner approved both on 2026-12-26 (runs `code-trio-single-weak-1` and `code-trio-strong-1`; [config/runs/code-trio-single-weak-1.json](../config/runs/code-trio-single-weak-1.json), [config/runs/code-trio-strong-1.json](../config/runs/code-trio-strong-1.json)).
+
+**Why.** In `code-trio-1` (2 strong and 6 weak labs in a group, 5 runs per setup) the mean targets solved of 40 were: traditional 30.0, sharing only 23.2, OSO α 0.2 22.4, public when used (α 1) 24.2, OSO α 0.2 public when used 30.8. In `code-trio-single-1`, one strong lab alone with all $6 solved 40 of 40 in all 5 runs, and spent $1.36 to $1.86 a run (saved runs, write-up to follow). So one strong lab beat every group. What these do not separate: the one lab is strong, and the groups are mostly weak labs. The two arms below separate that.
+
+| Arm | Setup | Key | public-when | α | m | m_bit | f | Labs | Money a run |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| A | One weak lab alone | `single` | never shared | 1 | 0 | 0 | 0.5 | 1 weak (effort low, 0 repairs) | $6 |
+| B | Traditional, 8 strong labs | `traditional` | when a target is proved | 1 | 0 | 0 | 0.5 | 8 strong (effort high, 2 repairs) | $6 |
+| B | Sharing only, 8 strong labs | `shared` | at once | 1 | 0 | 0 | 0.5 | 8 strong | $6 |
+
+**Questions.** A: does one weak lab alone also finish the trio set with $6? B: does a group of 8 strong labs match one strong lab alone with the same $6?
+
+- **Same as the plan above:** the set, the rules, money released in 4 epochs, labs may not stop, Claude Haiku, $0.75 a lab, 400 rounds a lab. In arm A the lab gets 3,200 rounds, as many as the 8 labs have together, so money is its only limit; the setup keeps the first lab of the list, so the list starts with a weak lab.
+- **Runs:** arm A 5 runs; arm B 5 runs per setup, 10 in all. Runs use `--at-limit wait`: a run that reaches the usage limit waits for the reset and carries on, and each run's record says how often and how long.
+- **Left out on purpose:** OSO α 0.2 is not in arm B. This small arm tests the labs, not flow-back. OSO α 0.2 belongs in the next full comparison.
+- **Measures:** as above, the share of the three bottlenecks (T5, T17, T29) passed, then targets solved of 40, each with the mean and its 95% range. Also the money spent when a run ends, since one strong lab stopped at about $1.60 with every target solved. Gaps to the runs above are differences of means with 95% ranges (runs not paired). No p-value as a verdict. The one planned contrast in arm B is sharing only minus traditional.
+- **What each outcome means, fixed in advance:** if one weak lab also finishes the set, the set is too easy to compare structures on at this money. If the strong group matches the strong lab alone, the earlier groups lost because of their weak labs. If the strong group still falls short, the group itself, or money following earnings inside it, costs targets.
+- **Money:** arm A about $30 (5 × $6), cap $35. Arm B about $63 (10 × $6, plus labs that spend more than the strong lab alone), cap $70.
+
 ## 4ar. Coding, db set: one lab alone against four labs with the same money, design fixed in advance (6 to 20 runs per setup, planned 2026-12-25)
 
 **Why.** The [roadmap](roadmap.md#what-is-measured) measures collective intelligence as what a group gets beyond one lab alone with the same total money. No comparison since the November pilot has included that lab. This run does, and it is the first written to meet the five conditions of [stage 1](roadmap.md#stage-1-a-test-that-can-tell-designs-apart). It was proposed in [issue #189](https://github.com/open-science-org/experiment/issues/189).
@@ -1198,6 +1217,108 @@ The prediction is written only to be checked against the run. At one pass of mon
 | The baseline: one lab alone with the same money | `single`, $1.20. |
 | Labs that act on the rule under test | The rule under test is sharing. Labs built on another lab's function 50.2 times a run under the shared library in 4ab; this run reports it again. |
 | Both goal measures, once saved runs show they differ | The check on saved runs has not been done. So only targets solved is fixed, with work to reach 8 targets reported beside it. |
+
+### Step 1 (6 runs per setup), 2026-12-25: the spread that set the number of runs
+
+Step 1 only measured the spread between runs, which set how many runs step 2 needed. The result is under [Results](#results-15-runs-per-setup-run-2026-12-25-to-26-written-up-2026-12-26) below.
+
+| Setup (targets solved of 16) | Repeat 1 | 2 | 3 | 4 | 5 | 6 | Mean |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `single` | 12 | 16 | 16 | 14 | 16 | 7 | 13.50 |
+| `single-half` | 9 | 9 | 12 | 10 | 1 | 10 | 8.50 |
+| `independent` | 5 | 8 | 8 | 6 | 5 | 5 | 6.17 |
+| `shared` | 8 | 10 | 8 | 12 | 9 | 10 | 9.50 |
+
+After step 1 the control's range included 0 (+5.0, −0.5 to +10.5), so nothing was read. The spread pooled over `single` and `shared` was 2.74. A gap of 3 then needs 15 runs per setup:
+
+```
+$ node scripts/runs-needed.ts --run code-db-alone-1 --a shared --b single --gap 3
+shared: 6 runs, mean 9.50, standard deviation 1.52
+single: 6 runs, mean 13.50, standard deviation 3.56
+pooled standard deviation: 2.74
+smallest gap 6 runs per setup could see (80% chance, 5% level): 4.43
+runs per setup a gap of 3 needs: 15
+```
+
+So step 2 was 9 more repeats per setup (repeats 7 to 15): 36 runs, at most $37.80, inside the $90 cap.
+
+### Results (15 runs per setup, run 2026-12-25 to 26, written up 2026-12-26)
+
+[Run page](../results/community/code-db-alone-1/summary.md). All 15 runs per setup the plan asked for are in: 60 runs, none counted twice, every setup with repeats 1 to 15. Means and standard deviations below were recomputed from `data.json` and match the run page.
+
+**The smallest gap the run could see.** 15 runs per setup could see a gap of 2.42 targets between `shared` and `single`, and 2.82 between `single` and `single-half` (80% chance, 5% level). Both are below the 3 named in the plan.
+
+```
+$ node scripts/runs-needed.ts --run code-db-alone-1 --a shared --b single --gap 3
+shared: 15 runs, mean 9.67, standard deviation 1.29
+single: 15 runs, mean 13.93, standard deviation 3.08
+pooled standard deviation: 2.36
+smallest gap 15 runs per setup could see (80% chance, 5% level): 2.42
+$ node scripts/runs-needed.ts --run code-db-alone-1 --a single --b single-half --gap 3
+pooled standard deviation: 2.75
+smallest gap 15 runs per setup could see (80% chance, 5% level): 2.82
+```
+
+| | `single` | `single-half` | `independent` | `shared` |
+| --- | --- | --- | --- | --- |
+| public-when · α · m · m_bit · f | never shared · 1 · 0 · 0 · 0 | never shared · 1 · 0 · 0 · 0 | never shared · 1 · 0 · 0 · 0 | at once · 1 · 0 · 0 · 0 |
+| Labs and money a run | 1 lab, $1.20 | 1 lab, $0.60 | 4 labs, $0.30 each | 4 labs, $0.30 each |
+| **Targets solved of 16** (95% range) | **13.93** (12.23 to 15.64) | **8.67** (7.35 to 9.98) | **6.20** (5.68 to 6.72) | **9.67** (8.95 to 10.38) |
+| Standard deviation | 3.08 | 2.38 | 0.94 | 1.29 |
+| Runs 1 to 15 | 12, 16, 16, 14, 16, 7, 8, 16, 16, 16, 12, 16, 16, 16, 12 | 9, 9, 12, 10, 1, 10, 9, 8, 10, 10, 8, 9, 9, 8, 8 | 5, 8, 8, 6, 5, 5, 6, 6, 6, 6, 6, 7, 7, 6, 6 | 8, 10, 8, 12, 9, 10, 11, 10, 9, 8, 10, 9, 9, 12, 10 |
+| Runs that solved all 16 | 9 | 0 | 0 | 0 |
+| Money spent a run (mean) | $0.97 | $0.60 | $1.21 | $1.22 |
+
+Means with 95% ranges (Student t, df 14).
+
+**The comparisons fixed in advance** (difference of means; [figure](../results/community/code-db-alone-1/figures/effects.svg)):
+
+| Comparison | Difference | 95% range (repo's method) | 95% range (pooled, df 28) |
+| --- | --- | --- | --- |
+| Control, expected above 0: `single` minus `single-half` | +5.3 | +3.1 to +7.4 | +3.2 to +7.3 |
+| Collective gain: `shared` minus `single` | −4.3 | −6.1 to −2.4 | −6.0 to −2.5 |
+| What sharing adds: `shared` minus `independent` | +3.5 | +2.6 to +4.3 | +2.6 to +4.3 |
+
+The repo's method (`diffRange` in `src/lean/societies.ts`, used for the run page and its figure) adds the two groups' variances without pooling and uses t with df 14; a pooled Student t with df 28 gives slightly narrower ranges. The reading is the same either way.
+
+**The reading rule, in order.**
+
+1. **The control first.** Twice the money gave one lab 5.3 more targets (+3.1 to +7.4). The range is clear of 0, so the test bed can tell more money from less, and the other two comparisons are read.
+2. **The collective gain is negative.** Four labs sharing a library solved 4.3 fewer targets than one lab with the same total money (−6.1 to −2.4).
+3. **Sharing helps a group of four,** by 3.5 targets over four labs sharing nothing (+2.6 to +4.3). That is not enough to match one lab.
+
+**The ceiling.** `single` solved all 16 targets in 9 of 15 runs, and those runs stopped with money left ($0.67 to $0.94 of $1.20). Those 9 runs could not score higher, so the measure is cut short for `single` and not for the groups (no group run reached 16). The true gap between `single` and the groups is therefore at least what is seen: −4.3 is the smallest it could be, not its size.
+
+**Also reported, as the plan lists them** (not planned comparisons):
+
+- `independent` minus `single`: −7.7 targets (−9.5 to −6.0, repo's method).
+- Under `shared`, a function was built on another lab's function 43.2 times a run (50.2 in 4ab). So the labs did use the shared library.
+- Target solutions turned away because another lab had already solved that target (the run page's "targets proved twice"): 94.5 a run under `independent`, 10.7 under `shared`, 0 for one lab alone. Labs that share nothing spend much of their money redoing each other's targets.
+- Money spent when a setup reached 8 targets (the run page's "money to 8 targets"; a run that never got there counts at its full money): `single` $0.52 (14 of 15 got there), `single-half` $0.47 (14 of 15), `independent` $1.16 (2 of 15), `shared` $0.80 (15 of 15).
+
+**Against the predictions** (see the [scorecard](scorecard.md)): the simulation predicted a collective gain of 0.0, a control of +1.3, and +3.8 from sharing. The proposer expected (a) the control at least +3: called; (b) a collective gain between 0 and +3: missed, it was below 0; (c) sharing at least +3: called on the mean, though the range reaches +2.6.
+
+**Verdict.** Does a group of four labs get further than one lab alone with the same money on this set? **No.** On the db set, one Claude Haiku lab with $1.20 solved about 4 more targets than four Claude Haiku labs with $0.30 each sharing a library, and at least that many, since the one lab often hit the ceiling. Sharing made the group better than four labs working apart, but not as good as one lab.
+
+**What this does and does not show.**
+
+- One set (db, 16 targets), one model (Claude Haiku) for every lab, one money level, fixed budgets (f 0). No setup had flow-back (all α 1).
+- The set is small enough that one lab often finishes it. A harder set, where one lab cannot finish, may give a different answer.
+- Four labs each got a quarter of the money. So this tests splitting a fixed sum four ways, not adding labs.
+- It does not say whether OSO's rules (α below 1, flow-back) would close the gap; none was tested here.
+
+**Stage 1's conditions** ([roadmap](roadmap.md#stage-1-a-test-that-can-tell-designs-apart)). The run met four of the five: a gap named with its runs and money (15 runs could see 2.42 against the 3 named), a positive control (it passed), one lab alone with the same money, and labs that act on the rule under test (43.2 builds on another lab a run under `shared`). It did not meet the fifth: only targets solved was fixed in advance, not both goal measures. The roadmap's "done" also asks for a range narrower than the gap named: the collective gain's range is 3.7 targets wide, wider than 3.
+
+**How it was run, and where that departs from the plan.**
+
+- It ran in a cloud container, not on the owner's Mac. The code sandbox was bubblewrap (the manifests say `bwrap`).
+- The design was fixed at commit 1c14defe. PR #187 was not merged before the runs, on the owner's word. Later batches ran from commits that added only saved results and this section's notes.
+- Step 1's three batches ran in two usage windows, not one batch per window. Step 2 (repeats 7 to 15) ran from 2026-12-25 18:26 UTC to 2026-12-26 05:49 UTC in batches of two repeats (the last batch one repeat), all with the same design. The owner approved step 2 after seeing step 1; the plan's rule had already set its size.
+- The Live page was off for repeats 1 to 8. Repeats 9 and 10 were streamed by hand (`scripts/live-push.sh`); from repeat 11 on, with `--live yes`. Streaming only reads the runs.
+- Each lab call carried about 1,250 extra tokens of the cloud session's own context, the same in every setup.
+- The first attempt at batch 2 (repeats 3 and 4) was cut by the usage limit at about 09:20 UTC. Its eight runs were discarded, run again from the start, and are not counted.
+- **Money, three figures:** $60.01 is what the labs' calls cost in the 60 counted runs (the run page's "as charged"; the sum of money spent in `data.json`). $60.32 adds $0.31 of library lookups the harness paid (the cost script above, over the run folders). $61.63 adds the $1.31 of the cut runs. The plan allowed at most $84, with a hard cap of $90. The last two figures and the audit line were reported by the cloud session; its run folders are not in the repository.
+- Audit (`node scripts/audit-runs.ts code-db-alone-1`): `60 runs: 60 balance, 0 do not; 60 have a ledger. Spent beyond budgets: $0.483 of $63.00 (0.8%).`
 
 ## 4as. QR with 13 milestones: timing of money against paying by earnings, design fixed in advance (5 runs per setup, run 2026-12-24 to 26)
 

@@ -2,7 +2,7 @@
 
 **For the same money, does research get further when ideas are shared at once and credit flows back to what they built on (OSO), than under traditional rules?**
 
-**Last updated:** 2026-12-24 (latest: getting past the expression parser, counted from all saved medium sql runs)
+**Last updated:** 2026-12-26 (latest: one lab alone beat four labs sharing with the same money, on the db set)
 
 Two ways to test it, with the same design:
 - **Simulation:** made-up idea graphs, simple formula agents, thousands of runs in minutes.
@@ -35,7 +35,9 @@ Labs of two strengths: strong (more effort and repairs) and weak. Money follows 
 
 **5. Earlier Lean runs: no clear gain from flow-back on top of sharing.** OSO α 0.2 got +0.4 targets a run against sharing only over 20 runs each (95% range −0.1 to +0.9); labs published nearly every lemma whatever α was.
 
-**Next:** the [roadmap](docs/roadmap.md) says where this is going and which stage each piece of work serves. With this much spread between runs, 5 runs per setup could not tell a gap of about 9 targets from 0, so its first stage is a test that can tell designs apart, with one lab alone as the baseline.
+**6. One lab alone beat four labs sharing, with the same money** ([4ar](docs/ai-agent-results.md#4ar-coding-db-set-one-lab-alone-against-four-labs-with-the-same-money-design-fixed-in-advance-6-to-20-runs-per-setup-planned-2026-12-25); 15 runs per setup, design fixed in advance). Unlike the runs above: equal Claude Haiku labs and fixed budgets (f 0). A small SQL database, 16 targets. Targets solved: one lab with $1.20 (never shared · α 1) 13.93, four labs sharing a library with the same $1.20 in all (public at once · α 1) 9.67, four labs sharing nothing (never shared · α 1) 6.20. Shared library minus one lab: −4.3 (95% range −6.1 to −2.4). Sharing helps the group of four (+3.5, +2.6 to +4.3), not enough to match one lab. One set, one model, one money level; the one lab solved all 16 in 9 of 15 runs.
+
+**Next:** the [roadmap](docs/roadmap.md) says where this is going and which stage each piece of work serves. With this much spread between runs, 5 runs per setup could not tell a gap of about 9 targets from 0, so its first stage is a test that can tell designs apart, with one lab alone as the baseline. The first such comparison (item 6) went against the group; proposed next is the same comparison on a harder set and a second model.
 
 ### Simulations (model version 6, October 2026)
 
