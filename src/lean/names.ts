@@ -141,12 +141,29 @@ export const EXPERIMENT_QUESTIONS: Record<string, string> = {
   'lean-big-1': 'When labs choose what to publish and when, does credit flowing back make them share more, and does the community prove more? [B]',
 };
 
+/** Setup names for one experiment's run page, where the general name would mislead. In the funding timing test the
+ *  money rule is what differs, so every setup says how its money came: "all at the start" is f 0 paid up front. */
+export const SETUP_NAMES: Record<string, Record<string, string>> = {
+  'qrm3-timing-1': {
+    traditional: 'Traditional, f 0, all at the start',
+    'traditional-each': 'Traditional, f 0, released each round',
+    'traditional-follow': 'Traditional, f 0.5, released each round',
+    shared: 'Sharing only, f 0, all at the start',
+    'shared-each': 'Sharing only, f 0, released each round',
+    'shared-follow': 'Sharing only, f 0.5, released each round',
+    'oso-0.2': 'OSO, α 0.2, f 0, all at the start',
+    'oso-0.2-each': 'OSO, α 0.2, f 0, released each round',
+    'oso-0.2-follow': 'OSO, α 0.2, f 0.5, released each round',
+  },
+};
+
 export const experimentName = (id: string) => EXPERIMENT_NAMES[id] ?? (id.startsWith('stub') ? `Pipeline test, no model: ${id}` : id);
 export const isTest = (id: string) => id.startsWith('stub') || id.startsWith('test-');
 
 // The answer to each finished experiment's question, in a few plain lines, shown at the top of its Live page.
 // Written with its write-up (docs/ai-agent-results.md); a measure fixed in advance comes first, leads after.
 export const EXPERIMENT_ANSWERS: Record<string, string> = {
+  'qrm3-timing-1': "Timing did it, not paying by earnings. Targets of 14 (5 runs each): with f 0 and all the money at the start, every setup proved 13 in every run; with the same money released equally each round, 3.2 to 3.4. Timing gap (all at the start minus released each round): +9.7 (95% range 9.5 to 10.0) over all setups, about 10 in each. Paying half by earnings (f 0.5, released each round) raised targets against f 0 released each round: traditional 13.0, sharing only 11.8, OSO α 0.2 7.2; earnings gap (f 0 minus f 0.5) −7.4 (−9.3 to −5.5), clear for traditional and sharing only, not for OSO α 0.2 (−3.8, −8.1 to +0.5). QR is near its ceiling: no run proved the theorem, so 13 is the top.",
   'code-sheet-mix-1': "A first look, one run each. Every setup solved few of 97 targets: traditional 5, sharing only 13, OSO α 0.2 9, OSO α 0.2 public when used 7. The set may be too hard for these labs: 76% to 88% of all tries were tries at first-layer targets (formula tokens), and layers 2 to 10 were hardly tried. Weak Haiku labs tried the same few first-layer targets hundreds of times, failing a few of the hidden tests each time; the Sonnet labs took only 24 to 47 turns for their money and earned 0% to 26% of the earnings. No verdict.",
   'code-sql70-haiku-1': "A first look, one run each. Targets of 70: traditional 58, sharing only 47, OSO α 0.2 46, OSO α 0.2 public when used 69, the same with the board 67. Flow-back with helpers kept private until a solved target uses them did best again, as in two sql40 runs, and its strong labs kept 88% of the earnings; flow-back with sharing at once did not help. The control without flow-back was not run, and labs were wrongly told they saw every lab's failed tries. The board did not cut work done twice in this run. One run each: no estimate.",
   'nt3-haiku-1': "A first look, one run each: every setup proved all 23 targets, so the run hit the ceiling. Money to all 23 (of $4): traditional $2.88, sharing only $1.68, OSO α 0.2 $1.53, OSO α 0.2 public when used $2.51. Sharing at once got there for about half the money of keeping results private; flow-back added little on top. Strong labs kept 98% and 99% of the earnings when results stayed private, 63% and 70% when they were public at once.",

@@ -144,7 +144,7 @@ Coordination is not a last stage: every stage above needs people other than the 
 | Work | Serves | Note |
 | --- | --- | --- |
 | `code-trio-1` (4aq), running | Stage 1, in part | Gives the spread on a new test bed. Names no gap and has no single lab, so it cannot finish the stage |
-| `qrm3-timing-1` ([funding timing](funding-timing-test.md)), running | Stage 3, the money rules | Approved 2026-12-23, before this roadmap. QR is near its ceiling. Its simulation prediction is for another tree, so it cannot be scored as written |
+| `qrm3-timing-1` ([funding timing](funding-timing-test.md)), finished, written up in [4as](ai-agent-results.md#4as-qr-with-13-milestones-timing-of-money-against-paying-by-earnings-design-fixed-in-advance-5-runs-per-setup-run-2026-12-24-to-26) | Stage 3, the money rules | Approved 2026-12-23, before this roadmap. QR is near its ceiling. Its simulation prediction is for another tree, so it cannot be scored as written |
 | `code-db-alone-1` (4ar, issue #189), done 2026-12-26 | Stage 1 | One lab alone solved more than four labs sharing with the same money: shared minus single −4.3 of 16 (−6.1 to −2.4), 15 runs per setup, public set |
 | The [scorecard](scorecard.md) and the [map](map.md) (2026-12-25) | Stages 2 and 3 | Built from the write-ups; no new runs. They are records, not the stages' outcomes |
 | The bottleneck measure (4ap) | Stage 1 (the moonshot measure) | Counted afterwards so far; fixed in advance in 4aq. Its hard parts are named from a private reference |

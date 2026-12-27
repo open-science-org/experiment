@@ -11,7 +11,7 @@ import { effectChart, lineChart } from '../report/figures.ts';
 import { writeCard } from '../card.ts';
 import { RESULTS_DIR } from '../paths.ts';
 import { domainFor } from '../domain.ts';
-import { experimentName } from './names.ts';
+import { SETUP_NAMES, experimentName } from './names.ts';
 
 export interface Society { /** A dash pattern for its line, so the grey baselines stay apart. */ dash?: string; /** What labs are told to aim for ('prove': no rewards mentioned or shown). */ aim?: 'prove'; /** Earnings not shown to the labs (the rules still are). */ hidden?: boolean; /** Money follows earnings in this setup (the share f released by recent earnings); unset: the run's setting. */ follow?: number; /** Planner rules: no strategy advice and no failure reports for the planner. */ plain?: boolean; /** Labs choose what to publish, with the knowledge reward by proof size (roadmap M3). */ choose?: boolean; /** Public when used: a helper goes public when a solved target uses it (publishing 'used'). */ used?: boolean; /** The track record shown: next to each public result, the solved targets and failed tries that called it. */ record?: boolean; /** The board shown: next to each open target, which other labs worked on it lately. */ board?: boolean; /** With `choose`: 'off' pays no reward for publishing, so keeping a result costs nothing. */ knowledge?: 'off' | 'flat-mint'; name: string; /** The setup in OSO settings: when others see a result, α, who decides the work. */ rules: Rules; alpha?: number; /** One lab with everyone's budget. */ single?: boolean; /** With `single`: that lab has only half of everyone's money (a positive control). */ half?: boolean; colour: string; slot: 1 | 2 | 3 }
 
@@ -213,6 +213,7 @@ export function byKindTable(setups: { name: string; results: CommunityResult[] }
 
 /** `bottlenecks`: targets or hidden parts to measure getting past (src/lean/bottleneck.ts); unset, the summary is as before. */
 export function writeSocieties(id: string, runs: SocietyRun[], k: number, note = '', stub = false, effects?: Effects, bottlenecks?: string[]): string {
+  const nameOf = (key: string) => SETUP_NAMES[id]?.[key] ?? SOCIETIES[key].name;
   const dir = join(RESULTS_DIR, 'community', id);
   mkdirSync(join(dir, 'figures'), { recursive: true });
   const keys = [...new Set(runs.map((r) => r.key))];
@@ -224,19 +225,19 @@ export function writeSocieties(id: string, runs: SocietyRun[], k: number, note =
   const check = checkerWords(runs[0].result.opts.domain);
   // A control with half the money: the total is then not the same in every setup, and the text says so.
   const half = runs.find((r) => r.result.opts.halfMoney);
-  const halfText = half ? `${SOCIETIES[half.key].name} has $${f2(half.result.opts.budget)}` : '';
+  const halfText = half ? `${nameOf(half.key)} has $${f2(half.result.opts.budget)}` : '';
 
   // Every setup named with its OSO parameters in brackets, traditional and the shared library as well as OSO:
   // "Shared library (public at once · α 1 · m 0 · m_bit 0 · f 0.5 · money in 4 epochs)".
   const optsOf = (key: string) => runs.find((r) => r.key === key)!.result.opts;
-  const full = (key: string) => `${SOCIETIES[key].name} (${osoParams(optsOf(key))})`;
+  const full = (key: string) => `${nameOf(key)} (${osoParams(optsOf(key))})`;
   // The graph: mean counted targets solved against money spent, on a grid of 60 points.
   const grid = Array.from({ length: 61 }, (_, n) => (total * n) / 60);
   const series = keys.map((key) => {
     const curves = runs.filter((r) => r.key === key).map((r) => progress(r.result));
     // Each run faint behind the mean, so the spread shows; a run's line ends at the money it spent.
     const own = curves.map((c) => grid.filter((x) => x <= c.at(-1)![0] + total / 60).map((x) => [x, solvedAt(c, x)] as [number, number]));
-    return { name: osoLabel(SOCIETIES[key].name, optsOf(key)), slot: SOCIETIES[key].slot, colour: SOCIETIES[key].colour, dash: SOCIETIES[key].dash, runs: curves.length > 1 ? own : undefined, points: grid.map((x) => [x, mean(curves.map((c) => solvedAt(c, x)))] as [number, number]) };
+    return { name: osoLabel(nameOf(key), optsOf(key)), slot: SOCIETIES[key].slot, colour: SOCIETIES[key].colour, dash: SOCIETIES[key].dash, runs: curves.length > 1 ? own : undefined, points: grid.map((x) => [x, mean(curves.map((c) => solvedAt(c, x)))] as [number, number]) };
   });
   const yMax = Math.max(1, counted.length);
   writeFileSync(join(dir, 'figures', 'progress.svg'), lineChart({
@@ -301,7 +302,7 @@ export function writeSocieties(id: string, runs: SocietyRun[], k: number, note =
     : null;
   const osoRows = rows.filter((r) => r.key.startsWith('oso'));
   const moneyAnswer = moneyMeasure
-    ? `Median money, all labs together, to reach ${K} of the ${nTargets} targets: ${rows.map((r) => `${full(r.key)} ${medianText(r.money)}`).join('; ')}.${osoRows.flatMap((x) => rest.map((b) => ` ${SOCIETIES[x.key].name} minus ${SOCIETIES[b.key].name}: ${medianDiff(x.money, b.money)}.`)).join('')}`
+    ? `Median money, all labs together, to reach ${K} of the ${nTargets} targets: ${rows.map((r) => `${full(r.key)} ${medianText(r.money)}`).join('; ')}.${osoRows.flatMap((x) => rest.map((b) => ` ${nameOf(x.key)} minus ${nameOf(b.key)}: ${medianDiff(x.money, b.money)}.`)).join('')}`
     : null;
   const best = [...rows].sort((a, b) => mean(b.got) - mean(a.got))[0];
   // The comparisons fixed in advance, each with its 95% range (only those whose setups both ran).
@@ -328,7 +329,7 @@ export function writeSocieties(id: string, runs: SocietyRun[], k: number, note =
       rows: contrasts.map((x) => {
         const pa = what(x.a), pb = what(x.b), from = pb.filter((p) => !pa.includes(p)), to = pa.filter((p) => !pb.includes(p));
         const changed = from.length || to.length ? [`${from.join(', ') || '—'} → ${to.join(', ') || '—'}`] : [];
-        return { label: `${x.label}: ${SOCIETIES[x.a].name} minus ${SOCIETIES[x.b].name}`, detail: changed.length ? `Changes: ${changed.join('; ')}` : undefined, ...diffRange(of(x.a), of(x.b)) };
+        return { label: `${x.label}: ${nameOf(x.a)} minus ${nameOf(x.b)}`, detail: changed.length ? `Changes: ${changed.join('; ')}` : undefined, ...diffRange(of(x.a), of(x.b)) };
       }),
     }) + '\n');
   }
