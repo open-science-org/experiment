@@ -7,12 +7,12 @@
  "design": {
   "question": "With the same total money, how many targets does each way of organizing the labs solve, and does one lab with half the money solve fewer?",
   "compare": "Single agent (never shared · α 1 · m 0 · m_bit 0 · f 0 · one lab, all the money); Single agent, half the money (never shared · α 1 · m 0 · m_bit 0 · f 0 · one lab, half the money); Independent labs (never shared · α 1 · m 0 · m_bit 0 · f 0); Shared library (public at once · α 1 · m 0 · m_bit 0 · f 0)",
-  "fixed": "the same 4 agents (the single agent: the first, with all the money), $1.20 in all in every setup but one (Single agent, half the money has $0.60), Lean checks every proof",
+  "fixed": "the same 4 agents (the single agent: the first, with all the money), $1.20 in all in every setup but one (Single agent, half the money has $0.60), the tests check every function",
   "measure": "targets proved by the end of a run, of 16; money to reach 8 targets is shown beside it",
   "better": "higher",
   "runs": "15 runs per setup, not paired"
  },
- "answer": "Most targets proved: Single agent (never shared · α 1 · m 0 · m_bit 0 · f 0 · one lab, all the money), 13.93 of 16.",
+ "answer": "Control, expected above 0 (one lab alone minus one lab with half): 5.27 (95% range 3.12 to 7.42), clear of 0, so the planned comparisons are read. Collective gain (shared library minus one lab alone): -4.27 (95% range -6.11 to -2.42); What sharing adds (shared library minus four labs apart): 3.47 (95% range 2.58 to 4.35).",
  "table": [
   {
    "society": "Single agent (never shared · α 1 · m 0 · m_bit 0 · f 0 · one lab, all the money)",

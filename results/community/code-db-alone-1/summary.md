@@ -2,7 +2,7 @@
 
 **Question:** With the same total money, how many targets does each way of organizing the labs solve, and does one lab with half the money solve fewer?
 
-**Answer:** Most targets proved: Single agent (never shared · α 1 · m 0 · m_bit 0 · f 0 · one lab, all the money), 13.93 of 16.
+**Answer:** Control, expected above 0 (one lab alone minus one lab with half): 5.27 (95% range 3.12 to 7.42), clear of 0, so the planned comparisons are read. Collective gain (shared library minus one lab alone): -4.27 (95% range -6.11 to -2.42); What sharing adds (shared library minus four labs apart): 3.47 (95% range 2.58 to 4.35).
 
 ![SQL database, small size (16 targets): one Claude Haiku lab alone against four labs with the same $1.20, sharing nothing or sharing a library, and one lab alone with half the money as a control; 6 runs per setup, then up to 20 by the spread of step 1 (planned Dec 25)](figures/progress.svg)
 
@@ -13,7 +13,7 @@
 | Independent labs (never shared · α 1 · m 0 · m_bit 0 · f 0) | 6.20 ± 0.94 of 16 | $1.16 (2 of 15 got there) | $1.21 | 58.67 | 0.00 | 0.00 | 94.47 | 11.73 |
 | Shared library (public at once · α 1 · m 0 · m_bit 0 · f 0) | 9.67 ± 1.29 of 16 | $0.80 (15 of 15 got there) | $1.22 | 68.73 | 43.20 | 0.00 | 10.67 | 5.53 |
 
-**Design** (fixed before the run): compared Single agent (never shared · α 1 · m 0 · m_bit 0 · f 0 · one lab, all the money); Single agent, half the money (never shared · α 1 · m 0 · m_bit 0 · f 0 · one lab, half the money); Independent labs (never shared · α 1 · m 0 · m_bit 0 · f 0); Shared library (public at once · α 1 · m 0 · m_bit 0 · f 0) · held the same: the same 4 agents (the single agent: the first, with all the money), $1.20 in all in every setup but one (Single agent, half the money has $0.60), Lean checks every proof · measure: targets proved by the end of a run, of 16; money to reach 8 targets is shown beside it, higher is better · 15 runs per setup, not paired. Cost: $60.01 as charged.
+**Design** (fixed before the run): compared Single agent (never shared · α 1 · m 0 · m_bit 0 · f 0 · one lab, all the money); Single agent, half the money (never shared · α 1 · m 0 · m_bit 0 · f 0 · one lab, half the money); Independent labs (never shared · α 1 · m 0 · m_bit 0 · f 0); Shared library (public at once · α 1 · m 0 · m_bit 0 · f 0) · held the same: the same 4 agents (the single agent: the first, with all the money), $1.20 in all in every setup but one (Single agent, half the money has $0.60), the tests check every function · measure: targets proved by the end of a run, of 16; money to reach 8 targets is shown beside it, higher is better · 15 runs per setup, not paired. Cost: $60.01 as charged.
 
 **Caveats:**
 - Labs could not stop early: each worked until its money or the rounds ran out, so setups are compared at the same money spent.
@@ -29,7 +29,7 @@
 ![Verified targets for the money](figures/progress.svg)
 
 - **Societies:** single agent (one lab, everyone's money); single agent, half the money (one lab, half of everyone's money); independent labs (nothing shared, a target counts when any lab proves it); shared library (everything public at once, no value flows back); planner (lab 1 assigns work to the others each round, results shared, nothing flows back); traditional (private until a target is proved); OSO (public at once, value flows back to what a result used; α is the share an author keeps).
-- **Agents:** `code:haiku`, `code:haiku`, `code:haiku`, `code:haiku`; up to 300 rounds; up to 2 repairs on Lean's errors per action.
+- **Agents:** `code:haiku`, `code:haiku`, `code:haiku`, `code:haiku`; up to 300 rounds; up to 2 repairs on failing tests per action.
 
 Transcripts are not in this repository.
 
