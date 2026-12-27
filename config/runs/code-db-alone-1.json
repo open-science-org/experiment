@@ -12,7 +12,8 @@
    {
     "label": "Control, expected above 0 (one lab alone minus one lab with half)",
     "a": "single",
-    "b": "single-half"
+    "b": "single-half",
+    "control": true
    },
    {
     "label": "What sharing adds (shared library minus four labs apart)",

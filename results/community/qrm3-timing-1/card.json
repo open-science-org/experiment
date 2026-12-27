@@ -1,0 +1,125 @@
+{
+ "id": "qrm3-timing-1",
+ "kind": "race",
+ "date": "2026-12-27",
+ "title": "Quadratic reciprocity, 13 milestones, timing of money against paying by earnings: traditional (public when a target is proved, α 1), sharing only (public at once, α 1) and OSO α 0.2 (public at once, α 0.2), each with f 0 all at the start, f 0 released each round, and f 0.5 released each round; m 0, m_bit 0; 4 Claude Haiku labs, $1 a lab, 300 rounds, lookup on; 5 runs per setup, 45 in all, in 8 batches of a window each (from Dec 24)",
+ "ranAt": "2026-12-24T18:25:32.506Z",
+ "design": {
+  "question": "For the same agents, checker and money, does a community prove more targets when value flows back (OSO) than when results are only shared, or kept private until a target is proved?",
+  "compare": "Traditional, f 0, all at the start (public when a target is proved · α 1 · m 0 · m_bit 0 · f 0); Traditional, f 0, released each round (public when a target is proved · α 1 · m 0 · m_bit 0 · f 0 · money released each round); Traditional, f 0.5, released each round (public when a target is proved · α 1 · m 0 · m_bit 0 · f 0.5 · money released each round); Sharing only, f 0, all at the start (public at once · α 1 · m 0 · m_bit 0 · f 0); Sharing only, f 0, released each round (public at once · α 1 · m 0 · m_bit 0 · f 0 · money released each round); Sharing only, f 0.5, released each round (public at once · α 1 · m 0 · m_bit 0 · f 0.5 · money released each round); OSO, α 0.2, f 0, all at the start (public at once · α 0.2 · m 0 · m_bit 0 · f 0); OSO, α 0.2, f 0, released each round (public at once · α 0.2 · m 0 · m_bit 0 · f 0 · money released each round); OSO, α 0.2, f 0.5, released each round (public at once · α 0.2 · m 0 · m_bit 0 · f 0.5 · money released each round)",
+  "fixed": "the same 4 agents (the single agent: the first, with all the money), $4.00 in all, Lean checks every proof",
+  "measure": "targets proved by the end of a run, of 14; money to reach 2 targets is shown beside it",
+  "better": "higher",
+  "runs": "5 runs per setup, not paired"
+ },
+ "answer": "OSO, α 0.2, f 0, all at the start (public at once · α 0.2 · m 0 · m_bit 0 · f 0) proved 13.00 (95% range 13.00 to 13.00) targets of 14 a run; Sharing only, f 0, all at the start (public at once · α 1 · m 0 · m_bit 0 · f 0) 13.00 (95% range 13.00 to 13.00). Difference: 0.00 (95% range 0.00 to 0.00). OSO, α 0.2, f 0, released each round (public at once · α 0.2 · m 0 · m_bit 0 · f 0 · money released each round) proved 3.40 (95% range 2.72 to 4.08) targets of 14 a run; Sharing only, f 0, released each round (public at once · α 1 · m 0 · m_bit 0 · f 0 · money released each round) 3.20 (95% range 2.64 to 3.76). Difference: 0.20 (95% range -0.68 to 1.08). OSO, α 0.2, f 0.5, released each round (public at once · α 0.2 · m 0 · m_bit 0 · f 0.5 · money released each round) proved 7.20 (95% range 2.95 to 11.45) targets of 14 a run; Sharing only, f 0.5, released each round (public at once · α 1 · m 0 · m_bit 0 · f 0.5 · money released each round) 11.80 (95% range 8.46 to 15.14). Difference: -4.60 (95% range -10.00 to 0.80).",
+ "table": [
+  {
+   "society": "Traditional, f 0, all at the start (public when a target is proved · α 1 · m 0 · m_bit 0 · f 0)",
+   "targets proved": "13.00 ± 0.00 of 14",
+   "money to 2 targets": "$0.07 (5 of 5 got there)",
+   "spent": "$4.00",
+   "lemmas proved": "517.00",
+   "built on another lab": "143.40",
+   "lemmas proved twice": "270.00",
+   "targets proved twice": "12.20",
+   "helpers written twice (same name, another lab)": "64.20"
+  },
+  {
+   "society": "Traditional, f 0, released each round (public when a target is proved · α 1 · m 0 · m_bit 0 · f 0 · money released each round)",
+   "targets proved": "3.20 ± 0.45 of 14",
+   "money to 2 targets": "$0.13 (5 of 5 got there)",
+   "spent": "$4.00",
+   "lemmas proved": "333.80",
+   "built on another lab": "51.40",
+   "lemmas proved twice": "237.60",
+   "targets proved twice": "148.00",
+   "helpers written twice (same name, another lab)": "70.00"
+  },
+  {
+   "society": "Traditional, f 0.5, released each round (public when a target is proved · α 1 · m 0 · m_bit 0 · f 0.5 · money released each round)",
+   "targets proved": "13.00 ± 0.00 of 14",
+   "money to 2 targets": "$0.18 (5 of 5 got there)",
+   "spent": "$3.08",
+   "lemmas proved": "292.40",
+   "built on another lab": "32.20",
+   "lemmas proved twice": "136.00",
+   "targets proved twice": "280.80",
+   "helpers written twice (same name, another lab)": "39.60"
+  },
+  {
+   "society": "Sharing only, f 0, all at the start (public at once · α 1 · m 0 · m_bit 0 · f 0)",
+   "targets proved": "13.00 ± 0.00 of 14",
+   "money to 2 targets": "$0.06 (5 of 5 got there)",
+   "spent": "$4.00",
+   "lemmas proved": "280.60",
+   "built on another lab": "190.60",
+   "lemmas proved twice": "342.60",
+   "targets proved twice": "27.20",
+   "helpers written twice (same name, another lab)": "3.20"
+  },
+  {
+   "society": "Sharing only, f 0, released each round (public at once · α 1 · m 0 · m_bit 0 · f 0 · money released each round)",
+   "targets proved": "3.20 ± 0.45 of 14",
+   "money to 2 targets": "$0.09 (5 of 5 got there)",
+   "spent": "$4.01",
+   "lemmas proved": "224.20",
+   "built on another lab": "144.60",
+   "lemmas proved twice": "311.20",
+   "targets proved twice": "22.80",
+   "helpers written twice (same name, another lab)": "5.20"
+  },
+  {
+   "society": "Sharing only, f 0.5, released each round (public at once · α 1 · m 0 · m_bit 0 · f 0.5 · money released each round)",
+   "targets proved": "11.80 ± 2.68 of 14",
+   "money to 2 targets": "$0.09 (5 of 5 got there)",
+   "spent": "$3.45",
+   "lemmas proved": "229.40",
+   "built on another lab": "152.40",
+   "lemmas proved twice": "151.80",
+   "targets proved twice": "73.60",
+   "helpers written twice (same name, another lab)": "3.00"
+  },
+  {
+   "society": "OSO, α 0.2, f 0, all at the start (public at once · α 0.2 · m 0 · m_bit 0 · f 0)",
+   "targets proved": "13.00 ± 0.00 of 14",
+   "money to 2 targets": "$0.05 (5 of 5 got there)",
+   "spent": "$4.00",
+   "lemmas proved": "336.80",
+   "built on another lab": "236.20",
+   "lemmas proved twice": "304.80",
+   "targets proved twice": "79.00",
+   "helpers written twice (same name, another lab)": "4.20"
+  },
+  {
+   "society": "OSO, α 0.2, f 0, released each round (public at once · α 0.2 · m 0 · m_bit 0 · f 0 · money released each round)",
+   "targets proved": "3.40 ± 0.55 of 14",
+   "money to 2 targets": "$0.08 (5 of 5 got there)",
+   "spent": "$4.00",
+   "lemmas proved": "249.20",
+   "built on another lab": "152.40",
+   "lemmas proved twice": "335.80",
+   "targets proved twice": "7.80",
+   "helpers written twice (same name, another lab)": "3.60"
+  },
+  {
+   "society": "OSO, α 0.2, f 0.5, released each round (public at once · α 0.2 · m 0 · m_bit 0 · f 0.5 · money released each round)",
+   "targets proved": "7.20 ± 3.42 of 14",
+   "money to 2 targets": "$0.08 (5 of 5 got there)",
+   "spent": "$3.93",
+   "lemmas proved": "258.60",
+   "built on another lab": "162.60",
+   "lemmas proved twice": "256.80",
+   "targets proved twice": "74.40",
+   "helpers written twice (same name, another lab)": "3.00"
+  }
+ ],
+ "caveats": [
+  "Labs could not stop early: each worked until its money or the rounds ran out, so setups are compared at the same money spent.",
+  "Rewards differ from the current simulation model: the knowledge reward is off (the simulation pays 1 per new bit since v5): Lean has no agreed measure of a result's new knowledge yet, see docs/design.md; value flowing back is split by the lines each parent saves (its own proof's length in symbols), a stand-in for the work it saves (1/p) in the simulation.",
+  "Table values are mean ± standard deviation over runs. Above: means with 95% ranges (Student t), and differences between setups with their 95% ranges; runs are not paired."
+ ],
+ "cost": "$172.43 as charged",
+ "page": "results/community/qrm3-timing-1/summary.md",
+ "chart": "results/community/qrm3-timing-1/figures/progress.svg"
+}

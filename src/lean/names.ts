@@ -6,6 +6,8 @@ export const EXPERIMENT_NAMES: Record<string, string> = {
   'code-db-alone-1': "SQL database, small size (16 targets): one Claude Haiku lab alone against four labs with the same $1.20, sharing nothing or sharing a library, and one lab alone with half the money as a control; 6 runs per setup, then up to 20 by the spread of step 1 (planned Dec 25)",
   'code-trio-1': "Three tools that share nothing (formulas, patterns, templates; 40 targets), each behind its own parser: traditional, shared library, OSO α 0.2, public when used (α 1), OSO α 0.2 public when used; 2 strong and 6 weak Claude Haiku labs, $0.75 a lab, f 0.5 in 4 epochs; 5 runs per setup (Dec 24 to 26)",
   'code-trio-single-1': "Late arm of code-trio-1 (added after its design was fixed): three tools that share nothing (40 targets), one Claude Haiku lab alone with all $6 (the other runs have 8 labs with $0.75 each); 5 runs (planned Dec 25)",
+  'code-trio-single-weak-1': "Late arm of code-trio-1 (added after its design was fixed): three tools that share nothing (40 targets), one WEAK Claude Haiku lab alone with all $6 (effort low, no repairs); 5 runs (planned Dec 26)",
+  'code-trio-strong-1': "Late arm of code-trio-1 (added after its design was fixed): three tools that share nothing (40 targets), a group of 8 STRONG Claude Haiku labs, $0.75 a lab, f 0.5 in 4 epochs: traditional and sharing only; 5 runs per setup, 10 in all (planned Dec 26)",
   'code-sql40-confirm-1': "SQL database in layers, medium size (40 targets), confirmation of code-sql40-five-1 with the design fixed in advance: traditional, shared library, OSO α 0.2, public when used (α 1), OSO α 0.2 public when used; 2 strong and 6 weak Claude Haiku labs, $0.75 a lab, f 0.5 in 4 epochs; 5 runs per setup, repeat 1 alone, then two repeats at a time (Dec 23 to 24)",
   'code-sheet-mix-1': "Spreadsheet engine in ten layers (97 targets), strong and weak labs, money follows earnings, four setups: traditional, shared library, OSO α 0.2, OSO α 0.2 public when used; 2 strong Claude Sonnet and 6 weak Claude Haiku labs, $1.50 a lab, f 0.5 in 4 epochs; one run each (Dec 22 to 23)",
   'code-sql70-haiku-1': "SQL database in layers, large size (70 targets), strong and weak labs, money follows earnings, five setups: traditional, shared library, OSO α 0.2, OSO α 0.2 public when used, the same with the board shown; 2 strong and 6 weak Claude Haiku labs, $1.50 a lab, f 0.5 in 4 epochs; one run each (Dec 21 to 22)",
@@ -84,6 +86,8 @@ export const EXPERIMENT_QUESTIONS: Record<string, string> = {
   'code-db-alone-1': "With the same total money, does a group of four labs solve more of a software project than one lab alone? And if it does, is that because they share results, or only because there are four of them? Measure fixed in advance: targets solved, of 16, by the end of a run.",
   'code-trio-1': "With three hard parts that do not rest on each other (one parser in each tool), which setup gets past more of them? Same labs and money as code-sql40-confirm-1, 5 runs per setup. Measure fixed in advance: the share of the 3 parser targets (T5, T17, T29) a run solves; then targets solved of 40.",
   'code-trio-single-1': "On the trio set, does a group of 8 labs get further than one lab alone with the same $6? A late arm of code-trio-1. Measure fixed in advance: the share of the 3 parser targets (T5, T17, T29) a run solves; then targets solved of 40.",
+  'code-trio-single-weak-1': "On the trio set, does one weak lab alone with $6 also solve the set? A late arm of code-trio-1. Measure fixed in advance: the share of the 3 parser targets (T5, T17, T29) a run solves; then targets solved of 40; then money spent.",
+  'code-trio-strong-1': "On the trio set, does a group of 8 strong labs match one strong lab alone with the same $6? A late arm of code-trio-1, traditional and sharing only. Measure fixed in advance: the share of the 3 parser targets (T5, T17, T29) a run solves; then targets solved of 40; then money spent.",
   'code-sql40-confirm-1': "The same labs, money and set as code-sql40-five-1, 5 runs per setup. Does flow-back (α 0.2) add to public when used, and does keeping helpers private until used beat sharing at once, at α 0.2 and at α 1? (Public when used at α 1 publishes as traditional does: a check, expected near traditional.) Measure fixed in advance: targets solved of 40.",
   'code-sheet-mix-1': "On the hard sheet set (97 targets), with 2 strong Sonnet labs, 6 weak Haiku labs and money that follows earnings, which setup solves the most targets: traditional, sharing at once, flow-back (OSO α 0.2), or keeping a helper private until a solved target uses it?",
   'code-sql70-haiku-1': "On the larger sql set, with strong and weak labs and money that follows earnings, which setup solves the most targets: traditional, sharing at once, flow-back (OSO α 0.2), keeping a helper private until a solved target uses it, or that with a board of who is working on what?",
@@ -137,12 +141,29 @@ export const EXPERIMENT_QUESTIONS: Record<string, string> = {
   'lean-big-1': 'When labs choose what to publish and when, does credit flowing back make them share more, and does the community prove more? [B]',
 };
 
+/** Setup names for one experiment's run page, where the general name would mislead. In the funding timing test the
+ *  money rule is what differs, so every setup says how its money came: "all at the start" is f 0 paid up front. */
+export const SETUP_NAMES: Record<string, Record<string, string>> = {
+  'qrm3-timing-1': {
+    traditional: 'Traditional, f 0, all at the start',
+    'traditional-each': 'Traditional, f 0, released each round',
+    'traditional-follow': 'Traditional, f 0.5, released each round',
+    shared: 'Sharing only, f 0, all at the start',
+    'shared-each': 'Sharing only, f 0, released each round',
+    'shared-follow': 'Sharing only, f 0.5, released each round',
+    'oso-0.2': 'OSO, α 0.2, f 0, all at the start',
+    'oso-0.2-each': 'OSO, α 0.2, f 0, released each round',
+    'oso-0.2-follow': 'OSO, α 0.2, f 0.5, released each round',
+  },
+};
+
 export const experimentName = (id: string) => EXPERIMENT_NAMES[id] ?? (id.startsWith('stub') ? `Pipeline test, no model: ${id}` : id);
 export const isTest = (id: string) => id.startsWith('stub') || id.startsWith('test-');
 
 // The answer to each finished experiment's question, in a few plain lines, shown at the top of its Live page.
 // Written with its write-up (docs/ai-agent-results.md); a measure fixed in advance comes first, leads after.
 export const EXPERIMENT_ANSWERS: Record<string, string> = {
+  'qrm3-timing-1': "Timing did it, not paying by earnings. Targets of 14 (5 runs each): with f 0 and all the money at the start, every setup proved 13 in every run; with the same money released equally each round, 3.2 to 3.4. Timing gap (all at the start minus released each round): +9.7 (95% range 9.5 to 10.0) over all setups, about 10 in each. Paying half by earnings (f 0.5, released each round) raised targets against f 0 released each round: traditional 13.0, sharing only 11.8, OSO α 0.2 7.2; earnings gap (f 0 minus f 0.5) −7.4 (−9.3 to −5.5), clear for traditional and sharing only, not for OSO α 0.2 (−3.8, −8.1 to +0.5). QR is near its ceiling: no run proved the theorem, so 13 is the top.",
   'code-sheet-mix-1': "A first look, one run each. Every setup solved few of 97 targets: traditional 5, sharing only 13, OSO α 0.2 9, OSO α 0.2 public when used 7. The set may be too hard for these labs: 76% to 88% of all tries were tries at first-layer targets (formula tokens), and layers 2 to 10 were hardly tried. Weak Haiku labs tried the same few first-layer targets hundreds of times, failing a few of the hidden tests each time; the Sonnet labs took only 24 to 47 turns for their money and earned 0% to 26% of the earnings. No verdict.",
   'code-sql70-haiku-1': "A first look, one run each. Targets of 70: traditional 58, sharing only 47, OSO α 0.2 46, OSO α 0.2 public when used 69, the same with the board 67. Flow-back with helpers kept private until a solved target uses them did best again, as in two sql40 runs, and its strong labs kept 88% of the earnings; flow-back with sharing at once did not help. The control without flow-back was not run, and labs were wrongly told they saw every lab's failed tries. The board did not cut work done twice in this run. One run each: no estimate.",
   'nt3-haiku-1': "A first look, one run each: every setup proved all 23 targets, so the run hit the ceiling. Money to all 23 (of $4): traditional $2.88, sharing only $1.68, OSO α 0.2 $1.53, OSO α 0.2 public when used $2.51. Sharing at once got there for about half the money of keeping results private; flow-back added little on top. Strong labs kept 98% and 99% of the earnings when results stayed private, 63% and 70% when they were public at once.",

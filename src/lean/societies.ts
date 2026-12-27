@@ -11,7 +11,7 @@ import { effectChart, lineChart } from '../report/figures.ts';
 import { writeCard } from '../card.ts';
 import { RESULTS_DIR } from '../paths.ts';
 import { domainFor } from '../domain.ts';
-import { experimentName } from './names.ts';
+import { SETUP_NAMES, experimentName } from './names.ts';
 
 export interface Society { /** A dash pattern for its line, so the grey baselines stay apart. */ dash?: string; /** What labs are told to aim for ('prove': no rewards mentioned or shown). */ aim?: 'prove'; /** Earnings not shown to the labs (the rules still are). */ hidden?: boolean; /** Money follows earnings in this setup (the share f released by recent earnings); unset: the run's setting. */ follow?: number; /** Planner rules: no strategy advice and no failure reports for the planner. */ plain?: boolean; /** Labs choose what to publish, with the knowledge reward by proof size (roadmap M3). */ choose?: boolean; /** Public when used: a helper goes public when a solved target uses it (publishing 'used'). */ used?: boolean; /** The track record shown: next to each public result, the solved targets and failed tries that called it. */ record?: boolean; /** The board shown: next to each open target, which other labs worked on it lately. */ board?: boolean; /** With `choose`: 'off' pays no reward for publishing, so keeping a result costs nothing. */ knowledge?: 'off' | 'flat-mint'; name: string; /** The setup in OSO settings: when others see a result, α, who decides the work. */ rules: Rules; alpha?: number; /** One lab with everyone's budget. */ single?: boolean; /** With `single`: that lab has only half of everyone's money (a positive control). */ half?: boolean; colour: string; slot: 1 | 2 | 3 }
 
@@ -164,7 +164,25 @@ function solvedAt(pts: [number, number][], x: number) {
 
 /** The comparisons fixed in advance for an experiment (from its plan, lean/runs/<id>.plan.json): a measure from
  *  stats(), and each comparison as setup a minus setup b. Drawn as figures/effects.svg. */
-export interface Effects { measure: string; name: string; contrasts: { label: string; a: string; b: string }[] }
+export interface Effects { measure: string; name: string; contrasts: { label: string; a: string; b: string; control?: boolean }[] }
+
+/** The answer by the plan's reading rule, when the plan marks one comparison as the control (null otherwise): the
+ *  control first; if its 95% range includes 0, nothing else is read; if not, every planned comparison with its range. */
+export function plannedAnswer(contrasts: Effects['contrasts'], of: (key: string) => number[]): string | null {
+  const control = contrasts.find((x) => x.control);
+  if (!control) return null;
+  const c = diffRange(of(control.a), of(control.b));
+  const text = (x: Effects['contrasts'][number]) => `${x.label}: ${diff(of(x.a), of(x.b))}`;
+  if (c.lo <= 0 && c.hi >= 0) return `Not read yet. ${text(control)}; its range includes 0, so by the plan the other comparisons are not read.`;
+  return `${text(control)}, clear of 0, so the planned comparisons are read. ${contrasts.filter((x) => x !== control).map(text).join('; ')}.`;
+}
+
+/** What checks the work, in the words of the summary: Lean for proofs, the tests for code. */
+export function checkerWords(domain?: string): { fixed: string; short: string; axis: string; repairs: string } {
+  return domain === 'code'
+    ? { fixed: 'the tests check every function', short: 'tests', axis: 'Targets passing their tests', repairs: 'failing tests' }
+    : { fixed: 'Lean checks every proof', short: 'Lean checker', axis: 'Targets verified by Lean', repairs: "Lean's errors" };
+}
 
 /** A difference of two means with its 95% range, as numbers (runs not paired; degrees of freedom from the smaller group). */
 export function diffRange(a: number[], b: number[]): { est: number; lo: number; hi: number } {
@@ -195,6 +213,7 @@ export function byKindTable(setups: { name: string; results: CommunityResult[] }
 
 /** `bottlenecks`: targets or hidden parts to measure getting past (src/lean/bottleneck.ts); unset, the summary is as before. */
 export function writeSocieties(id: string, runs: SocietyRun[], k: number, note = '', stub = false, effects?: Effects, bottlenecks?: string[]): string {
+  const nameOf = (key: string) => SETUP_NAMES[id]?.[key] ?? SOCIETIES[key].name;
   const dir = join(RESULTS_DIR, 'community', id);
   mkdirSync(join(dir, 'figures'), { recursive: true });
   const keys = [...new Set(runs.map((r) => r.key))];
@@ -203,27 +222,28 @@ export function writeSocieties(id: string, runs: SocietyRun[], k: number, note =
   const counted = countedOf(runs[0].result);
   const priced = runs.every((r) => charged(r.result)) ? 'as charged' : 'at list prices';
   const local = runs.some((r) => r.result.opts.agents.some((m) => m.startsWith('local:')));
+  const check = checkerWords(runs[0].result.opts.domain);
   // A control with half the money: the total is then not the same in every setup, and the text says so.
   const half = runs.find((r) => r.result.opts.halfMoney);
-  const halfText = half ? `${SOCIETIES[half.key].name} has $${f2(half.result.opts.budget)}` : '';
+  const halfText = half ? `${nameOf(half.key)} has $${f2(half.result.opts.budget)}` : '';
 
   // Every setup named with its OSO parameters in brackets, traditional and the shared library as well as OSO:
   // "Shared library (public at once · α 1 · m 0 · m_bit 0 · f 0.5 · money in 4 epochs)".
   const optsOf = (key: string) => runs.find((r) => r.key === key)!.result.opts;
-  const full = (key: string) => `${SOCIETIES[key].name} (${osoParams(optsOf(key))})`;
+  const full = (key: string) => `${nameOf(key)} (${osoParams(optsOf(key))})`;
   // The graph: mean counted targets solved against money spent, on a grid of 60 points.
   const grid = Array.from({ length: 61 }, (_, n) => (total * n) / 60);
   const series = keys.map((key) => {
     const curves = runs.filter((r) => r.key === key).map((r) => progress(r.result));
     // Each run faint behind the mean, so the spread shows; a run's line ends at the money it spent.
     const own = curves.map((c) => grid.filter((x) => x <= c.at(-1)![0] + total / 60).map((x) => [x, solvedAt(c, x)] as [number, number]));
-    return { name: osoLabel(SOCIETIES[key].name, optsOf(key)), slot: SOCIETIES[key].slot, colour: SOCIETIES[key].colour, dash: SOCIETIES[key].dash, runs: curves.length > 1 ? own : undefined, points: grid.map((x) => [x, mean(curves.map((c) => solvedAt(c, x)))] as [number, number]) };
+    return { name: osoLabel(nameOf(key), optsOf(key)), slot: SOCIETIES[key].slot, colour: SOCIETIES[key].colour, dash: SOCIETIES[key].dash, runs: curves.length > 1 ? own : undefined, points: grid.map((x) => [x, mean(curves.map((c) => solvedAt(c, x)))] as [number, number]) };
   });
   const yMax = Math.max(1, counted.length);
   writeFileSync(join(dir, 'figures', 'progress.svg'), lineChart({
     title: 'Verified targets for the money',
-    subtitle: `Same agents, Lean checker and money ($${f2(total)} ${local ? 'priced' : priced}) in every setup${half ? ` (but ${halfText})` : ''}; bold: mean of ${reps} run${reps > 1 ? 's' : ''}${reps > 1 ? '; faint: each run' : ''}.`,
-    xLabel: 'Dollars spent so far', yLabel: 'Targets verified by Lean',
+    subtitle: `Same agents, ${check.short} and money ($${f2(total)} ${local ? 'priced' : priced}) in every setup${half ? ` (but ${halfText})` : ''}; bold: mean of ${reps} run${reps > 1 ? 's' : ''}${reps > 1 ? '; faint: each run' : ''}.`,
+    xLabel: 'Dollars spent so far', yLabel: check.axis,
     series, x: [0, total], y: [0, yMax], xTicks: [0, total / 4, total / 2, (3 * total) / 4, total],
     yTicks: Array.from({ length: yMax + 1 }, (_, n) => n).filter((n) => yMax <= 8 || n % 2 === 0),
     format: { x: (v) => `$${v.toFixed(2)}`, y: (v) => String(v) },
@@ -282,13 +302,15 @@ export function writeSocieties(id: string, runs: SocietyRun[], k: number, note =
     : null;
   const osoRows = rows.filter((r) => r.key.startsWith('oso'));
   const moneyAnswer = moneyMeasure
-    ? `Median money, all labs together, to reach ${K} of the ${nTargets} targets: ${rows.map((r) => `${full(r.key)} ${medianText(r.money)}`).join('; ')}.${osoRows.flatMap((x) => rest.map((b) => ` ${SOCIETIES[x.key].name} minus ${SOCIETIES[b.key].name}: ${medianDiff(x.money, b.money)}.`)).join('')}`
+    ? `Median money, all labs together, to reach ${K} of the ${nTargets} targets: ${rows.map((r) => `${full(r.key)} ${medianText(r.money)}`).join('; ')}.${osoRows.flatMap((x) => rest.map((b) => ` ${nameOf(x.key)} minus ${nameOf(b.key)}: ${medianDiff(x.money, b.money)}.`)).join('')}`
     : null;
   const best = [...rows].sort((a, b) => mean(b.got) - mean(a.got))[0];
-  const answer = chooseAnswer ? chooseAnswer : moneyAnswer ? moneyAnswer : !osoRows.length || !base ? `Most targets proved: ${full(best.key)}, ${f2(mean(best.got))} of ${nTargets}.`
-    : `${reps < 2 ? 'One run each, no verdict yet. ' : ''}${osoRows.map(verdict).join(' ')}`;
   // The comparisons fixed in advance, each with its 95% range (only those whose setups both ran).
   const contrasts = (effects?.contrasts ?? []).filter((x) => keys.includes(x.a) && keys.includes(x.b));
+  // With a control named in the plan, the answer follows the plan's reading rule instead of naming the best setup.
+  const planned = effects?.measure === 'bottlenecksPassed' ? null : plannedAnswer(contrasts, (key) => runs.filter((r) => r.key === key).map((r) => Number((stats(r.result) as Record<string, unknown>)[effects!.measure] ?? 0)));
+  const answer = chooseAnswer ? chooseAnswer : moneyAnswer ? moneyAnswer : planned ? planned : !osoRows.length || !base ? `Most targets proved: ${full(best.key)}, ${f2(mean(best.got))} of ${nTargets}.`
+    : `${reps < 2 ? 'One run each, no verdict yet. ' : ''}${osoRows.map(verdict).join(' ')}`;
   // The bottlenecks named in the plan, if any (src/lean/bottleneck.ts); the measure bottlenecksPassed is each run's
   // share of them got past by the end.
   const o0 = [...runs].sort((a, b) => b.result.opts.agents.length - a.result.opts.agents.length)[0].result.opts;
@@ -307,7 +329,7 @@ export function writeSocieties(id: string, runs: SocietyRun[], k: number, note =
       rows: contrasts.map((x) => {
         const pa = what(x.a), pb = what(x.b), from = pb.filter((p) => !pa.includes(p)), to = pa.filter((p) => !pb.includes(p));
         const changed = from.length || to.length ? [`${from.join(', ') || '—'} → ${to.join(', ') || '—'}`] : [];
-        return { label: `${x.label}: ${SOCIETIES[x.a].name} minus ${SOCIETIES[x.b].name}`, detail: changed.length ? `Changes: ${changed.join('; ')}` : undefined, ...diffRange(of(x.a), of(x.b)) };
+        return { label: `${x.label}: ${nameOf(x.a)} minus ${nameOf(x.b)}`, detail: changed.length ? `Changes: ${changed.join('; ')}` : undefined, ...diffRange(of(x.a), of(x.b)) };
       }),
     }) + '\n');
   }
@@ -320,7 +342,7 @@ export function writeSocieties(id: string, runs: SocietyRun[], k: number, note =
     design: {
       question: half ? 'With the same total money, how many targets does each way of organizing the labs solve, and does one lab with half the money solve fewer?' : moneyMeasure ? 'For the same agents and checker, how much money does each way of organizing the labs spend to reach the same number of targets?' : 'For the same agents, checker and money, does a community prove more targets when value flows back (OSO) than when results are only shared, or kept private until a target is proved?',
       compare: keys.map(full).join('; '),
-      fixed: `the same ${o.agents.length} agents (the single agent: the first, with all the money), $${f2(total)} in all${half ? ` in every setup but one (${halfText})` : ''}, Lean checks every proof`,
+      fixed: `the same ${o.agents.length} agents (the single agent: the first, with all the money), $${f2(total)} in all${half ? ` in every setup but one (${halfText})` : ''}, ${check.fixed}`,
       measure: chooseAnswer ? 'the share of lemmas published at once (of those with a PUBLISH line), α 0.2 against α 1; targets proved beside it' : `${moneyMeasure ? `median money, all labs together, to reach ${K} of the ${nTargets} targets; ${K} is the highest count that more than half the runs of every setup reached; a run that never got there counts as not reached` : `targets proved by the end of a run, of ${nTargets}; money to reach ${k} targets is shown beside it`}`,
       better: moneyMeasure ? 'lower' : 'higher', runs: `${reps} run${reps > 1 ? 's' : ''} per setup, not paired`,
     },
@@ -345,7 +367,7 @@ ${contrasts.length ? `\n![The comparisons fixed in advance](figures/effects.svg)
 ![Verified targets for the money](figures/progress.svg)
 
 - **Societies:** single agent (one lab, everyone's money);${half ? " single agent, half the money (one lab, half of everyone's money);" : ''} independent labs (nothing shared, a target counts when any lab proves it); shared library (everything public at once, no value flows back); planner (lab 1 assigns work to the others each round, results shared, nothing flows back); traditional (private until a target is proved); OSO (public at once, value flows back to what a result used; α is the share an author keeps).
-- **Agents:** ${kindLines(o).length ? `labs of different strength. ${kindLines(o).join('; ')}` : `${o.agents.map((m) => `\`${m}\``).join(', ')}`}; up to ${o.rounds} rounds; ${kindLines(o).length ? 'repairs per action as each kind says' : `up to ${o.repairs} repairs on Lean's errors per action`}.
+- **Agents:** ${kindLines(o).length ? `labs of different strength. ${kindLines(o).join('; ')}` : `${o.agents.map((m) => `\`${m}\``).join(', ')}`}; up to ${o.rounds} rounds; ${kindLines(o).length ? 'repairs per action as each kind says' : `up to ${o.repairs} repairs on ${check.repairs} per action`}.
 ${neckText}${kindTable ? `\n## By kind of lab\n\nMeans a run, all labs of the kind together. Targets: first proofs. Money: what the kind's labs were given${o.follow !== undefined ? '; its share of each release shows whether money moves to a kind' : ' (fixed budgets)'}.\n\n${kindTable}\n` : ''}
 Transcripts are not in this repository.`);
   writeFileSync(join(dir, 'data.json'), JSON.stringify({ id, k: K, counted, runs: runs.map((r, i) => ({ society: r.key, rep: r.rep, runId: r.runId, stats: stats(r.result),
