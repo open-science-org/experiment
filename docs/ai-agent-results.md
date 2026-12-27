@@ -1199,6 +1199,44 @@ The prediction is written only to be checked against the run. At one pass of mon
 | Labs that act on the rule under test | The rule under test is sharing. Labs built on another lab's function 50.2 times a run under the shared library in 4ab; this run reports it again. |
 | Both goal measures, once saved runs show they differ | The check on saved runs has not been done. So only targets solved is fixed, with work to reach 8 targets reported beside it. |
 
+## 4as. QR with 13 milestones: timing of money against paying by earnings, design fixed in advance (5 runs per setup, run 2026-12-24 to 26)
+
+**Plan, fixed before the run:** [funding timing test](funding-timing-test.md) (run `qrm3-timing-1`; options in [config/runs/qrm3-timing-1.json](../config/runs/qrm3-timing-1.json)). When money followed earnings (4ac) sharing lost targets; with fixed budgets (4ae) it gained. Which change did it: money released a little each round (timing), or half of it going by earnings? `--problems qrm3` (14 targets), 4 Claude Haiku labs, $1 a lab, 300 rounds, labs may not stop, library lookup on. Three setups, each under three money rules, m 0 and m_bit 0 in all:
+
+| Setup | public-when | α | money rules |
+| --- | --- | --- | --- |
+| Traditional | when a target is proved | 1 | f 0 all at the start; f 0 released each round; f 0.5 released each round |
+| Sharing only | at once | 1 | the same |
+| OSO α 0.2 | at once | 0.2 | the same |
+
+### Results
+
+[Run page](../results/community/qrm3-timing-1/summary.md); the full write-up, with the extra measures and how the run went, is in the [design doc](funding-timing-test.md#results-run-2026-12-24-to-26-written-up-2026-12-26). 45 valid runs, 5 per setup; all 45 payout audits balance. $261.45 at list price with the lookup, cut and voided runs included ($210.14 for the 45 counted runs).
+
+**Targets proved of 14** (mean, 95% range, df 4):
+
+| Setup | f 0, all at the start | f 0, released each round | f 0.5, released each round |
+| --- | --- | --- | --- |
+| Traditional | 13.0 (13.0 to 13.0) | 3.2 (2.6 to 3.8) | 13.0 (13.0 to 13.0) |
+| Sharing only | 13.0 (13.0 to 13.0) | 3.2 (2.6 to 3.8) | 11.8 (8.5 to 15.1) |
+| OSO α 0.2 | 13.0 (13.0 to 13.0) | 3.4 (2.7 to 4.1) | 7.2 (3.0 to 11.4) |
+
+**The planned gaps** (difference of means, 95% range):
+
+| Setup | Timing: all at the start minus released each round (f 0) | Earnings: f 0 minus f 0.5 (released each round) |
+| --- | --- | --- |
+| Traditional | +9.8 (+9.2 to +10.4) | −9.8 (−10.4 to −9.2) |
+| Sharing only | +9.8 (+9.2 to +10.4) | −8.6 (−12.0 to −5.2) |
+| OSO α 0.2 | +9.6 (+8.9 to +10.3) | −3.8 (−8.1 to +0.5) |
+| All setups (15 runs a side) | +9.7 (+9.5 to +10.0) | −7.4 (−9.3 to −5.5) |
+
+- **Timing did it.** Releasing the same money equally each round cut targets from 13 to about 3, in every setup. Every such run stalled on milestones M3 and M4.
+- **Paying half by earnings did not lower targets by itself; it raised them,** clearly for traditional and sharing only; for OSO α 0.2 the range includes 0.
+- **Smallest gap the run could have seen:** 2.6 targets of 14 on the spread of all nine setups (`node scripts/runs-needed.ts --all`); per gap, 0.6 to 0.7 for timing and 0.6, 3.4 and 4.3 for earnings (traditional, sharing only, OSO α 0.2).
+- **Ceiling:** no run proved the theorem, so 13 is the top. Every run with money at the start, and every traditional run with f 0.5, ended there: a money rule that helps cannot show against "all at the start", and the setups cannot be told apart there on targets. On money to the 12th target they can: sharing only $0.97, OSO α 0.2 $1.36, traditional $1.68.
+- **Against 4ac and 4ae:** the harness differs (lookup on, whole turns), so the numbers are not pooled with them. Here sharing only with f 0.5 proved 11.8, not 6.4.
+- **Departures from the design:** batch 1 was voided once (the Mac slept) and run again; 18 runs started in one window were cut by the usage limit, and 4 more in the next, and all 22 were run again; for sharing only, repeats 1 and 2, the three money rules did not all meet the same window; the cap was raised from $195 to $240 and then $275.
+
 ## 5. Is the test setup sound? (harness checks)
 
 | Check | Result |

@@ -1,6 +1,6 @@
 # Scorecard: predictions against outcomes
 
-**Status:** 2026-12-25.
+**Status:** 2026-12-26.
 
 The project wants a design checked by a cheap test before real money goes in. That is only as good as the cheap test's record. This page puts what was predicted before a real run beside what the run then showed, right and wrong alike. It is the first step of [Stage 2 of the roadmap](roadmap.md#stage-2-a-cheap-test-that-can-be-trusted).
 
@@ -55,8 +55,8 @@ f is 0 or 0.5 as each row says. The pilot and the first cheap race paid m 1. The
 | nt3: sharing only far ahead of traditional (18.5 against 6.8) | the same | nt3-haiku-1, [4al](ai-agent-results.md#4al-lean-number-theory-set-strong-and-weak-labs-money-follows-earnings-one-run-each-2026-12-22), 1 | 23 and 23 targets; money to all 23: $1.68 and $2.88. One run each. On money it went the predicted way; targets were tied at the ceiling. | Not settled |
 | nt3: OSO α 0.2 a little ahead of sharing only, +0.4 (0.0 to +0.8) | the same | nt3-haiku-1, [4al](ai-agent-results.md#4al-lean-number-theory-set-strong-and-weak-labs-money-follows-earnings-one-run-each-2026-12-22), 1 | 23 and 23; money to all 23: $1.53 and $1.68; to 12: $0.92 and $0.57. One run each. Mixed: OSO ahead to all 23, behind to 12. | Not settled |
 | nt3: public when used gives no gain over traditional (public when used 6.8, OSO α 0.2 public when used 6.1, traditional 6.8) | 2026-12-18, git: [simulation](../results/sim-nt3/labs-2s2w-gap-0.1/eta-0.6-x-10694-used/summary.md) | nt3-haiku-1, [4al](ai-agent-results.md#4al-lean-number-theory-set-strong-and-weak-labs-money-follows-earnings-one-run-each-2026-12-22), 1 | 23 targets in both; money to all 23: traditional $2.88, OSO α 0.2 public when used $2.51. One run each. It went a little toward a gain on money; the write-up reads the two as alike. | Not settled |
-| Funding rules: the timing of money changes nothing (traditional 5.1 at the start and 5.3 each round; sharing only 21.6 and 21.6; OSO α 0.2 21.5 and 21.6) | 2026-12-23, git: [funding timing test](funding-timing-test.md#what-the-simulation-predicts-free-before-any-run) | qrm3-timing-1, running, 5 per setup | Not finished. Written for this run on the nt3 tree, while the run is on qrm3, so it will be scored on direction only. | Pending |
-| Funding rules: paying by earnings helps traditional only (5.3 at f 0 and 10.2 at f 0.5; sharing only 21.6 and 21.6; OSO α 0.2 21.6 and 21.6) | the same | qrm3-timing-1, running | Not finished. Same note. | Pending |
+| Funding rules: the timing of money changes nothing (traditional 5.1 at the start and 5.3 each round; sharing only 21.6 and 21.6; OSO α 0.2 21.5 and 21.6) | 2026-12-23, git: [funding timing test](funding-timing-test.md#what-the-simulation-predicts-free-before-any-run) | qrm3-timing-1, [4as](ai-agent-results.md#4as-qr-with-13-milestones-timing-of-money-against-paying-by-earnings-design-fixed-in-advance-5-runs-per-setup-run-2026-12-24-to-26), 5 per setup | All at the start minus released each round (both f 0): traditional +9.8 (+9.2 to +10.4), sharing only +9.8 (+9.2 to +10.4), OSO α 0.2 +9.6 (+8.9 to +10.3) targets of 14. Releasing money each round cut targets in every setup. Written for this run on the nt3 tree, while the run is on qrm3, so scored on direction only: no difference was predicted, and every range excludes 0. | Missed |
+| Funding rules: paying by earnings helps traditional only (5.3 at f 0 and 10.2 at f 0.5; sharing only 21.6 and 21.6; OSO α 0.2 21.6 and 21.6) | the same | qrm3-timing-1, [4as](ai-agent-results.md#4as-qr-with-13-milestones-timing-of-money-against-paying-by-earnings-design-fixed-in-advance-5-runs-per-setup-run-2026-12-24-to-26), 5 per setup | f 0.5 minus f 0 (both released each round): traditional +9.8 (+9.2 to +10.4), sharing only +8.6 (+5.2 to +12.0), OSO α 0.2 +3.8 (−0.5 to +8.1). Traditional went the predicted way; but paying by earnings also raised sharing only, where no difference was predicted, and its range excludes 0. Scored on direction only (same note). | Missed |
 
 An earlier simulation of 12 mixed agents on the Lean tree (36%, 43% and 91% published at once, [first simulation](../results/lean-tree-choice/summary.md)) was replaced by the matched one before the results, so it has no row of its own.
 
@@ -219,10 +219,10 @@ Counted from Tables A and B. The same run can give a row in both.
 | Verdict | Proofs (Lean) | Code |
 | --- | --- | --- |
 | Called | 2 | 1 |
-| Missed | 4 | 1 |
+| Missed | 6 | 1 |
 | Not contradicted | 3 | 0 |
 | Not settled | 14 | 5 |
-| Pending | 2 | 7 |
+| Pending | 0 | 7 |
 | Not comparable | 0 | 0 |
 | All rows | 25 | 14 |
 
@@ -241,7 +241,7 @@ Table C, the middle step:
 | Not comparable | 1 |
 | All rows | 16 |
 
-**Proofs.** The record does not support using the simulation's numbers as forecasts. Both sets of levels scored on their own were missed: the shares published by labs paid to publish (and with them the gap between α 0.2 and α 1), because by the write-up's account the labs rarely weighed helping rivals, and the target counts on nt3, where the guessed labs were far weaker than the real ones. With the reward off, the planned gap could not be settled, though one share matched. The Called rows for sharing against traditional are one comparison on one test bed near its ceiling: [4ae](ai-agent-results.md#4ae-qr-with-13-milestones-fixed-budgets-five-runs-each-2026-12-04) and its rerun [4ag](ai-agent-results.md#4ag-qr-with-13-milestones-fixed-budgets-with-the-harness-looking-the-library-up-five-runs-each-2026-12-06-to-10). With money following earnings the same claim was missed. That α barely matters was not contradicted three times and missed once; the other ranges were too wide, or had no scale, to test it.
+**Proofs.** The record does not support using the simulation's numbers as forecasts. Both sets of levels scored on their own were missed: the shares published by labs paid to publish (and with them the gap between α 0.2 and α 1), because by the write-up's account the labs rarely weighed helping rivals, and the target counts on nt3, where the guessed labs were far weaker than the real ones. With the reward off, the planned gap could not be settled, though one share matched. The Called rows for sharing against traditional are one comparison on one test bed near its ceiling: [4ae](ai-agent-results.md#4ae-qr-with-13-milestones-fixed-budgets-five-runs-each-2026-12-04) and its rerun [4ag](ai-agent-results.md#4ag-qr-with-13-milestones-fixed-budgets-with-the-harness-looking-the-library-up-five-runs-each-2026-12-06-to-10). With money following earnings the same claim was missed. That α barely matters was not contradicted three times and missed once; the other ranges were too wide, or had no scale, to test it. The funding timing test ([4as](ai-agent-results.md#4as-qr-with-13-milestones-timing-of-money-against-paying-by-earnings-design-fixed-in-advance-5-runs-per-setup-run-2026-12-24-to-26)) missed both its rows: the simulation said when money comes changes nothing and paying by earnings helps only traditional; on QR, releasing money each round cut targets by about 10 of 14 in every setup, and paying half by earnings raised them for sharing only too.
 
 **Code.** The record does not support using the simulation to guide spending. The one Called row is about where money goes (flow-back keeps it with the strong labs, [4aj](ai-agent-results.md#4aj-coding-sql-set-medium-size-strong-and-weak-labs-money-follows-earnings-five-runs-each-2026-12-11-to-15)), not about how many targets get solved, and no prediction about targets has been called. The standing claim that sharing gets further than traditional was missed on the one comparison that was clear, and the next run could not settle it. That α barely matters could not be tested: the ranges were tens of targets wide out of 40. The other rows are not settled, still running or not yet run. This agrees with the [README](../README.md#simulations-model-version-6-october-2026) and [findings](findings.md#simulation), which say the simulation should not guide spending on code.
 

@@ -54,7 +54,7 @@ The first four count columns are Finding-grade rows only. The next three count t
 | D. When results go public | 0 | 0 | 2 | 0 | 1 | 4 | 0 | code | Claude Haiku |
 | E. Flow-back with public when used | 0 | 0 | 1 | 0 | 1 | 4 | 0 | code | Claude Haiku |
 | F. Labs choose what to publish | 0 | 0 | 3 | 0 | 4 | 1 | 0 | proofs | DeepSeek V4.1 Flash |
-| G. Money | 1 | 0 | 0 | 2 | 2 | 0 | 0 | proofs | Claude Haiku |
+| G. Money | 4 | 2 | 1 | 2 | 2 | 0 | 0 | proofs | Claude Haiku |
 | H. A community against one lab, and one lab planning | 0 | 0 | 0 | 0 | 1 | 4 | 1 | none | none |
 | I. What labs are shown or told | 0 | 0 | 2 | 0 | 2 | 2 | 1 | proofs | DeepSeek V4.1 Flash |
 | J. Rewards for a new result | 0 | 0 | 0 | 0 | 3 | 0 | 0 | none | none |
@@ -65,7 +65,7 @@ The first four count columns are Finding-grade rows only. The next three count t
 - **D.** The two Findings (4an: code, strong and weak Claude Haiku labs, money following earnings) show no clear difference: public when used minus public at once at α 0.2, +8.8 (−8.2 to +25.8), and the check, public when used at α 1 minus traditional, +5.8 (−17.5 to +29.1). These ranges are 34.0 and 46.6 targets wide out of 40. The other rows are a lead and first looks.
 - **E.** The one Finding (4an: code, strong and weak Claude Haiku labs, money following earnings) shows no clear difference: public when used at α 0.2 minus α 1, +8.8 (−9.9 to +27.5), a range 37.4 targets wide out of 40. The other rows are a lead and first looks.
 - **F.** No Finding shows that α changed what share of lemmas labs published, and these Findings are all on proofs with DeepSeek labs.
-- **G.** For the shared library on proofs with Claude Haiku labs, fixed budgets beat money following earnings; for OSO and traditional no range is given. Two leads have ranges clear of 0 (4b against 4): labs that had to spend proved more targets than labs that might stop, with the shared library (may stop minus must spend −0.85, −1.6 to −0.1) and with OSO α 0.2 (−1.25, −1.9 to −0.6).
+- **G.** For the shared library on proofs with Claude Haiku labs, fixed budgets beat money following earnings; for OSO and traditional no range is given. qrm3-timing-1 (4as, the same set and labs) splits that change in two: releasing the money equally each round, not all at the start, cut targets by about 10 of 14 in all three setups; paying half of it by earnings then raised them for traditional and sharing only (for OSO α 0.2 the range includes 0). Two leads have ranges clear of 0 (4b against 4): labs that had to spend proved more targets than labs that might stop, with the shared library (may stop minus must spend −0.85, −1.6 to −0.1) and with OSO α 0.2 (−1.25, −1.9 to −0.6).
 - **H.** Nothing is established: there are only leads, first looks and unfair tests.
 - **I.** No Finding shows that what labs were shown or told changed the measure; the Findings are all from one experiment (4k), on proofs with DeepSeek labs.
 - **J.** Nothing is established: there are only leads.
@@ -310,13 +310,19 @@ Notes:
 
 ### G. Money
 
-A is fixed budgets, or labs that must spend. B is money that follows earnings, or labs that may stop. No finished experiment compares the timing of release alone.
+A is fixed budgets, or labs that must spend. B is money that follows earnings, or labs that may stop. In qrm3-timing-1, A is f 0 all at the start and B f 0 released each round (timing), or A is f 0 and B f 0.5, both released each round (earnings).
 
 | Experiment | Subject | Labs | Money | Runs | Measure | A minus B (95% range) | Grade | Note |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | qrm3-fixed-1b against qrm3-follow-2 [4ae](ai-agent-results.md#4ae-qr-with-13-milestones-fixed-budgets-five-runs-each-2026-12-04) [4ac](ai-agent-results.md#4ac-qr-with-13-milestones-money-follows-earnings-repeat-with-whole-turns-five-runs-each-2026-12-03-to-04) | Lean, QR milestones, 14 targets | 4 Claude Haiku, equal | $4 a run: fixed against f 0.5 each round | 5 | targets proved of 14 | shared library: +6.4 (+4.1 to +8.7) | Finding | 1 |
 | qrm3-fixed-1b against qrm3-follow-2 [4ae](ai-agent-results.md#4ae-qr-with-13-milestones-fixed-budgets-five-runs-each-2026-12-04) [4ac](ai-agent-results.md#4ac-qr-with-13-milestones-money-follows-earnings-repeat-with-whole-turns-five-runs-each-2026-12-03-to-04) | Lean, QR milestones, 14 targets | 4 Claude Haiku, equal | $4 a run: fixed against f 0.5 each round | 5 | targets proved of 14 | OSO α 0.2: 12.2 against 3.8; range not given | Finding | 1 |
 | qrm3-fixed-1b against qrm3-follow-2 [4ae](ai-agent-results.md#4ae-qr-with-13-milestones-fixed-budgets-five-runs-each-2026-12-04) [4ac](ai-agent-results.md#4ac-qr-with-13-milestones-money-follows-earnings-repeat-with-whole-turns-five-runs-each-2026-12-03-to-04) | Lean, QR milestones, 14 targets | 4 Claude Haiku, equal | $4 a run: fixed against f 0.5 each round | 5 | targets proved of 14 | traditional: 11.4 against 10.2; range not given | Finding | 1 |
+| qrm3-timing-1 [4as](ai-agent-results.md#4as-qr-with-13-milestones-timing-of-money-against-paying-by-earnings-design-fixed-in-advance-5-runs-per-setup-run-2026-12-24-to-26) | Lean, QR milestones, 14 targets | 4 Claude Haiku, equal | $1 a lab, f 0: all at the start against released each round | 5 | targets proved of 14 | traditional: +9.8 (+9.2 to +10.4) | Finding | 3 |
+| qrm3-timing-1 [4as](ai-agent-results.md#4as-qr-with-13-milestones-timing-of-money-against-paying-by-earnings-design-fixed-in-advance-5-runs-per-setup-run-2026-12-24-to-26) | Lean, QR milestones, 14 targets | 4 Claude Haiku, equal | $1 a lab, f 0: all at the start against released each round | 5 | targets proved of 14 | sharing only: +9.8 (+9.2 to +10.4) | Finding | 3 |
+| qrm3-timing-1 [4as](ai-agent-results.md#4as-qr-with-13-milestones-timing-of-money-against-paying-by-earnings-design-fixed-in-advance-5-runs-per-setup-run-2026-12-24-to-26) | Lean, QR milestones, 14 targets | 4 Claude Haiku, equal | $1 a lab, f 0: all at the start against released each round | 5 | targets proved of 14 | OSO α 0.2: +9.6 (+8.9 to +10.3) | Finding | 3 |
+| qrm3-timing-1 [4as](ai-agent-results.md#4as-qr-with-13-milestones-timing-of-money-against-paying-by-earnings-design-fixed-in-advance-5-runs-per-setup-run-2026-12-24-to-26) | Lean, QR milestones, 14 targets | 4 Claude Haiku, equal | $1 a lab, released each round: f 0 against f 0.5 | 5 | targets proved of 14 | traditional: −9.8 (−10.4 to −9.2) | Finding | 4 |
+| qrm3-timing-1 [4as](ai-agent-results.md#4as-qr-with-13-milestones-timing-of-money-against-paying-by-earnings-design-fixed-in-advance-5-runs-per-setup-run-2026-12-24-to-26) | Lean, QR milestones, 14 targets | 4 Claude Haiku, equal | $1 a lab, released each round: f 0 against f 0.5 | 5 | targets proved of 14 | sharing only: −8.6 (−12.0 to −5.2) | Finding | 4 |
+| qrm3-timing-1 [4as](ai-agent-results.md#4as-qr-with-13-milestones-timing-of-money-against-paying-by-earnings-design-fixed-in-advance-5-runs-per-setup-run-2026-12-24-to-26) | Lean, QR milestones, 14 targets | 4 Claude Haiku, equal | $1 a lab, released each round: f 0 against f 0.5 | 5 | targets proved of 14 | OSO α 0.2: −3.8 (−8.1 to +0.5) | Finding | 4 |
 | lean-part-a against lean-main-b [4b](ai-agent-results.md#4b-may-quit-labs-may-stop-early-2026-11-08) [4](ai-agent-results.md#4-spend-all-labs-must-spend-all-their-money-2026-11-07) | Lean, 8 targets | 4 DeepSeek, equal | $0.15 a lab, fixed: may stop against may not | 10 against 20 | targets proved of 8 | shared library, written as B minus A: −0.85 (−1.6 to −0.1) | Lead | 2 |
 | lean-part-a against lean-main-b [4b](ai-agent-results.md#4b-may-quit-labs-may-stop-early-2026-11-08) [4](ai-agent-results.md#4-spend-all-labs-must-spend-all-their-money-2026-11-07) | Lean, 8 targets | 4 DeepSeek, equal | $0.15 a lab, fixed: may stop against may not | 10 against 20 | targets proved of 8 | OSO α 0.2, written as B minus A: −1.25 (−1.9 to −0.6) | Lead | 2 |
 
@@ -324,6 +330,8 @@ Notes:
 
 1. Across two experiments, not side by side.
 2. Written as may stop minus must spend. Noticed afterwards; the prompts differ too, so this is not only the effect of stopping.
+3. All at the start sat at the ceiling: 13 in every run, the top any run reached.
+4. Paying half by earnings raised targets here; the measure was fixed in advance with the gap written as f 0 minus f 0.5.
 
 ### H. A community against one lab, and one lab planning
 
