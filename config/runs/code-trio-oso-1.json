@@ -1,0 +1,13 @@
+{
+ "design": "2026-12-27, approved by the owner on 2026-12-27 (about $120 at the reference price for the four setups, cap $130). Plan: docs/ai-agent-results.md, section 4at, 'why does a group fall short of one lab?'. This id is one of four setups, each its own run id: OSO α 0.2. Set: trio (40 targets). 8 STRONG labs with $0.75 each = $6 a run; OSO α 0.2 (public at once, α 0.2, m 0, m_bit 0, f 0.5 in 4 epochs); key oso-0.2. Labs may not stop, every target pays 100, 400 rounds, 5 runs, --at-limit wait. Measure fixed in advance: targets solved of 40, then the share of the 3 parsers (T5, T17, T29) passed; also reported: targets solved twice, money on failed tries, the round of the last new target; each with the mean and its 95% range (Student t, df 4); no p-values. Comparisons fixed in advance: this setup minus 8 strong labs, sharing only (code-trio-strong-1), and minus one strong lab alone (code-trio-single-1); differences of means with 95% ranges, runs not paired. Those baselines ran on Dec 26 to 27, not side by side.",
+ "bottlenecks": [
+  "T5",
+  "T17",
+  "T29"
+ ],
+ "effects": {
+  "measure": "bottlenecksPassed",
+  "name": "share of the 3 parsers passed",
+  "contrasts": []
+ }
+}

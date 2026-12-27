@@ -500,6 +500,7 @@ These sections of [the write-ups](ai-agent-results.md) add no row.
 | [4ap](ai-agent-results.md#4ap-coding-sql-set-medium-size-getting-past-the-expression-parser-by-setup-no-model-runs-2026-12-24) | Recount, no model runs |
 | [5](ai-agent-results.md#5-is-the-test-setup-sound-harness-checks) | Harness checks |
 | [6](ai-agent-results.md#6-what-is-still-open) | Open questions |
+| [4at](ai-agent-results.md#4at-coding-trio-set-why-does-a-group-fall-short-of-one-lab-design-fixed-in-advance-5-runs-per-setup-planned-2026-12-27) | Planned, not run yet: why a group falls short of one lab (move to a group when it has results) |
 
 ## Keeping this page current
 
