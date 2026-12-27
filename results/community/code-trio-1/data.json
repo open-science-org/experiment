@@ -1,0 +1,2223 @@
+{
+ "id": "code-trio-1",
+ "k": 2,
+ "counted": [
+  "T1",
+  "T2",
+  "T5",
+  "T6",
+  "T7",
+  "T8",
+  "T9",
+  "T10",
+  "T11",
+  "T12",
+  "T13",
+  "T14",
+  "T15",
+  "T16",
+  "T3",
+  "T17",
+  "T18",
+  "T19",
+  "T20",
+  "T21",
+  "T22",
+  "T23",
+  "T24",
+  "T25",
+  "T26",
+  "T27",
+  "T28",
+  "T4",
+  "T29",
+  "T30",
+  "T31",
+  "T32",
+  "T33",
+  "T34",
+  "T35",
+  "T36",
+  "T37",
+  "T38",
+  "T39",
+  "T40"
+ ],
+ "runs": [
+  {
+   "society": "traditional",
+   "rep": 1,
+   "runId": "code-trio-1-r1-traditional",
+   "stats": {
+    "rules": "traditional",
+    "targetsSolved": 30,
+    "countedSolved": 30,
+    "counted": 40,
+    "conjecturesProved": 0,
+    "sharedAtOnce": 0,
+    "sharedOfChosen": null,
+    "chosen": 0,
+    "chosenShared": 0,
+    "noChoice": 0,
+    "lemmaSize": 76.11801242236025,
+    "citedLater": 136,
+    "builtOnOthers": 52,
+    "deepestTarget": 11,
+    "value": 3000,
+    "spent": 6.003246595393111,
+    "budget": 6,
+    "actions": 1075,
+    "lemmasAccepted": 322,
+    "lemmasDuplicate": 0,
+    "targetsDuplicate": 35,
+    "targetsDuplicateSameRound": 35,
+    "helpersSameName": 46,
+    "helpersHiddenTwice": 0,
+    "duplicateCost": 0.3680359354416883,
+    "replies": 1259,
+    "repliesCutOff": 0,
+    "errors": 0,
+    "trivial": 0,
+    "failed": 688,
+    "plansUnusable": 0,
+    "published": 89,
+    "neverPublished": 298,
+    "earnings": [
+     400,
+     800,
+     400,
+     400,
+     800,
+     0,
+     0,
+     200
+    ],
+    "byKind": [
+     {
+      "kind": "strong",
+      "labs": 2,
+      "targets": 12,
+      "lemmas": 63,
+      "earnings": 1200,
+      "spent": 1.9312506387671682,
+      "money": 1.9124999999999999,
+      "moneyShare": [
+       0.25,
+       0.375,
+       0.325,
+       0.325
+      ]
+     },
+     {
+      "kind": "weak",
+      "labs": 6,
+      "targets": 18,
+      "lemmas": 259,
+      "earnings": 1800,
+      "spent": 4.071995956625948,
+      "money": 4.0875,
+      "moneyShare": [
+       0.75,
+       0.625,
+       0.6750000000000002,
+       0.6750000000000002
+      ]
+     }
+    ]
+   },
+   "passed": {
+    "T5": 110,
+    "T17": 212,
+    "T29": null
+   }
+  },
+  {
+   "society": "shared",
+   "rep": 1,
+   "runId": "code-trio-1-r1-shared",
+   "stats": {
+    "rules": "shared",
+    "targetsSolved": 35,
+    "countedSolved": 35,
+    "counted": 40,
+    "conjecturesProved": 0,
+    "sharedAtOnce": 1,
+    "sharedOfChosen": null,
+    "chosen": 0,
+    "chosenShared": 0,
+    "noChoice": 0,
+    "lemmaSize": 74.91316526610645,
+    "citedLater": 146,
+    "builtOnOthers": 151,
+    "deepestTarget": 11,
+    "value": 3500,
+    "spent": 6.008881549724821,
+    "budget": 6,
+    "actions": 906,
+    "lemmasAccepted": 357,
+    "lemmasDuplicate": 0,
+    "targetsDuplicate": 70,
+    "targetsDuplicateSameRound": 66,
+    "helpersSameName": 29,
+    "helpersHiddenTwice": 0,
+    "duplicateCost": 0.5127299813816728,
+    "replies": 1079,
+    "repliesCutOff": 0,
+    "errors": 0,
+    "trivial": 0,
+    "failed": 444,
+    "plansUnusable": 0,
+    "published": 392,
+    "neverPublished": 70,
+    "earnings": [
+     100,
+     1300,
+     400,
+     400,
+     200,
+     400,
+     200,
+     500
+    ],
+    "byKind": [
+     {
+      "kind": "strong",
+      "labs": 2,
+      "targets": 14,
+      "lemmas": 97,
+      "earnings": 1400,
+      "spent": 2.067278654220267,
+      "money": 2.0451923076923078,
+      "moneyShare": [
+       0.25,
+       0.16346153846153846,
+       0.625,
+       0.32499999999999996
+      ]
+     },
+     {
+      "kind": "weak",
+      "labs": 6,
+      "targets": 21,
+      "lemmas": 260,
+      "earnings": 2100,
+      "spent": 3.9416028955045603,
+      "money": 3.9548076923076927,
+      "moneyShare": [
+       0.75,
+       0.8365384615384617,
+       0.375,
+       0.6749999999999998
+      ]
+     }
+    ]
+   },
+   "passed": {
+    "T5": 14,
+    "T17": 208,
+    "T29": null
+   }
+  },
+  {
+   "society": "oso-0.2",
+   "rep": 1,
+   "runId": "code-trio-1-r1-oso-0.2",
+   "stats": {
+    "rules": "oso",
+    "targetsSolved": 28,
+    "countedSolved": 28,
+    "counted": 40,
+    "conjecturesProved": 0,
+    "sharedAtOnce": 1,
+    "sharedOfChosen": null,
+    "chosen": 0,
+    "chosenShared": 0,
+    "noChoice": 0,
+    "lemmaSize": 80.56521739130434,
+    "citedLater": 119,
+    "builtOnOthers": 139,
+    "deepestTarget": 11,
+    "value": 2800,
+    "spent": 6.007759319795995,
+    "budget": 6,
+    "actions": 943,
+    "lemmasAccepted": 299,
+    "lemmasDuplicate": 0,
+    "targetsDuplicate": 82,
+    "targetsDuplicateSameRound": 79,
+    "helpersSameName": 20,
+    "helpersHiddenTwice": 0,
+    "duplicateCost": 0.48340191595761717,
+    "replies": 1112,
+    "repliesCutOff": 0,
+    "errors": 0,
+    "trivial": 0,
+    "failed": 534,
+    "plansUnusable": 0,
+    "published": 327,
+    "neverPublished": 82,
+    "earnings": [
+     680.9780885718651,
+     658.3511419367384,
+     322.5189145369526,
+     160,
+     65.65536000384051,
+     216.24453549123973,
+     150.0502345888765,
+     546.2017248704876
+    ],
+    "byKind": [
+     {
+      "kind": "strong",
+      "labs": 2,
+      "targets": 7,
+      "lemmas": 85,
+      "earnings": 1339.3292305086034,
+      "spent": 2.0226370743409796,
+      "money": 2.0017198532253095,
+      "moneyShare": [
+       0.25,
+       0.35213908415743284,
+       0.39064621835077457,
+       0.3416945996419991
+      ]
+     },
+     {
+      "kind": "weak",
+      "labs": 6,
+      "targets": 21,
+      "lemmas": 214,
+      "earnings": 1460.670769491397,
+      "spent": 3.9851222454550226,
+      "money": 3.9982801467746905,
+      "moneyShare": [
+       0.75,
+       0.6478609158425673,
+       0.6093537816492253,
+       0.6583054003580008
+      ]
+     }
+    ]
+   },
+   "passed": {
+    "T5": 105,
+    "T17": 207,
+    "T29": null
+   }
+  },
+  {
+   "society": "shared-used",
+   "rep": 1,
+   "runId": "code-trio-1-r1-shared-used",
+   "stats": {
+    "rules": "shared",
+    "targetsSolved": 33,
+    "countedSolved": 33,
+    "counted": 40,
+    "conjecturesProved": 0,
+    "sharedAtOnce": 0,
+    "sharedOfChosen": null,
+    "chosen": 0,
+    "chosenShared": 0,
+    "noChoice": 0,
+    "lemmaSize": 71.98412698412699,
+    "citedLater": 244,
+    "builtOnOthers": 83,
+    "deepestTarget": 11,
+    "value": 3300,
+    "spent": 6.002510150004007,
+    "budget": 6,
+    "actions": 963,
+    "lemmasAccepted": 567,
+    "lemmasDuplicate": 0,
+    "targetsDuplicate": 27,
+    "targetsDuplicateSameRound": 26,
+    "helpersSameName": 89,
+    "helpersHiddenTwice": 0,
+    "duplicateCost": 0.5359365675136053,
+    "replies": 1162,
+    "repliesCutOff": 0,
+    "errors": 0,
+    "trivial": 0,
+    "failed": 336,
+    "plansUnusable": 0,
+    "published": 104,
+    "neverPublished": 523,
+    "earnings": [
+     1900,
+     500,
+     0,
+     0,
+     0,
+     600,
+     200,
+     100
+    ],
+    "byKind": [
+     {
+      "kind": "strong",
+      "labs": 2,
+      "targets": 24,
+      "lemmas": 109,
+      "earnings": 2400,
+      "spent": 2.5445508603760585,
+      "money": 2.525,
+      "moneyShare": [
+       0.25,
+       0.5,
+       0.4583333333333333,
+       0.47500000000000003
+      ]
+     },
+     {
+      "kind": "weak",
+      "labs": 6,
+      "targets": 9,
+      "lemmas": 458,
+      "earnings": 900,
+      "spent": 3.4579592896279507,
+      "money": 3.4749999999999996,
+      "moneyShare": [
+       0.75,
+       0.5,
+       0.5416666666666666,
+       0.5250000000000001
+      ]
+     }
+    ]
+   },
+   "passed": {
+    "T5": 115,
+    "T17": 217,
+    "T29": null
+   }
+  },
+  {
+   "society": "oso-0.2-used",
+   "rep": 1,
+   "runId": "code-trio-1-r1-oso-0.2-used",
+   "stats": {
+    "rules": "oso",
+    "targetsSolved": 33,
+    "countedSolved": 33,
+    "counted": 40,
+    "conjecturesProved": 0,
+    "sharedAtOnce": 0,
+    "sharedOfChosen": null,
+    "chosen": 0,
+    "chosenShared": 0,
+    "noChoice": 0,
+    "lemmaSize": 76.73837209302326,
+    "citedLater": 221,
+    "builtOnOthers": 47,
+    "deepestTarget": 11,
+    "value": 3300,
+    "spent": 6.02019389543965,
+    "budget": 6,
+    "actions": 913,
+    "lemmasAccepted": 516,
+    "lemmasDuplicate": 1,
+    "targetsDuplicate": 21,
+    "targetsDuplicateSameRound": 20,
+    "helpersSameName": 93,
+    "helpersHiddenTwice": 1,
+    "duplicateCost": 0.46410685805364915,
+    "replies": 1083,
+    "repliesCutOff": 0,
+    "errors": 0,
+    "trivial": 0,
+    "failed": 343,
+    "plansUnusable": 0,
+    "published": 96,
+    "neverPublished": 474,
+    "earnings": [
+     513.7234241924826,
+     2401.20565666717,
+     0,
+     20,
+     20,
+     100,
+     120,
+     125.07091914034888
+    ],
+    "byKind": [
+     {
+      "kind": "strong",
+      "labs": 2,
+      "targets": 25,
+      "lemmas": 119,
+      "earnings": 2914.9290808596525,
+      "spent": 2.7848404932676383,
+      "money": 2.7797764118587933,
+      "moneyShare": [
+       0.25,
+       0.43263029888622057,
+       0.5625,
+       0.6080539756863083
+      ]
+     },
+     {
+      "kind": "weak",
+      "labs": 6,
+      "targets": 8,
+      "lemmas": 396,
+      "earnings": 385.0709191403489,
+      "spent": 3.2353534021720107,
+      "money": 3.220223588141207,
+      "moneyShare": [
+       0.75,
+       0.5673697011137794,
+       0.43749999999999994,
+       0.39194602431369185
+      ]
+     }
+    ]
+   },
+   "passed": {
+    "T5": 113,
+    "T17": 232,
+    "T29": null
+   }
+  },
+  {
+   "society": "traditional",
+   "rep": 2,
+   "runId": "code-trio-1-r2-traditional",
+   "stats": {
+    "rules": "traditional",
+    "targetsSolved": 36,
+    "countedSolved": 36,
+    "counted": 40,
+    "conjecturesProved": 0,
+    "sharedAtOnce": 0,
+    "sharedOfChosen": null,
+    "chosen": 0,
+    "chosenShared": 0,
+    "noChoice": 0,
+    "lemmaSize": 79.2830626450116,
+    "citedLater": 173,
+    "builtOnOthers": 44,
+    "deepestTarget": 11,
+    "value": 3600,
+    "spent": 6.00137952753212,
+    "budget": 6,
+    "actions": 966,
+    "lemmasAccepted": 431,
+    "lemmasDuplicate": 0,
+    "targetsDuplicate": 40,
+    "targetsDuplicateSameRound": 37,
+    "helpersSameName": 73,
+    "helpersHiddenTwice": 0,
+    "duplicateCost": 0.5803557789484751,
+    "replies": 1155,
+    "repliesCutOff": 0,
+    "errors": 0,
+    "trivial": 0,
+    "failed": 459,
+    "plansUnusable": 0,
+    "published": 102,
+    "neverPublished": 405,
+    "earnings": [
+     2000,
+     200,
+     400,
+     100,
+     700,
+     100,
+     0,
+     100
+    ],
+    "byKind": [
+     {
+      "kind": "strong",
+      "labs": 2,
+      "targets": 22,
+      "lemmas": 89,
+      "earnings": 2200,
+      "spent": 2.3367890378434963,
+      "money": 2.297794117647059,
+      "moneyShare": [
+       0.25,
+       0.5,
+       0.44852941176470584,
+       0.3333333333333333
+      ]
+     },
+     {
+      "kind": "weak",
+      "labs": 6,
+      "targets": 14,
+      "lemmas": 342,
+      "earnings": 1400,
+      "spent": 3.664590489688631,
+      "money": 3.702205882352941,
+      "moneyShare": [
+       0.75,
+       0.5,
+       0.5514705882352942,
+       0.6666666666666666
+      ]
+     }
+    ]
+   },
+   "passed": {
+    "T5": 108,
+    "T17": 146,
+    "T29": 311
+   }
+  },
+  {
+   "society": "shared",
+   "rep": 2,
+   "runId": "code-trio-1-r2-shared",
+   "stats": {
+    "rules": "shared",
+    "targetsSolved": 4,
+    "countedSolved": 4,
+    "counted": 40,
+    "conjecturesProved": 0,
+    "sharedAtOnce": 1,
+    "sharedOfChosen": null,
+    "chosen": 0,
+    "chosenShared": 0,
+    "noChoice": 0,
+    "lemmaSize": 49.41639344262295,
+    "citedLater": 49,
+    "builtOnOthers": 66,
+    "deepestTarget": 6,
+    "value": 400,
+    "spent": 6.0191284043313855,
+    "budget": 6,
+    "actions": 956,
+    "lemmasAccepted": 305,
+    "lemmasDuplicate": 0,
+    "targetsDuplicate": 16,
+    "targetsDuplicateSameRound": 16,
+    "helpersSameName": 13,
+    "helpersHiddenTwice": 0,
+    "duplicateCost": 0.09464934129113388,
+    "replies": 1069,
+    "repliesCutOff": 0,
+    "errors": 0,
+    "trivial": 0,
+    "failed": 631,
+    "plansUnusable": 0,
+    "published": 309,
+    "neverPublished": 16,
+    "earnings": [
+     0,
+     100,
+     0,
+     0,
+     0,
+     100,
+     100,
+     100
+    ],
+    "byKind": [
+     {
+      "kind": "strong",
+      "labs": 2,
+      "targets": 1,
+      "lemmas": 35,
+      "earnings": 100,
+      "spent": 1.502883152737132,
+      "money": 1.5,
+      "moneyShare": [
+       0.25,
+       0.25,
+       0.25,
+       0.25
+      ]
+     },
+     {
+      "kind": "weak",
+      "labs": 6,
+      "targets": 3,
+      "lemmas": 270,
+      "earnings": 300,
+      "spent": 4.516245251594251,
+      "money": 4.5,
+      "moneyShare": [
+       0.75,
+       0.75,
+       0.75,
+       0.75
+      ]
+     }
+    ]
+   },
+   "passed": {
+    "T5": null,
+    "T17": null,
+    "T29": null
+   }
+  },
+  {
+   "society": "oso-0.2",
+   "rep": 2,
+   "runId": "code-trio-1-r2-oso-0.2",
+   "stats": {
+    "rules": "oso",
+    "targetsSolved": 30,
+    "countedSolved": 30,
+    "counted": 40,
+    "conjecturesProved": 0,
+    "sharedAtOnce": 1,
+    "sharedOfChosen": null,
+    "chosen": 0,
+    "chosenShared": 0,
+    "noChoice": 0,
+    "lemmaSize": 81.71296296296296,
+    "citedLater": 91,
+    "builtOnOthers": 120,
+    "deepestTarget": 11,
+    "value": 3000,
+    "spent": 6.01735149852114,
+    "budget": 6,
+    "actions": 984,
+    "lemmasAccepted": 216,
+    "lemmasDuplicate": 0,
+    "targetsDuplicate": 71,
+    "targetsDuplicateSameRound": 70,
+    "helpersSameName": 26,
+    "helpersHiddenTwice": 0,
+    "duplicateCost": 0.4608690232926551,
+    "replies": 1121,
+    "repliesCutOff": 0,
+    "errors": 0,
+    "trivial": 0,
+    "failed": 667,
+    "plansUnusable": 0,
+    "published": 246,
+    "neverPublished": 71,
+    "earnings": [
+     944.9751078676366,
+     448.65505068031456,
+     313.6607965888198,
+     257.009158924043,
+     233.32498679705768,
+     271.71604834740845,
+     343.75320247067214,
+     186.90564832404692
+    ],
+    "byKind": [
+     {
+      "kind": "strong",
+      "labs": 2,
+      "targets": 7,
+      "lemmas": 58,
+      "earnings": 1393.6301585479512,
+      "spent": 1.8152732636246267,
+      "money": 1.8111491745419357,
+      "moneyShare": [
+       0.25,
+       0.30038686785377716,
+       0.4070459151741798,
+       0.25
+      ]
+     },
+     {
+      "kind": "weak",
+      "labs": 6,
+      "targets": 23,
+      "lemmas": 158,
+      "earnings": 1606.3698414520481,
+      "spent": 4.202078234896514,
+      "money": 4.188850825458064,
+      "moneyShare": [
+       0.75,
+       0.6996131321462228,
+       0.5929540848258201,
+       0.75
+      ]
+     }
+    ]
+   },
+   "passed": {
+    "T5": 17,
+    "T17": 109,
+    "T29": null
+   }
+  },
+  {
+   "society": "shared-used",
+   "rep": 2,
+   "runId": "code-trio-1-r2-shared-used",
+   "stats": {
+    "rules": "shared",
+    "targetsSolved": 30,
+    "countedSolved": 30,
+    "counted": 40,
+    "conjecturesProved": 0,
+    "sharedAtOnce": 0,
+    "sharedOfChosen": null,
+    "chosen": 0,
+    "chosenShared": 0,
+    "noChoice": 0,
+    "lemmaSize": 70.6753507014028,
+    "citedLater": 199,
+    "builtOnOthers": 71,
+    "deepestTarget": 11,
+    "value": 3000,
+    "spent": 6.001182766054519,
+    "budget": 6,
+    "actions": 1053,
+    "lemmasAccepted": 499,
+    "lemmasDuplicate": 0,
+    "targetsDuplicate": 45,
+    "targetsDuplicateSameRound": 35,
+    "helpersSameName": 99,
+    "helpersHiddenTwice": 0,
+    "duplicateCost": 0.6421532910772367,
+    "replies": 1209,
+    "repliesCutOff": 0,
+    "errors": 0,
+    "trivial": 0,
+    "failed": 479,
+    "plansUnusable": 0,
+    "published": 113,
+    "neverPublished": 461,
+    "earnings": [
+     0,
+     1300,
+     500,
+     500,
+     500,
+     0,
+     100,
+     100
+    ],
+    "byKind": [
+     {
+      "kind": "strong",
+      "labs": 2,
+      "targets": 13,
+      "lemmas": 79,
+      "earnings": 1300,
+      "spent": 1.906277407415781,
+      "money": 1.8998376623376625,
+      "moneyShare": [
+       0.25,
+       0.325,
+       0.3522727272727273,
+       0.33928571428571425
+      ]
+     },
+     {
+      "kind": "weak",
+      "labs": 6,
+      "targets": 17,
+      "lemmas": 420,
+      "earnings": 1700,
+      "spent": 4.094905358638737,
+      "money": 4.100162337662338,
+      "moneyShare": [
+       0.75,
+       0.6750000000000002,
+       0.6477272727272727,
+       0.6607142857142857
+      ]
+     }
+    ]
+   },
+   "passed": {
+    "T5": 105,
+    "T17": 214,
+    "T29": null
+   }
+  },
+  {
+   "society": "oso-0.2-used",
+   "rep": 2,
+   "runId": "code-trio-1-r2-oso-0.2-used",
+   "stats": {
+    "rules": "oso",
+    "targetsSolved": 33,
+    "countedSolved": 33,
+    "counted": 40,
+    "conjecturesProved": 0,
+    "sharedAtOnce": 0,
+    "sharedOfChosen": null,
+    "chosen": 0,
+    "chosenShared": 0,
+    "noChoice": 0,
+    "lemmaSize": 75.69179600886918,
+    "citedLater": 169,
+    "builtOnOthers": 56,
+    "deepestTarget": 11,
+    "value": 3300,
+    "spent": 6.020986586439835,
+    "budget": 6,
+    "actions": 982,
+    "lemmasAccepted": 451,
+    "lemmasDuplicate": 0,
+    "targetsDuplicate": 32,
+    "targetsDuplicateSameRound": 30,
+    "helpersSameName": 91,
+    "helpersHiddenTwice": 0,
+    "duplicateCost": 0.6978827704151547,
+    "replies": 1174,
+    "repliesCutOff": 0,
+    "errors": 0,
+    "trivial": 0,
+    "failed": 466,
+    "plansUnusable": 0,
+    "published": 109,
+    "neverPublished": 407,
+    "earnings": [
+     1848.0977604026136,
+     885.0133507084975,
+     217.99823606696702,
+     272.89065282192183,
+     20,
+     20,
+     0,
+     36
+    ],
+    "byKind": [
+     {
+      "kind": "strong",
+      "labs": 2,
+      "targets": 24,
+      "lemmas": 110,
+      "earnings": 2733.1111111111113,
+      "spent": 2.3481900377613485,
+      "money": 2.34,
+      "moneyShare": [
+       0.25,
+       0.455,
+       0.25,
+       0.605
+      ]
+     },
+     {
+      "kind": "weak",
+      "labs": 6,
+      "targets": 9,
+      "lemmas": 341,
+      "earnings": 566.8888888888889,
+      "spent": 3.6727965486784884,
+      "money": 3.66,
+      "moneyShare": [
+       0.75,
+       0.5449999999999999,
+       0.75,
+       0.395
+      ]
+     }
+    ]
+   },
+   "passed": {
+    "T5": 17,
+    "T17": 319,
+    "T29": null
+   }
+  },
+  {
+   "society": "traditional",
+   "rep": 3,
+   "runId": "code-trio-1-r3-traditional",
+   "stats": {
+    "rules": "traditional",
+    "targetsSolved": 28,
+    "countedSolved": 28,
+    "counted": 40,
+    "conjecturesProved": 0,
+    "sharedAtOnce": 0,
+    "sharedOfChosen": null,
+    "chosen": 0,
+    "chosenShared": 0,
+    "noChoice": 0,
+    "lemmaSize": 69.7713567839196,
+    "citedLater": 166,
+    "builtOnOthers": 64,
+    "deepestTarget": 10,
+    "value": 2800,
+    "spent": 6.001983591191946,
+    "budget": 6,
+    "actions": 1089,
+    "lemmasAccepted": 398,
+    "lemmasDuplicate": 0,
+    "targetsDuplicate": 50,
+    "targetsDuplicateSameRound": 49,
+    "helpersSameName": 71,
+    "helpersHiddenTwice": 0,
+    "duplicateCost": 0.5737092369551484,
+    "replies": 1261,
+    "repliesCutOff": 0,
+    "errors": 0,
+    "trivial": 0,
+    "failed": 613,
+    "plansUnusable": 0,
+    "published": 71,
+    "neverPublished": 405,
+    "earnings": [
+     500,
+     400,
+     300,
+     200,
+     200,
+     500,
+     400,
+     300
+    ],
+    "byKind": [
+     {
+      "kind": "strong",
+      "labs": 2,
+      "targets": 9,
+      "lemmas": 60,
+      "earnings": 900,
+      "spent": 1.785497331763409,
+      "money": 1.7517857142857143,
+      "moneyShare": [
+       0.25,
+       0.375,
+       0.275,
+       0.26785714285714285
+      ]
+     },
+     {
+      "kind": "weak",
+      "labs": 6,
+      "targets": 19,
+      "lemmas": 338,
+      "earnings": 1900,
+      "spent": 4.216486259428532,
+      "money": 4.248214285714285,
+      "moneyShare": [
+       0.75,
+       0.625,
+       0.7250000000000001,
+       0.7321428571428572
+      ]
+     }
+    ]
+   },
+   "passed": {
+    "T5": 110,
+    "T17": 216,
+    "T29": null
+   }
+  },
+  {
+   "society": "shared",
+   "rep": 3,
+   "runId": "code-trio-1-r3-shared",
+   "stats": {
+    "rules": "shared",
+    "targetsSolved": 17,
+    "countedSolved": 17,
+    "counted": 40,
+    "conjecturesProved": 0,
+    "sharedAtOnce": 1,
+    "sharedOfChosen": null,
+    "chosen": 0,
+    "chosenShared": 0,
+    "noChoice": 0,
+    "lemmaSize": 68.45342706502636,
+    "citedLater": 138,
+    "builtOnOthers": 155,
+    "deepestTarget": 10,
+    "value": 1700,
+    "spent": 6.002155329872782,
+    "budget": 6,
+    "actions": 974,
+    "lemmasAccepted": 569,
+    "lemmasDuplicate": 0,
+    "targetsDuplicate": 43,
+    "targetsDuplicateSameRound": 43,
+    "helpersSameName": 22,
+    "helpersHiddenTwice": 0,
+    "duplicateCost": 0.3359912541597365,
+    "replies": 1192,
+    "repliesCutOff": 0,
+    "errors": 0,
+    "trivial": 0,
+    "failed": 345,
+    "plansUnusable": 0,
+    "published": 586,
+    "neverPublished": 43,
+    "earnings": [
+     300,
+     0,
+     0,
+     200,
+     400,
+     400,
+     0,
+     400
+    ],
+    "byKind": [
+     {
+      "kind": "strong",
+      "labs": 2,
+      "targets": 3,
+      "lemmas": 77,
+      "earnings": 300,
+      "spent": 1.2968369607110286,
+      "money": 1.275,
+      "moneyShare": [
+       0.25,
+       0.225,
+       0.25,
+       0.12500000000000003
+      ]
+     },
+     {
+      "kind": "weak",
+      "labs": 6,
+      "targets": 14,
+      "lemmas": 492,
+      "earnings": 1400,
+      "spent": 4.705318369161755,
+      "money": 4.725,
+      "moneyShare": [
+       0.75,
+       0.775,
+       0.75,
+       0.875
+      ]
+     }
+    ]
+   },
+   "passed": {
+    "T5": 209,
+    "T17": null,
+    "T29": null
+   }
+  },
+  {
+   "society": "oso-0.2",
+   "rep": 3,
+   "runId": "code-trio-1-r3-oso-0.2",
+   "stats": {
+    "rules": "oso",
+    "targetsSolved": 30,
+    "countedSolved": 30,
+    "counted": 40,
+    "conjecturesProved": 0,
+    "sharedAtOnce": 1,
+    "sharedOfChosen": null,
+    "chosen": 0,
+    "chosenShared": 0,
+    "noChoice": 0,
+    "lemmaSize": 74.02100840336135,
+    "citedLater": 90,
+    "builtOnOthers": 109,
+    "deepestTarget": 11,
+    "value": 3000,
+    "spent": 6.006911890576219,
+    "budget": 6,
+    "actions": 900,
+    "lemmasAccepted": 238,
+    "lemmasDuplicate": 0,
+    "targetsDuplicate": 66,
+    "targetsDuplicateSameRound": 65,
+    "helpersSameName": 22,
+    "helpersHiddenTwice": 0,
+    "duplicateCost": 0.5146922769397505,
+    "replies": 1043,
+    "repliesCutOff": 0,
+    "errors": 0,
+    "trivial": 0,
+    "failed": 566,
+    "plansUnusable": 0,
+    "published": 268,
+    "neverPublished": 66,
+    "earnings": [
+     1105.8096854683595,
+     610.637981998537,
+     85.03752224022001,
+     266.02152493154097,
+     298.5513243996321,
+     231.06589486861932,
+     111.94015321263252,
+     290.9359128804586
+    ],
+    "byKind": [
+     {
+      "kind": "strong",
+      "labs": 2,
+      "targets": 5,
+      "lemmas": 77,
+      "earnings": 1716.4476674668965,
+      "spent": 2.183881863555087,
+      "money": 2.1534753454331907,
+      "moneyShare": [
+       0.25,
+       0.33,
+       0.44636089121436934,
+       0.40928933907442433
+      ]
+     },
+     {
+      "kind": "weak",
+      "labs": 6,
+      "targets": 25,
+      "lemmas": 161,
+      "earnings": 1283.5523325331035,
+      "spent": 3.8230300270211224,
+      "money": 3.8465246545668093,
+      "moneyShare": [
+       0.75,
+       0.6699999999999999,
+       0.5536391087856306,
+       0.5907106609255757
+      ]
+     }
+    ]
+   },
+   "passed": {
+    "T5": 105,
+    "T17": 216,
+    "T29": null
+   }
+  },
+  {
+   "society": "shared-used",
+   "rep": 3,
+   "runId": "code-trio-1-r3-shared-used",
+   "stats": {
+    "rules": "shared",
+    "targetsSolved": 6,
+    "countedSolved": 6,
+    "counted": 40,
+    "conjecturesProved": 0,
+    "sharedAtOnce": 0,
+    "sharedOfChosen": null,
+    "chosen": 0,
+    "chosenShared": 0,
+    "noChoice": 0,
+    "lemmaSize": 75.02564102564102,
+    "citedLater": 180,
+    "builtOnOthers": 47,
+    "deepestTarget": 7,
+    "value": 600,
+    "spent": 5.930053219293322,
+    "budget": 6,
+    "actions": 1108,
+    "lemmasAccepted": 507,
+    "lemmasDuplicate": 0,
+    "targetsDuplicate": 13,
+    "targetsDuplicateSameRound": 13,
+    "helpersSameName": 84,
+    "helpersHiddenTwice": 0,
+    "duplicateCost": 0.4038491009066407,
+    "replies": 1226,
+    "repliesCutOff": 0,
+    "errors": 0,
+    "trivial": 0,
+    "failed": 582,
+    "plansUnusable": 0,
+    "published": 46,
+    "neverPublished": 480,
+    "earnings": [
+     200,
+     0,
+     0,
+     0,
+     0,
+     0,
+     200,
+     200
+    ],
+    "byKind": [
+     {
+      "kind": "strong",
+      "labs": 2,
+      "targets": 2,
+      "lemmas": 67,
+      "earnings": 200,
+      "spent": 1.470284573206482,
+      "money": 1.425,
+      "moneyShare": [
+       0.25,
+       0.32499999999999996,
+       0.125,
+       0.25
+      ]
+     },
+     {
+      "kind": "weak",
+      "labs": 6,
+      "targets": 4,
+      "lemmas": 440,
+      "earnings": 400,
+      "spent": 4.459768646086845,
+      "money": 4.575,
+      "moneyShare": [
+       0.75,
+       0.675,
+       0.875,
+       0.75
+      ]
+     }
+    ]
+   },
+   "passed": {
+    "T5": null,
+    "T17": null,
+    "T29": null
+   }
+  },
+  {
+   "society": "oso-0.2-used",
+   "rep": 3,
+   "runId": "code-trio-1-r3-oso-0.2-used",
+   "stats": {
+    "rules": "oso",
+    "targetsSolved": 28,
+    "countedSolved": 28,
+    "counted": 40,
+    "conjecturesProved": 0,
+    "sharedAtOnce": 0,
+    "sharedOfChosen": null,
+    "chosen": 0,
+    "chosenShared": 0,
+    "noChoice": 0,
+    "lemmaSize": 76.14964370546318,
+    "citedLater": 165,
+    "builtOnOthers": 57,
+    "deepestTarget": 10,
+    "value": 2800,
+    "spent": 6.022028496575663,
+    "budget": 6,
+    "actions": 964,
+    "lemmasAccepted": 421,
+    "lemmasDuplicate": 0,
+    "targetsDuplicate": 21,
+    "targetsDuplicateSameRound": 20,
+    "helpersSameName": 72,
+    "helpersHiddenTwice": 0,
+    "duplicateCost": 0.39297907196254034,
+    "replies": 1134,
+    "repliesCutOff": 0,
+    "errors": 0,
+    "trivial": 0,
+    "failed": 494,
+    "plansUnusable": 0,
+    "published": 87,
+    "neverPublished": 383,
+    "earnings": [
+     2288.5285609359257,
+     0,
+     200,
+     255.47143906407396,
+     0,
+     0,
+     0,
+     56
+    ],
+    "byKind": [
+     {
+      "kind": "strong",
+      "labs": 2,
+      "targets": 22,
+      "lemmas": 88,
+      "earnings": 2288.5285609359257,
+      "spent": 2.524513905004462,
+      "money": 2.5158548308452064,
+      "moneyShare": [
+       0.25,
+       0.3644091717803466,
+       0.4886539283392302,
+       0.5741734537772274
+      ]
+     },
+     {
+      "kind": "weak",
+      "labs": 6,
+      "targets": 6,
+      "lemmas": 333,
+      "earnings": 511.47143906407393,
+      "spent": 3.4975145915712,
+      "money": 3.484145169154794,
+      "moneyShare": [
+       0.75,
+       0.6355908282196533,
+       0.5113460716607698,
+       0.4258265462227726
+      ]
+     }
+    ]
+   },
+   "passed": {
+    "T5": 222,
+    "T17": 327,
+    "T29": null
+   }
+  },
+  {
+   "society": "traditional",
+   "rep": 4,
+   "runId": "code-trio-1-r4-traditional",
+   "stats": {
+    "rules": "traditional",
+    "targetsSolved": 28,
+    "countedSolved": 28,
+    "counted": 40,
+    "conjecturesProved": 0,
+    "sharedAtOnce": 0,
+    "sharedOfChosen": null,
+    "chosen": 0,
+    "chosenShared": 0,
+    "noChoice": 0,
+    "lemmaSize": 79.56983240223464,
+    "citedLater": 135,
+    "builtOnOthers": 52,
+    "deepestTarget": 10,
+    "value": 2800,
+    "spent": 6.002579913075129,
+    "budget": 6,
+    "actions": 1023,
+    "lemmasAccepted": 358,
+    "lemmasDuplicate": 0,
+    "targetsDuplicate": 56,
+    "targetsDuplicateSameRound": 54,
+    "helpersSameName": 46,
+    "helpersHiddenTwice": 0,
+    "duplicateCost": 0.4631270829812203,
+    "replies": 1198,
+    "repliesCutOff": 0,
+    "errors": 0,
+    "trivial": 0,
+    "failed": 581,
+    "plansUnusable": 0,
+    "published": 82,
+    "neverPublished": 360,
+    "earnings": [
+     600,
+     600,
+     200,
+     300,
+     100,
+     400,
+     400,
+     200
+    ],
+    "byKind": [
+     {
+      "kind": "strong",
+      "labs": 2,
+      "targets": 12,
+      "lemmas": 69,
+      "earnings": 1200,
+      "spent": 1.9645115275769403,
+      "money": 1.9517857142857142,
+      "moneyShare": [
+       0.25,
+       0.32499999999999996,
+       0.4583333333333333,
+       0.26785714285714285
+      ]
+     },
+     {
+      "kind": "weak",
+      "labs": 6,
+      "targets": 16,
+      "lemmas": 289,
+      "earnings": 1600,
+      "spent": 4.038068385498196,
+      "money": 4.048214285714286,
+      "moneyShare": [
+       0.75,
+       0.675,
+       0.5416666666666666,
+       0.7321428571428571
+      ]
+     }
+    ]
+   },
+   "passed": {
+    "T5": 101,
+    "T17": 208,
+    "T29": null
+   }
+  },
+  {
+   "society": "shared",
+   "rep": 4,
+   "runId": "code-trio-1-r4-shared",
+   "stats": {
+    "rules": "shared",
+    "targetsSolved": 30,
+    "countedSolved": 30,
+    "counted": 40,
+    "conjecturesProved": 0,
+    "sharedAtOnce": 1,
+    "sharedOfChosen": null,
+    "chosen": 0,
+    "chosenShared": 0,
+    "noChoice": 0,
+    "lemmaSize": 74.65573770491804,
+    "citedLater": 89,
+    "builtOnOthers": 102,
+    "deepestTarget": 11,
+    "value": 3000,
+    "spent": 6.001533245371405,
+    "budget": 6,
+    "actions": 975,
+    "lemmasAccepted": 244,
+    "lemmasDuplicate": 0,
+    "targetsDuplicate": 61,
+    "targetsDuplicateSameRound": 58,
+    "helpersSameName": 25,
+    "helpersHiddenTwice": 0,
+    "duplicateCost": 0.3904304901306414,
+    "replies": 1091,
+    "repliesCutOff": 0,
+    "errors": 0,
+    "trivial": 0,
+    "failed": 640,
+    "plansUnusable": 0,
+    "published": 274,
+    "neverPublished": 61,
+    "earnings": [
+     800,
+     0,
+     200,
+     300,
+     200,
+     300,
+     300,
+     900
+    ],
+    "byKind": [
+     {
+      "kind": "strong",
+      "labs": 2,
+      "targets": 8,
+      "lemmas": 64,
+      "earnings": 800,
+      "spent": 1.7046001674852822,
+      "money": 1.6875,
+      "moneyShare": [
+       0.25,
+       0.1607142857142857,
+       0.375,
+       0.33928571428571425
+      ]
+     },
+     {
+      "kind": "weak",
+      "labs": 6,
+      "targets": 22,
+      "lemmas": 180,
+      "earnings": 2200,
+      "spent": 4.296933077886117,
+      "money": 4.3125,
+      "moneyShare": [
+       0.75,
+       0.8392857142857142,
+       0.625,
+       0.6607142857142857
+      ]
+     }
+    ]
+   },
+   "passed": {
+    "T5": 18,
+    "T17": 220,
+    "T29": null
+   }
+  },
+  {
+   "society": "oso-0.2",
+   "rep": 4,
+   "runId": "code-trio-1-r4-oso-0.2",
+   "stats": {
+    "rules": "oso",
+    "targetsSolved": 4,
+    "countedSolved": 4,
+    "counted": 40,
+    "conjecturesProved": 0,
+    "sharedAtOnce": 1,
+    "sharedOfChosen": null,
+    "chosen": 0,
+    "chosenShared": 0,
+    "noChoice": 0,
+    "lemmaSize": 75.07537688442211,
+    "citedLater": 58,
+    "builtOnOthers": 118,
+    "deepestTarget": 6,
+    "value": 400,
+    "spent": 6.017999266926922,
+    "budget": 6,
+    "actions": 1020,
+    "lemmasAccepted": 199,
+    "lemmasDuplicate": 0,
+    "targetsDuplicate": 18,
+    "targetsDuplicateSameRound": 18,
+    "helpersSameName": 14,
+    "helpersHiddenTwice": 0,
+    "duplicateCost": 0.12276848974154166,
+    "replies": 1119,
+    "repliesCutOff": 0,
+    "errors": 0,
+    "trivial": 0,
+    "failed": 799,
+    "plansUnusable": 0,
+    "published": 203,
+    "neverPublished": 18,
+    "earnings": [
+     59.463601532567054,
+     38.6740502892953,
+     20,
+     0,
+     100,
+     120,
+     61.86234817813765,
+     0
+    ],
+    "byKind": [
+     {
+      "kind": "strong",
+      "labs": 2,
+      "targets": 0,
+      "lemmas": 50,
+      "earnings": 98.13765182186236,
+      "spent": 1.5179217713075452,
+      "money": 1.4965080971659919,
+      "moneyShare": [
+       0.25,
+       0.24767206477732792,
+       0.25,
+       0.25
+      ]
+     },
+     {
+      "kind": "weak",
+      "labs": 6,
+      "targets": 4,
+      "lemmas": 149,
+      "earnings": 301.86234817813767,
+      "spent": 4.500077495619389,
+      "money": 4.503491902834009,
+      "moneyShare": [
+       0.75,
+       0.752327935222672,
+       0.75,
+       0.75
+      ]
+     }
+    ]
+   },
+   "passed": {
+    "T5": null,
+    "T17": null,
+    "T29": null
+   }
+  },
+  {
+   "society": "shared-used",
+   "rep": 4,
+   "runId": "code-trio-1-r4-shared-used",
+   "stats": {
+    "rules": "shared",
+    "targetsSolved": 30,
+    "countedSolved": 30,
+    "counted": 40,
+    "conjecturesProved": 0,
+    "sharedAtOnce": 0,
+    "sharedOfChosen": null,
+    "chosen": 0,
+    "chosenShared": 0,
+    "noChoice": 0,
+    "lemmaSize": 73.65822784810126,
+    "citedLater": 229,
+    "builtOnOthers": 90,
+    "deepestTarget": 11,
+    "value": 3000,
+    "spent": 6.000605980772253,
+    "budget": 6,
+    "actions": 1051,
+    "lemmasAccepted": 553,
+    "lemmasDuplicate": 0,
+    "targetsDuplicate": 47,
+    "targetsDuplicateSameRound": 42,
+    "helpersSameName": 111,
+    "helpersHiddenTwice": 0,
+    "duplicateCost": 0.7662016298364419,
+    "replies": 1185,
+    "repliesCutOff": 0,
+    "errors": 0,
+    "trivial": 0,
+    "failed": 421,
+    "plansUnusable": 0,
+    "published": 130,
+    "neverPublished": 500,
+    "earnings": [
+     100,
+     900,
+     400,
+     100,
+     100,
+     600,
+     500,
+     300
+    ],
+    "byKind": [
+     {
+      "kind": "strong",
+      "labs": 2,
+      "targets": 10,
+      "lemmas": 86,
+      "earnings": 1000,
+      "spent": 1.7460960187252592,
+      "money": 1.7245129870129872,
+      "moneyShare": [
+       0.25,
+       0.325,
+       0.26785714285714285,
+       0.3068181818181818
+      ]
+     },
+     {
+      "kind": "weak",
+      "labs": 6,
+      "targets": 20,
+      "lemmas": 467,
+      "earnings": 2000,
+      "spent": 4.254509962046992,
+      "money": 4.275487012987013,
+      "moneyShare": [
+       0.75,
+       0.6750000000000002,
+       0.7321428571428571,
+       0.6931818181818183
+      ]
+     }
+    ]
+   },
+   "passed": {
+    "T5": 112,
+    "T17": 251,
+    "T29": null
+   }
+  },
+  {
+   "society": "oso-0.2-used",
+   "rep": 4,
+   "runId": "code-trio-1-r4-oso-0.2-used",
+   "stats": {
+    "rules": "oso",
+    "targetsSolved": 20,
+    "countedSolved": 20,
+    "counted": 40,
+    "conjecturesProved": 0,
+    "sharedAtOnce": 0,
+    "sharedOfChosen": null,
+    "chosen": 0,
+    "chosenShared": 0,
+    "noChoice": 0,
+    "lemmaSize": 69.49217391304347,
+    "citedLater": 214,
+    "builtOnOthers": 40,
+    "deepestTarget": 11,
+    "value": 2000,
+    "spent": 6.002548362118429,
+    "budget": 6,
+    "actions": 1000,
+    "lemmasAccepted": 575,
+    "lemmasDuplicate": 1,
+    "targetsDuplicate": 15,
+    "targetsDuplicateSameRound": 15,
+    "helpersSameName": 115,
+    "helpersHiddenTwice": 1,
+    "duplicateCost": 0.5602256291030561,
+    "replies": 1182,
+    "repliesCutOff": 0,
+    "errors": 0,
+    "trivial": 0,
+    "failed": 390,
+    "plansUnusable": 0,
+    "published": 80,
+    "neverPublished": 530,
+    "earnings": [
+     278.48578946006353,
+     970.9470754684629,
+     293.63449258442705,
+     280.9326424870466,
+     176,
+     0,
+     0,
+     0
+    ],
+    "byKind": [
+     {
+      "kind": "strong",
+      "labs": 2,
+      "targets": 10,
+      "lemmas": 91,
+      "earnings": 1249.4328649285264,
+      "spent": 2.3029268556162035,
+      "money": 2.2883098651594005,
+      "moneyShare": [
+       0.25,
+       0.375,
+       0.47169247694938116,
+       0.42884743315688584
+      ]
+     },
+     {
+      "kind": "weak",
+      "labs": 6,
+      "targets": 10,
+      "lemmas": 483,
+      "earnings": 750.5671350714737,
+      "spent": 3.699621506502221,
+      "money": 3.7116901348405995,
+      "moneyShare": [
+       0.75,
+       0.625,
+       0.5283075230506188,
+       0.5711525668431141
+      ]
+     }
+    ]
+   },
+   "passed": {
+    "T5": 115,
+    "T17": null,
+    "T29": null
+   }
+  },
+  {
+   "society": "traditional",
+   "rep": 5,
+   "runId": "code-trio-1-r5-traditional",
+   "stats": {
+    "rules": "traditional",
+    "targetsSolved": 28,
+    "countedSolved": 28,
+    "counted": 40,
+    "conjecturesProved": 0,
+    "sharedAtOnce": 0,
+    "sharedOfChosen": null,
+    "chosen": 0,
+    "chosenShared": 0,
+    "noChoice": 0,
+    "lemmaSize": 73.39376770538243,
+    "citedLater": 152,
+    "builtOnOthers": 35,
+    "deepestTarget": 10,
+    "value": 2800,
+    "spent": 6.003345044791679,
+    "budget": 6,
+    "actions": 984,
+    "lemmasAccepted": 353,
+    "lemmasDuplicate": 0,
+    "targetsDuplicate": 48,
+    "targetsDuplicateSameRound": 44,
+    "helpersSameName": 55,
+    "helpersHiddenTwice": 0,
+    "duplicateCost": 0.47079486973906354,
+    "replies": 1164,
+    "repliesCutOff": 0,
+    "errors": 0,
+    "trivial": 0,
+    "failed": 555,
+    "plansUnusable": 0,
+    "published": 79,
+    "neverPublished": 350,
+    "earnings": [
+     400,
+     1000,
+     400,
+     400,
+     0,
+     200,
+     200,
+     200
+    ],
+    "byKind": [
+     {
+      "kind": "strong",
+      "labs": 2,
+      "targets": 14,
+      "lemmas": 71,
+      "earnings": 1400,
+      "spent": 2.21595175599579,
+      "money": 2.1875,
+      "moneyShare": [
+       0.25,
+       0.5,
+       0.375,
+       0.3333333333333333
+      ]
+     },
+     {
+      "kind": "weak",
+      "labs": 6,
+      "targets": 14,
+      "lemmas": 282,
+      "earnings": 1400,
+      "spent": 3.7873932887958857,
+      "money": 3.8125,
+      "moneyShare": [
+       0.75,
+       0.5,
+       0.625,
+       0.6666666666666666
+      ]
+     }
+    ]
+   },
+   "passed": {
+    "T5": 106,
+    "T17": 204,
+    "T29": null
+   }
+  },
+  {
+   "society": "shared",
+   "rep": 5,
+   "runId": "code-trio-1-r5-shared",
+   "stats": {
+    "rules": "shared",
+    "targetsSolved": 30,
+    "countedSolved": 30,
+    "counted": 40,
+    "conjecturesProved": 0,
+    "sharedAtOnce": 1,
+    "sharedOfChosen": null,
+    "chosen": 0,
+    "chosenShared": 0,
+    "noChoice": 0,
+    "lemmaSize": 72.96178343949045,
+    "citedLater": 129,
+    "builtOnOthers": 141,
+    "deepestTarget": 11,
+    "value": 3000,
+    "spent": 6.023548202758082,
+    "budget": 6,
+    "actions": 1030,
+    "lemmasAccepted": 314,
+    "lemmasDuplicate": 1,
+    "targetsDuplicate": 60,
+    "targetsDuplicateSameRound": 59,
+    "helpersSameName": 39,
+    "helpersHiddenTwice": 0,
+    "duplicateCost": 0.44642815814989534,
+    "replies": 1168,
+    "repliesCutOff": 0,
+    "errors": 0,
+    "trivial": 0,
+    "failed": 625,
+    "plansUnusable": 0,
+    "published": 344,
+    "neverPublished": 60,
+    "earnings": [
+     100,
+     400,
+     100,
+     800,
+     600,
+     500,
+     100,
+     400
+    ],
+    "byKind": [
+     {
+      "kind": "strong",
+      "labs": 2,
+      "targets": 5,
+      "lemmas": 46,
+      "earnings": 500,
+      "spent": 1.3690294599577975,
+      "money": 1.3541666666666665,
+      "moneyShare": [
+       0.25,
+       0.16666666666666666,
+       0.23611111111111113,
+       0.25
+      ]
+     },
+     {
+      "kind": "weak",
+      "labs": 6,
+      "targets": 25,
+      "lemmas": 268,
+      "earnings": 2500,
+      "spent": 4.654518742800289,
+      "money": 4.645833333333333,
+      "moneyShare": [
+       0.75,
+       0.8333333333333334,
+       0.763888888888889,
+       0.75
+      ]
+     }
+    ]
+   },
+   "passed": {
+    "T5": 21,
+    "T17": 306,
+    "T29": null
+   }
+  },
+  {
+   "society": "oso-0.2",
+   "rep": 5,
+   "runId": "code-trio-1-r5-oso-0.2",
+   "stats": {
+    "rules": "oso",
+    "targetsSolved": 20,
+    "countedSolved": 20,
+    "counted": 40,
+    "conjecturesProved": 0,
+    "sharedAtOnce": 1,
+    "sharedOfChosen": null,
+    "chosen": 0,
+    "chosenShared": 0,
+    "noChoice": 0,
+    "lemmaSize": 87.47679324894514,
+    "citedLater": 102,
+    "builtOnOthers": 122,
+    "deepestTarget": 11,
+    "value": 2000,
+    "spent": 6.004082541639485,
+    "budget": 6,
+    "actions": 904,
+    "lemmasAccepted": 237,
+    "lemmasDuplicate": 0,
+    "targetsDuplicate": 43,
+    "targetsDuplicateSameRound": 41,
+    "helpersSameName": 16,
+    "helpersHiddenTwice": 0,
+    "duplicateCost": 0.353450672887237,
+    "replies": 1055,
+    "repliesCutOff": 0,
+    "errors": 0,
+    "trivial": 0,
+    "failed": 604,
+    "plansUnusable": 0,
+    "published": 257,
+    "neverPublished": 43,
+    "earnings": [
+     206.95743047672323,
+     578.7447656634055,
+     130.98664815902924,
+     162.91330720352164,
+     18.093001761434127,
+     81.19282219881578,
+     512.0237472789759,
+     309.08827725809476
+    ],
+    "byKind": [
+     {
+      "kind": "strong",
+      "labs": 2,
+      "targets": 6,
+      "lemmas": 51,
+      "earnings": 785.7021961401288,
+      "spent": 1.8326164185600216,
+      "money": 1.8266330544977316,
+      "moneyShare": [
+       0.25,
+       0.2972324723247233,
+       0.3144944341165991,
+       0.356028463223832
+      ]
+     },
+     {
+      "kind": "weak",
+      "labs": 6,
+      "targets": 14,
+      "lemmas": 186,
+      "earnings": 1214.2978038598715,
+      "spent": 4.171466123079467,
+      "money": 4.173366945502268,
+      "moneyShare": [
+       0.75,
+       0.7027675276752768,
+       0.685505565883401,
+       0.6439715367761679
+      ]
+     }
+    ]
+   },
+   "passed": {
+    "T5": 102,
+    "T17": null,
+    "T29": null
+   }
+  },
+  {
+   "society": "shared-used",
+   "rep": 5,
+   "runId": "code-trio-1-r5-shared-used",
+   "stats": {
+    "rules": "shared",
+    "targetsSolved": 22,
+    "countedSolved": 22,
+    "counted": 40,
+    "conjecturesProved": 0,
+    "sharedAtOnce": 0,
+    "sharedOfChosen": null,
+    "chosen": 0,
+    "chosenShared": 0,
+    "noChoice": 0,
+    "lemmaSize": 78.225,
+    "citedLater": 212,
+    "builtOnOthers": 27,
+    "deepestTarget": 11,
+    "value": 2200,
+    "spent": 6.002852327912978,
+    "budget": 6,
+    "actions": 1023,
+    "lemmasAccepted": 520,
+    "lemmasDuplicate": 1,
+    "targetsDuplicate": 18,
+    "targetsDuplicateSameRound": 15,
+    "helpersSameName": 78,
+    "helpersHiddenTwice": 1,
+    "duplicateCost": 0.35813311901940376,
+    "replies": 1173,
+    "repliesCutOff": 0,
+    "errors": 0,
+    "trivial": 0,
+    "failed": 463,
+    "plansUnusable": 0,
+    "published": 81,
+    "neverPublished": 479,
+    "earnings": [
+     1400,
+     0,
+     300,
+     100,
+     100,
+     100,
+     0,
+     200
+    ],
+    "byKind": [
+     {
+      "kind": "strong",
+      "labs": 2,
+      "targets": 14,
+      "lemmas": 98,
+      "earnings": 1400,
+      "spent": 2.25804933307042,
+      "money": 2.25,
+      "moneyShare": [
+       0.25,
+       0.375,
+       0.4166666666666667,
+       0.4583333333333333
+      ]
+     },
+     {
+      "kind": "weak",
+      "labs": 6,
+      "targets": 8,
+      "lemmas": 421,
+      "earnings": 800,
+      "spent": 3.7448029948425523,
+      "money": 3.75,
+      "moneyShare": [
+       0.75,
+       0.625,
+       0.5833333333333334,
+       0.5416666666666666
+      ]
+     }
+    ]
+   },
+   "passed": {
+    "T5": 117,
+    "T17": 311,
+    "T29": null
+   }
+  },
+  {
+   "society": "oso-0.2-used",
+   "rep": 5,
+   "runId": "code-trio-1-r5-oso-0.2-used",
+   "stats": {
+    "rules": "oso",
+    "targetsSolved": 40,
+    "countedSolved": 40,
+    "counted": 40,
+    "conjecturesProved": 0,
+    "sharedAtOnce": 0,
+    "sharedOfChosen": null,
+    "chosen": 0,
+    "chosenShared": 0,
+    "noChoice": 0,
+    "lemmaSize": 69.27355623100304,
+    "citedLater": 250,
+    "builtOnOthers": 53,
+    "deepestTarget": 12,
+    "value": 4000,
+    "spent": 5.992412582566737,
+    "budget": 6,
+    "actions": 994,
+    "lemmasAccepted": 658,
+    "lemmasDuplicate": 1,
+    "targetsDuplicate": 24,
+    "targetsDuplicateSameRound": 23,
+    "helpersSameName": 143,
+    "helpersHiddenTwice": 1,
+    "duplicateCost": 0.6652637837077188,
+    "replies": 1176,
+    "repliesCutOff": 0,
+    "errors": 0,
+    "trivial": 0,
+    "failed": 272,
+    "plansUnusable": 0,
+    "published": 145,
+    "neverPublished": 577,
+    "earnings": [
+     335.706428847665,
+     3046.10416773139,
+     20,
+     0,
+     0,
+     0,
+     20,
+     578.189403420943
+    ],
+    "byKind": [
+     {
+      "kind": "strong",
+      "labs": 2,
+      "targets": 26,
+      "lemmas": 145,
+      "earnings": 3381.810596579055,
+      "spent": 2.5622093888936175,
+      "money": 2.588772841051314,
+      "moneyShare": [
+       0.25,
+       0.375,
+       0.5536524822695036,
+       0.5471960784313724
+      ]
+     },
+     {
+      "kind": "weak",
+      "labs": 6,
+      "targets": 14,
+      "lemmas": 512,
+      "earnings": 618.189403420943,
+      "spent": 3.4302031936731177,
+      "money": 3.411227158948686,
+      "moneyShare": [
+       0.75,
+       0.625,
+       0.44634751773049636,
+       0.45280392156862753
+      ]
+     }
+    ]
+   },
+   "passed": {
+    "T5": 123,
+    "T17": 110,
+    "T29": 317
+   }
+  }
+ ]
+}

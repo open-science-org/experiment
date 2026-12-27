@@ -1129,6 +1129,79 @@ The same script on the sql set (T6, T15, T21, T31) predicts much the same order 
 - **What each outcome means, fixed in advance:** if one weak lab also finishes the set, the set is too easy to compare structures on at this money. If the strong group matches the strong lab alone, the earlier groups lost because of their weak labs. If the strong group still falls short, the group itself, or money following earnings inside it, costs targets.
 - **Money:** arm A about $30 (5 × $6), cap $35. Arm B about $63 (10 × $6, plus labs that spend more than the strong lab alone), cap $70.
 
+### Results (run 2026-12-24 to 26, written up 2026-12-26)
+
+[Run page](../results/community/code-trio-1/summary.md). 25 runs counted, all on one code version (commit `f0353673`, recorded as changed in every run; the set's files are the same in all 25). The payouts balance in all 25 (`node scripts/audit-runs.ts code-trio-1`: 25 balance, 0 do not; spent beyond budgets $0.75 of $150.00, 0.5%, the last turn a lab may finish). Spend of the counted runs: **$158.02** at the reference price ($150.12 for the labs' turns, $7.90 for the library lookups the harness pays). With the runs cut by the usage limit and run again, $259.26 in all (see how it was run, below). The late arm, one lab alone, is reported below.
+
+| | Traditional | Sharing only | OSO α 0.2 | Public when used, α 1 | OSO α 0.2, public when used |
+| --- | --- | --- | --- | --- | --- |
+| public-when · α (m 0, m_bit 0, f 0.5 in all) | when a target is proved · 1 | at once · 1 | at once · 0.2 | when used in a solved target · 1 | when used in a solved target · 0.2 |
+| **Share of the 3 parsers passed** (parsers passed of 3, runs 1 to 5) | **73%** (55 to 92); 2, 3, 2, 2, 2 | **47%** (10 to 84); 2, 0, 1, 2, 2 | **47%** (10 to 84); 2, 2, 2, 0, 1 | **53%** (16 to 90); 2, 2, 0, 2, 2 | **67%** (37 to 96); 2, 2, 2, 1, 3 |
+| **Targets solved of 40** (runs 1 to 5) | **30.0** (25.7 to 34.3); 30, 36, 28, 28, 28 | **23.2** (7.5 to 38.9); 35, 4, 17, 30, 30 | **22.4** (8.6 to 36.2); 28, 30, 30, 4, 20 | **24.2** (10.6 to 37.8); 33, 30, 6, 30, 22 | **30.8** (21.6 to 40.0); 33, 33, 28, 20, 40 |
+| Runs past T5 parse_formula, of 5 | 5 | 4 | 4 | 4 | 5 |
+| Runs past T17 parse_pattern, of 5 | 5 | 3 | 3 | 4 | 4 |
+| Runs past T29 parse_template, of 5 | 1 | 0 | 0 | 0 | 1 |
+| Strong labs' share of all earnings (runs) | 45%; 40, 61, 32, 43, 50 | 25%; 40, 25, 18, 27, 17 | 43%; 48, 46, 57, 25, 39 | 49%; 73, 43, 33, 33, 64 | 80%; 88, 83, 82, 62, 85 |
+| Results made public (mean a run) | 84.6 | 381.0 | 260.2 | 94.8 | 103.4 |
+
+Means with 95% ranges (Student t, df 4), from the run page; the targets match the saved runs one by one. Results made public is `published` in each run's saved stats. How often a public helper was used in solved targets was not counted.
+
+**The comparisons fixed in advance** (difference of means with its 95% range, by the repo's method, `diffRange` in `src/lean/societies.ts`, as on the run page's [figure](../results/community/code-trio-1/figures/effects.svg)):
+
+| Comparison | Share of the 3 parsers passed (points) | Targets solved of 40 | Smallest gap 5 runs could see: share, targets |
+| --- | --- | --- | --- |
+| 1. Flow-back: OSO α 0.2 public when used minus public when used α 1 | +13 (−34 to +61) | +6.6 (−9.8 to +23.0) | 48 points, 16.6 |
+| 2. When public, α 0.2: OSO α 0.2 public when used minus OSO α 0.2 | +20 (−27 to +67) | +8.4 (−8.2 to +25.0) | 48 points, 16.7 |
+| 3. When public, α 1: sharing only minus traditional | −27 (−68 to +15) | −6.8 (−23.1 to +9.5) | 42 points, 16.4 |
+| 4. Check, expected near 0: public when used α 1 minus traditional | −20 (−61 to +21) | −5.8 (−20.1 to +8.5) | 42 points, 14.4 |
+
+**The smallest gap this run could have seen.** For targets, from `node scripts/runs-needed.ts --run code-trio-1 --a <setup> --b <setup> --gap 5`: with the spread seen (a standard deviation of 8.1 to 9.4 targets between runs of a setup, pooled over the two setups compared), 5 runs per setup see a gap of 14 to 17 targets of 40 four times in five. A gap of 5 targets would need 43 to 57 runs per setup. The script reads only numbers in a run's saved stats, and the share of parsers passed is not one, so for the share the same formula (its `smallestGap`) was applied to the shares: a gap of 42 to 48 points, more than one of the three parsers a run. A gap of one parser (33 points) would need 9 to 12 runs per setup. Every difference above is smaller than the gap this run could see.
+
+- **No planned comparison shows a difference.** Every range includes 0, on both measures. With this spread, 5 runs per setup could only have seen a gap of more than one parser, or of 14 to 17 targets, and no gap was that large. So this run shows neither that flow-back helps nor that it hurts, and neither that the publishing rule matters nor that it does not.
+- **Which way the means went, not shown:** traditional had the highest share of parsers passed (73%) and the steadiest targets (28 to 36 in every run). OSO α 0.2 public when used had the highest mean of targets (30.8) and the one run that solved all 40. Sharing at once was below traditional on both measures, as in 4an it was not ahead of it.
+- **The simulation's prediction was wrong in its levels.** It put sharing at once near 99% of the parsers passed and traditional and public when used near 54%. The runs gave 47% for sharing at once, the lowest, and 73% for traditional. See the [scorecard](scorecard.md).
+- **Three parsers gave about two readings a run, not three.** T29 parse_template was passed in only 2 of the 25 runs, both late (rounds 311 and 317), so most runs read 2 of 3 (17 runs) and the measure moved with T5 and T17. 3 runs passed none, 3 passed one, and 2 passed all three.
+- **The parsers fell just after new money came.** Of the 22 passes of T5, 15 came in rounds 101 to 123, just after the second release; 5 came in rounds 14 to 21. Of the 19 passes of T17, 15 came within 32 rounds after the third or fourth release. Labs spent each release early in its epoch, so money, not rounds, set when a parser could be passed.
+- **Flow-back kept the earnings with the strong labs, as in 4an:** 80% under OSO α 0.2 public when used against 49% under public when used α 1, and 43% under OSO α 0.2 against 25% under sharing only. Public when used kept the public library small (about 95 to 105 results made public a run, against 260 to 381 with sharing at once).
+
+**The runs that collapsed.** Three runs solved 6 or fewer targets: sharing only, repeat 2 (4 targets); OSO α 0.2, repeat 4 (4); public when used α 1, repeat 3 (6). Each passed none of the three parsers: they solved the four starters (and, in the third, two more) and nothing that rests on a parser. Money following earnings does not explain them on its own:
+
+- Every lab gets the same first release ($0.1875), and in rounds 1 to 100 the two strong labs took 32, 42 and 43 turns in these runs, against 22 to 51 in the runs that passed T5. They had the money and did not build the formula parser with it.
+- Having earned little, the strong labs then got about the equal share of later money: $1.06 to $1.14 of releases 2 to 4 together, against $0.91 to $2.40 in the other runs. Runs where the strong labs got less still passed T5 (sharing only, repeats 3 and 5: $0.91 and $0.98).
+- In two of them the rule did hold the strong labs back for a while: in sharing only, repeat 2, one strong lab got $0.09 at round 101; in public when used α 1, repeat 3, both strong labs got $0.09 each at round 201 while one weak lab got $0.84, which it spent on 192 failed tries at T19 (a target above the pattern parser).
+- What the labs did instead: in sharing only, repeat 2, the weak labs tried target T5 itself 384 times; in OSO α 0.2, repeat 4, the strong labs never tried T5, and the labs tried T9, a target above the formula parser that needs the parser first, 740 times (711 by weak labs), with no success.
+
+**Why one run spent $7.14.** Sharing only, repeat 3, spent $6.00 on the labs' turns, the same as every run, plus $1.14 for the library lookups that the harness pays (each prompt lists every result a lab can cite, and the harness pays for those tokens: `lookup` in `src/lean/community.ts`). The driver's spend count adds both. Lookups cost $0.14 to $0.49 in the other runs. This run had the largest library of the sharing-at-once runs, 629 results all public at once, against 325 to 462, and it ran to round 373, so its prompts were the longest. The labs' own money was not exceeded.
+
+**How it was run, and where that departs from the plan.** Times are Pacific.
+
+- **Repeats 1 and 2 took four tries over several windows.** The plan had them in one window (10 runs at once). The first try started at 13:55 on Dec 24; the usage limit cut all 10 at 15:50. The second try (from 16:00) was cut again at 19:03, except the two OSO α 0.2 runs (public at once), which finished and are counted. The third try (from 21:02) was stopped by mistake at 21:09, 7.5 minutes in, when a test of the driver's next script stopped the real runs ($1.72 spent); the 8 runs started again at 21:11. Two of them (repeat 2, public when used α 1 and OSO α 0.2 public when used) were cut by the limit at rounds 241 and 235, and were run again from 03:53 on Dec 25.
+- **Repeats 3, 4 and 5 each ran alone, in a window of its own** (Dec 25 07:15 to 10:28; Dec 25 23:51 to Dec 26 02:24; Dec 26 13:15 to 16:30), not 3 and 4 together as planned. No counted run was cut.
+- **Cut runs not counted, as the plan says.** Each cut or stopped run was run again from the start, and the cut one kept apart: 28 run folders (20 cut by the usage limit, 8 stopped by mistake), in `lean/runs/runs-cut` on the run's computer (not in git). They cost $101.24.
+- **Money.** The plan said about $160 with a hard cap of $175. The counted runs cost $158.02, as planned; with the runs run again the total was $259.26. The driver's cap was raised to $245 on Dec 24 and to $265 on Dec 25 to pay for the runs run again.
+
+### Results of the late arm: one lab alone (run 2026-12-26, written up 2026-12-26)
+
+[Run page](../results/community/code-trio-single-1/summary.md) (run `code-trio-single-1`, the arm of the addendum of 2026-12-25). 5 runs at once, Dec 26 16:49 to 19:06 (Pacific), none cut by the usage limit. The payouts balance in all 5 (`node scripts/audit-runs.ts code-trio-single-1`: 5 balance, 0 do not). The setup: one strong lab alone (effort high, 2 repairs) with all $6; never shared · α 1 · m 0 · m_bit 0 · f 0.5 in 4 epochs; 3,200 rounds.
+
+- **Share of the 3 parsers passed: 100% in all 5 runs. Targets solved: 40 of 40 in all 5.** The 95% range is a single point (100% to 100%, and 40 to 40) because every run gave the same value, at the top of the scale, so there is no spread to make a range from. It does not mean the true mean is known exactly.
+- **Money:** it spent $1.46, $1.72, $1.86, $1.36 and $1.53 on its turns (131, 148, 155, 125 and 130 actions), $1.59 a run, about a quarter of the $6 it was given; $7.92 on turns and $8.02 with the library lookups, for all 5. A run ends when every target is solved. In 2 runs that came before the second release of money (round 801); in the other 3 the lab used up the first $1.50, waited for round 801, and finished within 20 rounds of it.
+- **The parsers:** it passed T5 by its 20th to 27th action, T17 by its 57th to 71st and T29 by its 106th to 123rd, all within the first $1.50. The groups above had the same $1.50 in their first release and passed few parsers with it.
+
+**The gap to each group setup** (one lab alone minus the setup; difference of means with its 95% range, by `diffRange`, runs not paired; the groups ran Dec 24 to 26, so the two are not side by side):
+
+| Group setup (public-when · α; m 0, m_bit 0, f 0.5) | Share of the 3 parsers passed (points) | Targets solved of 40 |
+| --- | --- | --- |
+| Traditional (when a target is proved · 1) | +27 (+8 to +45) | +10.0 (+5.7 to +14.3) |
+| Sharing only (at once · 1) | +53 (+16 to +90) | +16.8 (+1.1 to +32.5) |
+| OSO α 0.2 (at once · 0.2) | +53 (+16 to +90) | +17.6 (+3.8 to +31.4) |
+| Public when used (when used in a solved target · 1) | +47 (+10 to +84) | +15.8 (+2.2 to +29.4) |
+| OSO α 0.2, public when used (when used in a solved target · 0.2) | +33 (+4 to +63) | +9.2 (0.0 to +18.4) |
+
+- **The reading:** one strong lab alone solved the whole set for about a quarter of the money, and every group fell short of it. Each range is clear of 0 except OSO α 0.2 public when used on targets, whose range starts at 0.0. With the lab's runs all the same, each range here comes from the group's spread alone.
+- **What this does not separate:** the lab alone is strong, while each group is 2 strong and 6 weak labs with money following earnings. So it does not show whether the groups fell short because they were groups or because most of their labs were weak. The two arms of the addendum of 2026-12-26 (one weak lab alone, `code-trio-single-weak-1`, and groups of 8 strong labs, `code-trio-strong-1`) separate this; they are running.
+- **What it may say about the set:** a set that one lab finishes for $1.59 is easy at this money. If a weak lab alone also finishes it, the set is too easy to compare structures on (the addendum of 2026-12-26 fixes that reading in advance).
+
 ## 4ar. Coding, db set: one lab alone against four labs with the same money, design fixed in advance (6 to 20 runs per setup, planned 2026-12-25)
 
 **Why.** The [roadmap](roadmap.md#what-is-measured) measures collective intelligence as what a group gets beyond one lab alone with the same total money. No comparison since the November pilot has included that lab. This run does, and it is the first written to meet the five conditions of [stage 1](roadmap.md#stage-1-a-test-that-can-tell-designs-apart). It was proposed in [issue #189](https://github.com/open-science-org/experiment/issues/189).
