@@ -43,6 +43,9 @@ One word for each idea, used everywhere in this repository.
 
 - [Equations](equations.md): every rule as a formula, on one page.
 - [Model versions](model-versions.md): what changed in each version of the model; every result records the version it ran on.
+- [Roadmap](roadmap.md): the goal, the question, the stages toward them, and what the work in hand serves.
+- [The map](map.md): every planned comparison, grouped by the rule that was varied, with the conditions it was tested under and what has never been tested.
+- [Scorecard](scorecard.md): what was predicted before each run, by the simulation or by a first look, beside what the run showed.
 - [The design](design.md): the question, the rules compared, validity, plans, and what is [not yet measured](design.md#not-yet-measured).
 - [The code at a glance](codebase.md): one diagram of the three parts (simulation, AI models on our Lean problems, harness check) and what they share.
 - [Code guide](simulator.md): where the model lives in the code, configuration, plugins and tests.

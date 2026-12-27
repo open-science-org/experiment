@@ -1,0 +1,13 @@
+{
+ "design": "2026-12-25, approved by the user on 2026-12-24 (about $30 at the reference price). A late arm of code-trio-1, added after its design was fixed (docs/ai-agent-results.md, section 4aq, addendum). Set: trio (40 targets). Setup: single (one lab alone with all $6 = 8 × $0.75; never shared, α 1, m 0, m_bit 0, f 0.5 in 4 epochs; 3,200 rounds, one action a round, so money is its only limit). The lab is the first of code-trio-1's labs (strong: effort high, 2 repairs). Labs may not stop, every target pays 100. 5 runs. Measure fixed in advance: the share of the 3 bottlenecks (T5, T17, T29) a run gets past (0, 1/3, 2/3 or 1), then targets solved of 40; each with the mean and its 95% range (Student t, df 4); no p-values. The comparison with the code-trio-1 setups is made across the two runs, as a difference of means with its 95% range, and reported as a late arm.",
+ "bottlenecks": [
+  "T5",
+  "T17",
+  "T29"
+ ],
+ "effects": {
+  "measure": "bottlenecksPassed",
+  "name": "share of the 3 bottlenecks passed",
+  "contrasts": []
+ }
+}

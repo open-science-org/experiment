@@ -343,7 +343,7 @@
     <div class="pane" style="margin-bottom:12px"><h2 style="margin:0 0 6px;font-size:20px">How should people and agents share work and credit to get the most for the money? Every result so far.</h2>
       <p class="muted" id="h-aim" style="margin:0"></p></div>
     <div class="home-grid">
-      <div class="pane static-only"><h3 style="margin:0 0 8px;font-size:15px">Running now</h3><p>Runs in progress stream on <a href="https://www.oso.network/live.html">the live page</a>, where you can also propose an experiment or pledge to fund one.</p></div>
+      <div class="pane static-only"><h3 style="margin:0 0 8px;font-size:15px">Running now</h3><p>Runs in progress stream on <a href="https://www.oso.network/live.html">the live page</a>, where you can also propose an experiment or pledge to fund one. Who has earned points, and the points open now, are on <a href="https://www.oso.network/#points">the leaderboard</a>.</p></div>
       <div class="pane app-only"><h3 style="margin:0 0 8px;font-size:15px">Running now</h3><div id="h-running"><p class="muted">Loading…</p></div><div id="h-pilot"></div>
         <h3 style="margin:16px 0 8px;font-size:15px">Money</h3><div id="h-money"><p class="muted">Loading…</p></div></div>
       <div class="pane app-only"><h3 style="margin:0 0 8px;font-size:15px">Milestones <a href="#/roadmap" style="font-size:13px;font-weight:400">roadmap →</a></h3><div id="h-ms"><p class="muted">Loading…</p></div></div>
@@ -2158,6 +2158,8 @@ async function drawHome() {
     $('h-ms').innerHTML = r.milestones.map((m) => { const st = /^((?:first runs )?done(?: [\d-]+)?|planned|running)[:\s]*(.*)$/i.exec(m.status || 'planned'), chip = st ? st[1] : m.status, more = st ? st[2] : ''; return `<div class="ms"><span class="id">${esc(m.id)}</span><span>${esc(m.title)}</span><span class="chip ${cls(m.status)}">${esc(chip)}</span>${more ? `<span class="q">${esc(more)}</span>` : ''}${m.question ? `<span class="q">${esc(m.question)}</span>` : ''}</div>`; }).join('') || '<p class="muted">No roadmap found.</p>';
   }).catch((e) => { $('h-ms').textContent = e.message; });
   api('/api/doc?path=docs/findings.md').then((d) => { $('h-findings').innerHTML = d.html; }).catch((e) => { $('h-findings').textContent = e.message; });
+  // The public copy has no running panel and no money panel (both app-only), and no data saved for them.
+  if (STATIC) return;
   drawHomeRunning();
   api('/api/costs').then((c) => {
     const cut = new Date().setHours(0, 0, 0, 0), before = c.series.filter(([t]) => t < cut).at(-1)?.[1] ?? 0;

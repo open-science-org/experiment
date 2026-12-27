@@ -13,11 +13,13 @@ import { RESULTS_DIR } from '../paths.ts';
 import { domainFor } from '../domain.ts';
 import { experimentName } from './names.ts';
 
-export interface Society { /** A dash pattern for its line, so the grey baselines stay apart. */ dash?: string; /** What labs are told to aim for ('prove': no rewards mentioned or shown). */ aim?: 'prove'; /** Earnings not shown to the labs (the rules still are). */ hidden?: boolean; /** Money follows earnings in this setup (the share f released by recent earnings); unset: the run's setting. */ follow?: number; /** Planner rules: no strategy advice and no failure reports for the planner. */ plain?: boolean; /** Labs choose what to publish, with the knowledge reward by proof size (roadmap M3). */ choose?: boolean; /** Public when used: a helper goes public when a solved target uses it (publishing 'used'). */ used?: boolean; /** The track record shown: next to each public result, the solved targets and failed tries that called it. */ record?: boolean; /** The board shown: next to each open target, which other labs worked on it lately. */ board?: boolean; /** With `choose`: 'off' pays no reward for publishing, so keeping a result costs nothing. */ knowledge?: 'off' | 'flat-mint'; name: string; /** The setup in OSO settings: when others see a result, α, who decides the work. */ rules: Rules; alpha?: number; /** One lab with everyone's budget. */ single?: boolean; colour: string; slot: 1 | 2 | 3 }
+export interface Society { /** A dash pattern for its line, so the grey baselines stay apart. */ dash?: string; /** What labs are told to aim for ('prove': no rewards mentioned or shown). */ aim?: 'prove'; /** Earnings not shown to the labs (the rules still are). */ hidden?: boolean; /** Money follows earnings in this setup (the share f released by recent earnings); unset: the run's setting. */ follow?: number; /** Planner rules: no strategy advice and no failure reports for the planner. */ plain?: boolean; /** Labs choose what to publish, with the knowledge reward by proof size (roadmap M3). */ choose?: boolean; /** Public when used: a helper goes public when a solved target uses it (publishing 'used'). */ used?: boolean; /** The track record shown: next to each public result, the solved targets and failed tries that called it. */ record?: boolean; /** The board shown: next to each open target, which other labs worked on it lately. */ board?: boolean; /** With `choose`: 'off' pays no reward for publishing, so keeping a result costs nothing. */ knowledge?: 'off' | 'flat-mint'; name: string; /** The setup in OSO settings: when others see a result, α, who decides the work. */ rules: Rules; alpha?: number; /** One lab with everyone's budget. */ single?: boolean; /** With `single`: that lab has only half of everyone's money (a positive control). */ half?: boolean; colour: string; slot: 1 | 2 | 3 }
 
 /** OSO is orange, traditional blue; the baselines are greys. */
 export const SOCIETIES: Record<string, Society> = {
   single: { name: 'Single agent', rules: 'independent', single: true, colour: '#5f5e5a', slot: 3 },
+  // The positive control (code-db-alone-1, 2026-12-25): the same one lab with half of everyone's money.
+  'single-half': { name: 'Single agent, half the money', rules: 'independent', single: true, half: true, colour: '#5f5e5a', slot: 3, dash: '6 4' },
   independent: { name: 'Independent labs', rules: 'independent', colour: '#8a8984', slot: 3, dash: '2 4' },
   shared: { name: 'Shared library', rules: 'shared', colour: '#b3b1aa', slot: 3 },
   // The planner as first built: its prompt also has strategy advice and a report of what failed last round.
@@ -66,7 +68,7 @@ export function osoParams(o: CommunityOptions) {
   const when = o.publishing === 'used' ? 'public when used in a solved target' : o.publishing === 'choose' ? 'labs choose when to publish' : o.rules === 'traditional' ? 'public when a target is proved' : o.rules === 'independent' ? 'never shared' : 'public at once';
   const parts = [when, `α ${o.rules === 'oso' ? o.alpha : 1}`, `m ${mintOf(o)}`, `m_bit ${o.knowledge === 'proof-size' ? 'by proof size' : 0}`, `f ${o.follow ?? 0}`, ...(o.follow !== undefined ? [o.epoch ? `money in ${o.epoch} epochs` : 'money released each round'] : [])];
   if (o.rules === 'planner') parts.push(o.plainPlanner ? 'lab 1 plans, the others prove; same information as the labs' : 'lab 1 plans, the others prove; lab 1 also gets strategy advice and reports of what failed');
-  if (o.agents.length === 1) parts.push('one lab, all the money');
+  if (o.agents.length === 1) parts.push(o.halfMoney ? 'one lab, half the money' : 'one lab, all the money');
   if (o.aim === 'prove') parts.push('told to prove targets; no rewards mentioned or shown');
   if (o.earningsShown === false) parts.push('earnings not shown');
   if (o.record) parts.push('record shown');
@@ -87,7 +89,7 @@ export function osoLabel(name: string, o: CommunityOptions) {
   return `${name.replace(/, α [\d.]+$/, '')} (${parts.join(', ')})`;
 }
 
-/** A society's options from the common ones: the same total money in every society. */
+/** A society's options from the common ones: the same total money in every society, except a `half` one, which has half of it. */
 export function societyOptions(key: string, base: CommunityOptions): CommunityOptions {
   const s = SOCIETIES[key];
   if (!s) throw new Error(`unknown society ${key}; known: ${Object.keys(SOCIETIES).join(', ')}`);
@@ -95,7 +97,7 @@ export function societyOptions(key: string, base: CommunityOptions): CommunityOp
   if (!s.single) return o;
   const one = <T>(xs?: T[]) => (xs ? xs.slice(0, 1) : undefined);
   // One action per round: the single agent gets as many rounds as all the labs' actions, so money is the only limit.
-  return { ...o, agents: base.agents.slice(0, 1), budget: base.budget * base.agents.length, rounds: base.rounds * base.agents.length, personas: one(base.personas), personaNames: one(base.personaNames), repairsByLab: one(base.repairsByLab), effortByLab: one(base.effortByLab), reuseByLab: one(base.reuseByLab), ...(base.labKinds ? { labKinds: one(base.labKinds) } : {}) };
+  return { ...o, agents: base.agents.slice(0, 1), budget: (base.budget * base.agents.length) / (s.half ? 2 : 1), ...(s.half ? { halfMoney: true } : {}), rounds: base.rounds * base.agents.length, personas: one(base.personas), personaNames: one(base.personaNames), repairsByLab: one(base.repairsByLab), effortByLab: one(base.effortByLab), reuseByLab: one(base.reuseByLab), ...(base.labKinds ? { labKinds: one(base.labKinds) } : {}) };
 }
 
 export interface SocietyRun { key: string; rep: number; runId: string; result: CommunityResult }
@@ -201,6 +203,9 @@ export function writeSocieties(id: string, runs: SocietyRun[], k: number, note =
   const counted = countedOf(runs[0].result);
   const priced = runs.every((r) => charged(r.result)) ? 'as charged' : 'at list prices';
   const local = runs.some((r) => r.result.opts.agents.some((m) => m.startsWith('local:')));
+  // A control with half the money: the total is then not the same in every setup, and the text says so.
+  const half = runs.find((r) => r.result.opts.halfMoney);
+  const halfText = half ? `${SOCIETIES[half.key].name} has $${f2(half.result.opts.budget)}` : '';
 
   // Every setup named with its OSO parameters in brackets, traditional and the shared library as well as OSO:
   // "Shared library (public at once · α 1 · m 0 · m_bit 0 · f 0.5 · money in 4 epochs)".
@@ -217,7 +222,7 @@ export function writeSocieties(id: string, runs: SocietyRun[], k: number, note =
   const yMax = Math.max(1, counted.length);
   writeFileSync(join(dir, 'figures', 'progress.svg'), lineChart({
     title: 'Verified targets for the money',
-    subtitle: `Same agents, Lean checker and money ($${f2(total)} ${local ? 'priced' : priced}) in every setup; bold: mean of ${reps} run${reps > 1 ? 's' : ''}${reps > 1 ? '; faint: each run' : ''}.`,
+    subtitle: `Same agents, Lean checker and money ($${f2(total)} ${local ? 'priced' : priced}) in every setup${half ? ` (but ${halfText})` : ''}; bold: mean of ${reps} run${reps > 1 ? 's' : ''}${reps > 1 ? '; faint: each run' : ''}.`,
     xLabel: 'Dollars spent so far', yLabel: 'Targets verified by Lean',
     series, x: [0, total], y: [0, yMax], xTicks: [0, total / 4, total / 2, (3 * total) / 4, total],
     yTicks: Array.from({ length: yMax + 1 }, (_, n) => n).filter((n) => yMax <= 8 || n % 2 === 0),
@@ -313,9 +318,9 @@ export function writeSocieties(id: string, runs: SocietyRun[], k: number, note =
     id, kind: 'race', date: new Date().toISOString().slice(0, 10), title: experimentName(id) === id ? `Societies compared: targets proved for the money (${id})` : experimentName(id),
     ranAt: new Date(Math.min(Date.now(), ...runs.flatMap((r) => r.result.actions.map((a) => a.t)).filter(Boolean))).toISOString(),
     design: {
-      question: moneyMeasure ? 'For the same agents and checker, how much money does each way of organizing the labs spend to reach the same number of targets?' : 'For the same agents, checker and money, does a community prove more targets when value flows back (OSO) than when results are only shared, or kept private until a target is proved?',
+      question: half ? 'With the same total money, how many targets does each way of organizing the labs solve, and does one lab with half the money solve fewer?' : moneyMeasure ? 'For the same agents and checker, how much money does each way of organizing the labs spend to reach the same number of targets?' : 'For the same agents, checker and money, does a community prove more targets when value flows back (OSO) than when results are only shared, or kept private until a target is proved?',
       compare: keys.map(full).join('; '),
-      fixed: `the same ${o.agents.length} agents (the single agent: the first, with all the money), $${f2(total)} in all, Lean checks every proof`,
+      fixed: `the same ${o.agents.length} agents (the single agent: the first, with all the money), $${f2(total)} in all${half ? ` in every setup but one (${halfText})` : ''}, Lean checks every proof`,
       measure: chooseAnswer ? 'the share of lemmas published at once (of those with a PUBLISH line), α 0.2 against α 1; targets proved beside it' : `${moneyMeasure ? `median money, all labs together, to reach ${K} of the ${nTargets} targets; ${K} is the highest count that more than half the runs of every setup reached; a run that never got there counts as not reached` : `targets proved by the end of a run, of ${nTargets}; money to reach ${k} targets is shown beside it`}`,
       better: moneyMeasure ? 'lower' : 'higher', runs: `${reps} run${reps > 1 ? 's' : ''} per setup, not paired`,
     },
@@ -323,6 +328,7 @@ export function writeSocieties(id: string, runs: SocietyRun[], k: number, note =
     table: rows.map((r) => r.row),
     caveats: [
       o.mayStop === false ? 'Labs could not stop early: each worked until its money or the rounds ran out, so setups are compared at the same money spent.' : 'Labs could stop early by passing, so setups are compared at the same money offered; money spent is shown beside each.',
+      ...(half ? [`The exception, by design: ${halfText}, as a control.`] : []),
       ...(() => { const gaps = LEAN_REWARDS.gaps(o); return gaps.length ? [`Rewards differ from the current simulation model: ${gaps.join('; ')}.`] : []; })(),
       ...(local ? ['Models on this machine cost nothing; dollars price their tokens as a cheap open model would be served. A test of the setup, not a cost result.'] : []),
       moneyMeasure ? 'Money to a count is all labs together, to the end of the round that reached it. Medians have ranges of at least 95% from the sorted runs; differences of medians have 95% ranges from resampling the runs; runs are not paired. Other table values are mean ± standard deviation.' : 'Table values are mean ± standard deviation over runs. Above: means with 95% ranges (Student t), and differences between setups with their 95% ranges; runs are not paired.',
@@ -338,7 +344,7 @@ export function writeSocieties(id: string, runs: SocietyRun[], k: number, note =
 ${contrasts.length ? `\n![The comparisons fixed in advance](figures/effects.svg)\n` : ''}
 ![Verified targets for the money](figures/progress.svg)
 
-- **Societies:** single agent (one lab, everyone's money); independent labs (nothing shared, a target counts when any lab proves it); shared library (everything public at once, no value flows back); planner (lab 1 assigns work to the others each round, results shared, nothing flows back); traditional (private until a target is proved); OSO (public at once, value flows back to what a result used; α is the share an author keeps).
+- **Societies:** single agent (one lab, everyone's money);${half ? " single agent, half the money (one lab, half of everyone's money);" : ''} independent labs (nothing shared, a target counts when any lab proves it); shared library (everything public at once, no value flows back); planner (lab 1 assigns work to the others each round, results shared, nothing flows back); traditional (private until a target is proved); OSO (public at once, value flows back to what a result used; α is the share an author keeps).
 - **Agents:** ${kindLines(o).length ? `labs of different strength. ${kindLines(o).join('; ')}` : `${o.agents.map((m) => `\`${m}\``).join(', ')}`}; up to ${o.rounds} rounds; ${kindLines(o).length ? 'repairs per action as each kind says' : `up to ${o.repairs} repairs on Lean's errors per action`}.
 ${neckText}${kindTable ? `\n## By kind of lab\n\nMeans a run, all labs of the kind together. Targets: first proofs. Money: what the kind's labs were given${o.follow !== undefined ? '; its share of each release shows whether money moves to a kind' : ' (fixed budgets)'}.\n\n${kindTable}\n` : ''}
 Transcripts are not in this repository.`);

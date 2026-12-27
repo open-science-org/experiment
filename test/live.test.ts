@@ -192,3 +192,21 @@ test('a run a usage limit stopped that cannot be carried on (money follows earni
     assert.equal(snap.paused, null);
   } finally { clean(); }
 });
+
+test('a run in batches carries the planned total of the whole experiment, and none without --planned-runs', () => {
+  clean();
+  try {
+    assert.equal(cli(id, '--rounds', '1', '--live', 'no').status, 0);
+    assert.equal('plannedRuns' in liveSnapshot(id), false, 'a plan without the option behaves as before');
+    assert.equal(cli(id, '--rounds', '1', '--live', 'no', '--planned-runs', '45').status, 0);
+    assert.equal(readPlan(id)?.plannedRuns, 45);
+    const snap = liveSnapshot(id);
+    assert.equal(snap.plannedRuns, 45);
+    const live = mkdtempSync(join(tmpdir(), 'oso-live-branch-'));
+    try {
+      mkdirSync(join(live, 'experiments'));
+      writeFileSync(join(live, 'experiments', 'a.json'), JSON.stringify(snap));
+      assert.equal(writeIndex(live)[0].plannedRuns, 45);
+    } finally { rmSync(live, { recursive: true, force: true }); }
+  } finally { clean(); }
+});

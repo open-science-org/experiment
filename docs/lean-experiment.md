@@ -93,6 +93,7 @@ Mint and knowledge reward flow back by α, like a bounty. Any setup is one point
 | **Plain planner** | at once | 1 | 0 | 0 | 0 | lab 1 assigns the work and proves nothing; same information as the labs |
 | **Independent labs** | never | 1 | 0 | 0 | 0 | |
 | **Single agent** | never | 1 | 0 | 0 | 0 | one lab with all the money |
+| **Single agent, half the money** | never | 1 | 0 | 0 | 0 | one lab with half of all the money; a control |
 | **Labs choose, α 1, 0.8 or 0.2** | the lab chooses | as named | 0 | by proof size | 0 | |
 | **Labs choose, reward off, α 1 or 0.2** | the lab chooses | as named | 0 | 0 | 0 | |
 

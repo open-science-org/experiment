@@ -1,0 +1,24 @@
+{
+ "design": "2026-12-25, proposed in issue #189 (step 1: $25.20 at the reference price; steps 1 and 2 at most $84, hard cap $90). Design fixed in advance (docs/ai-agent-results.md, section 4ar). Set: db (a small SQL database, 16 targets). Setups: one lab alone (single), four labs sharing nothing (independent), four labs with a shared library (shared, public at once, α 1), and as a control one lab alone with half the money (single-half); m 0, m_bit 0, fixed budgets (f 0), knowledge reward off. Claude Haiku labs through Claude Code, effort medium, 2 repairs, library lookup on, budgets shown in turns, labs may not stop, 300 rounds. $1.20 a run at the reference price ($0.30 a lab for four labs), $0.60 for the control. Measure fixed in advance: targets solved of 16 by the end of a run. Planned comparisons, as differences of means with 95% ranges: shared minus single (the collective gain); single minus single-half (the control, expected clearly above 0; if its range includes 0 the other comparisons are not read); shared minus independent (what sharing adds). Gap the run is meant to see: 3 targets. Step 1: 6 runs per setup (24 runs). Then the standard deviation of targets solved, pooled over the single and shared runs, sets the runs per setup: 15.7 × (spread ÷ 3)², rounded up, plus 1. Step 2: further repeats up to that number, at most 20 per setup; if more than 20 would be needed, the run stops after step 1 and reports the smallest gap it could have seen. A run cut by the usage limit is run again from the start and the cut run is not counted; payout audits must balance.",
+ "effects": {
+  "measure": "targetsSolved",
+  "name": "targets solved",
+  "contrasts": [
+   {
+    "label": "Collective gain (shared library minus one lab alone)",
+    "a": "shared",
+    "b": "single"
+   },
+   {
+    "label": "Control, expected above 0 (one lab alone minus one lab with half)",
+    "a": "single",
+    "b": "single-half"
+   },
+   {
+    "label": "What sharing adds (shared library minus four labs apart)",
+    "a": "shared",
+    "b": "independent"
+   }
+  ]
+ }
+}

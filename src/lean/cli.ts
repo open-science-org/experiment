@@ -22,6 +22,7 @@
 //     --societies choose-off-1,choose-off-0.8,choose-off-0.2: the same with the knowledge reward off (these setups set it; --knowledge does not change a choose setup)
 //     --societies shared-used,oso-0.2-used: public when used (a helper is public once a solved target of its author rests
 //                                 on it; every lab sees every lab's failed tries), α 1 and α 0.2 (2026-12-18)
+//     --societies single,single-half: one lab alone with everyone's money, and the same lab with half of it (a control)
 //     --societies oso-0.2-record: OSO α 0.2 with the track record shown (next to each public result, how many solved
 //                                 targets and failed tries called it); rewards unchanged (2026-12-20)
 //     --societies oso-0.2-used-board: OSO α 0.2, public when used, with the board shown (next to each open target,
@@ -48,6 +49,11 @@
 //     --only A5,...               post only these targets (the set's others are not shown to the labs)
 //     --continue ID               carry each run on from run ID's same setup and repeat (same options, more --rounds);
 //                                 on the Live page it stays part of the experiment it carries on
+//     --at-limit wait|stop (stop) what a run does when the Claude or Codex login's usage limit refuses a call. stop: the run
+//                                 stops (stopped.json), to be carried on with --continue, which cannot carry a --follow run.
+//                                 wait: the run sleeps until the limit resets (or tries every 5 minutes if the message gives
+//                                 no time) and sends the same call again, so no turn or money is lost, --follow runs too;
+//                                 after 6 hours of waiting it stops as with stop. The waits are kept in result.json (limitWaits)
 //     --live yes|no (yes)         stream the run to the Live page on oso.network (the `live` branch) every minute and
 //                                 at the end; off for --stub, in tests, and with no git remote (src/lean/live.ts)
 //     --small-steps yes|no (no)   ask labs for one small lemma a turn
@@ -176,6 +182,7 @@ if (cmd === 'community') {
     conjectures: (cfg.conjectures as string[] | undefined) ?? (value('conjectures', '') ? value('conjectures', '').split(',') : []),
     conjectureBounty: Number(pick('conjectureBounty', '1')),
     mayStop: pick('may-stop', 'yes') !== 'no',
+    ...(pick('at-limit', 'stop') === 'wait' ? { atLimit: 'wait' as const } : {}),
     ...(pick('small-steps', 'no') === 'yes' ? { smallSteps: true } : {}),
     ...(pick('targets-in-system', 'no') === 'yes' ? { targetsInSystem: true } : {}),
     ...(Number(pick('show-failures', '0')) > 0 ? { showFailures: Number(pick('show-failures', '0')) } : {}),
@@ -203,7 +210,7 @@ if (cmd === 'community') {
   const societies = pick('societies', '').split(',').filter(Boolean);
   if (societies.length) rules.splice(0, rules.length, ...(societies as never[]));
   // Stop a bad run before it spends: an unknown flag (a typo runs with the default), or a setting out of range.
-  const KNOWN = ['labs', 'strong', 'weak', 'live', 'budget-turns', 'lookup', 'notebook', 'notebook-tokens', 'codex-price', 'stuck-note', 'max-size', 'domain', 'problems', 'config', 'agents', 'budget', 'rounds', 'repairs', 'knowledge', 'pricing', 'providers', 'follow', 'epoch', 'effort', 'conjectures', 'conjectureBounty', 'may-stop', 'counted', 'only', 'rules', 'societies', 'dry-run', 'stub', 'run', 'repeats', 'from-rep', 'k', 'parallel', 'max-tokens', 'think', 'design', 'small-steps', 'targets-in-system', 'show-failures', 'continue', 'free-search-tokens', 'library-search', 'related', 'retry-duplicates', 'free-coordination'];
+  const KNOWN = ['labs', 'strong', 'weak', 'live', 'budget-turns', 'lookup', 'notebook', 'notebook-tokens', 'codex-price', 'stuck-note', 'max-size', 'domain', 'problems', 'config', 'agents', 'budget', 'rounds', 'repairs', 'knowledge', 'pricing', 'providers', 'follow', 'epoch', 'effort', 'conjectures', 'conjectureBounty', 'may-stop', 'at-limit', 'counted', 'only', 'rules', 'societies', 'dry-run', 'stub', 'run', 'repeats', 'from-rep', 'k', 'parallel', 'max-tokens', 'think', 'design', 'planned-runs', 'small-steps', 'targets-in-system', 'show-failures', 'continue', 'free-search-tokens', 'library-search', 'related', 'retry-duplicates', 'free-coordination'];
   const unknown = args.filter((a) => a.startsWith('--') && !KNOWN.includes(a.slice(2)));
   const { checkOptions } = await import('./community.ts');
   const { societyOptions } = await import('./societies.ts');
@@ -213,6 +220,7 @@ if (cmd === 'community') {
     ...(pick('domain', 'lean') === 'lean' ? [leanBuildMissing()].filter((x): x is string => x !== null) : []),
     ...(['yes', 'no'].includes(pick('live', 'yes')) ? [] : [`live must be yes or no (got ${pick('live', 'yes')})`]),
     ...(['yes', 'no'].includes(pick('may-stop', 'yes')) ? [] : [`may-stop must be yes or no (got ${pick('may-stop', 'yes')})`]),
+    ...(['wait', 'stop'].includes(pick('at-limit', 'stop')) ? [] : [`at-limit must be wait or stop (got ${pick('at-limit', 'stop')})`]),
     ...(['yes', 'no'].includes(pick('small-steps', 'no')) ? [] : [`small-steps must be yes or no (got ${pick('small-steps', 'no')})`]),
     ...(['yes', 'no'].includes(pick('targets-in-system', 'no')) ? [] : [`targets-in-system must be yes or no (got ${pick('targets-in-system', 'no')})`]),
     ...(Number.isInteger(Number(pick('library-search', '60'))) && Number(pick('library-search', '60')) >= 0 ? [] : [`library-search must be a whole number (got ${pick('library-search', '60')})`]),
@@ -233,7 +241,9 @@ if (cmd === 'community') {
     if (model.startsWith('codex:') && !Object.hasOwn(CODEX_PRICES, model.slice(6)) && !(codexGiven?.length === 3 && codexGiven.every((x) => Number.isFinite(x) && x >= 0))) bad.push(`No list price for ${model}: add --codex-price input,cached,output (dollars per million tokens). Listed: ${Object.keys(CODEX_PRICES).join(', ')}`);
   }
   if (bad.length) { console.error(`Not started:\n- ${bad.join('\n- ')}`); process.exit(1); }
-  console.log(`${rules.length} communities × ${agents.length} labs × $${base.budget} = $${(rules.length * agents.length * base.budget).toFixed(2)} at most; up to ${base.rounds} rounds.`);
+  // The half-money control has less than the others, so the total is summed over the setups, not multiplied out.
+  const halves = societies.filter((r) => societyOptions(r, { ...base, rules: 'oso' }).halfMoney).length;
+  console.log(`${rules.length} communities × ${agents.length} labs × $${base.budget}${halves ? `, less half of ${halves} (the half-money control)` : ''} = $${((rules.length - halves / 2) * agents.length * base.budget).toFixed(2)} at most; up to ${base.rounds} rounds.`);
   for (const line of kindLines(base)) console.log(`  ${line}`);
   if (flag('dry-run')) process.exit(0);
   // Models on this machine (`local:<ollama model>`) need no key and cost nothing; see LOCAL_PRICE.
@@ -294,7 +304,7 @@ if (cmd === 'community') {
     const { experimentOf, startLiveStream } = await import('./live.ts');
     const continues = pick('continue', '');
     mkdirSync(join(LEAN_DIR, 'runs'), { recursive: true });
-    writeFileSync(join(LEAN_DIR, 'runs', `${id}.plan.json`), JSON.stringify({ id, societies, repeats, k, startedAt: Date.now(), ...(cfg.effects ? { effects: cfg.effects } : {}), ...(cfg.bottlenecks ? { bottlenecks: cfg.bottlenecks } : {}),
+    writeFileSync(join(LEAN_DIR, 'runs', `${id}.plan.json`), JSON.stringify({ id, societies, repeats, k, startedAt: Date.now(), ...(Number(pick('planned-runs', '')) > 0 ? { plannedRuns: Number(pick('planned-runs', '')) } : {}), ...(cfg.effects ? { effects: cfg.effects } : {}), ...(cfg.bottlenecks ? { bottlenecks: cfg.bottlenecks } : {}),
       ...(continues ? { continues, partOf: experimentOf(continues) } : {}) }) + '\n');
     // The Live page: on unless --live no; off for pipeline tests and in the test suite unless asked for.
     if (pick('live', stub || process.env.NODE_TEST_CONTEXT ? 'no' : 'yes') === 'yes') startLiveStream(id);

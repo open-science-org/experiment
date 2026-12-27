@@ -6,6 +6,9 @@
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { build } from 'esbuild';
+import { pointsFile } from './points.ts';
+import { load } from './research.ts';
+import { board, library } from './shared.ts';
 
 const VIEWER = process.env.VIEWER ?? 'http://127.0.0.1:8791', OUT = 'site';
 // The same key as staticKey in src/viewer/index.html.
@@ -30,6 +33,8 @@ const count = <T>(x: T) => { n++; return x; };
 // Pages that read the whole picture.
 for (const p of ['/api/overview', '/api/history', '/api/model', '/api/settings', '/api/presets', '/api/pilot/runs']) count(await saveGet(p));
 save('/api/roadmap', { milestones: [], aim: '' }); // private: the notes are never published
+// Everyone's points and the points open now, for the leaderboard on www.oso.network (scripts/points.ts).
+save('/api/points', pointsFile(load(), library(), board()));
 
 // Simulations: every experiment's rows and each row's scenario, every space with each setting, and each result
 // card's charts. Replays are not saved: the page runs the simulation in the browser (site/sim.js) at any seed.

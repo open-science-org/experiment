@@ -7,8 +7,15 @@
 //
 //   node scripts/sim-bottlenecks.ts [--seeds 300] [--eta 0.6] [--gap 0.1] [--sets trio:T5,T17,T29 sql40:T6,T15,T21,T31]
 //
-// Needs each set's private reference on this computer (code/<set>/reference.py); the graph is written to a
-// temporary folder only, never into the repository.
+//   node scripts/sim-bottlenecks.ts --alone [--seeds 4000] [--eta 0.6] [--money 1] [--sets db]
+//
+// --alone: one lab against a group with the same total money, on targets solved (no bottlenecks named). Identical labs,
+// equal fixed budgets: one lab with all the money; four labs that share nothing (four runs of one lab with a quarter
+// each; a target counts when any of them solves it); four labs with everything public at once; one lab with half the
+// money. Money in all: --money times one pass of the graph (the expected attempts to prove each result once).
+//
+// Needs each set's reference on this computer (code/<set>/reference.py; private for most sets, public for db); the graph
+// is written to a temporary folder only, never into the repository.
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -19,9 +26,12 @@ import { t975 } from '../src/report/student.ts';
 
 const args = process.argv.slice(2);
 const opt = (k: string, d: string) => (args.includes(`--${k}`) ? args[args.indexOf(`--${k}`) + 1] : d);
-const seeds = Number(opt('seeds', '300')), eta = Number(opt('eta', '0.6')), gap = Number(opt('gap', '0.1'));
-const sets = (args.includes('--sets') ? args.slice(args.indexOf('--sets') + 1).filter((a) => !a.startsWith('--')) : ['trio:T5,T17,T29', 'sql40:T6,T15,T21,T31'])
-  .map((s) => { const [set, gates] = s.split(':'); return { set, gates: gates.split(',') }; });
+const alone = args.includes('--alone');
+const seeds = Number(opt('seeds', alone ? '4000' : '300')), eta = Number(opt('eta', '0.6')), gap = Number(opt('gap', '0.1'));
+const money = Number(opt('money', '1'));
+if (!(money > 0)) throw new Error('--money must be above 0');
+const sets = (args.includes('--sets') ? args.slice(args.indexOf('--sets') + 1).filter((a) => !a.startsWith('--')) : alone ? ['db'] : ['trio:T5,T17,T29', 'sql40:T6,T15,T21,T31'])
+  .map((s) => { const [set, gates] = s.split(':'); return { set, gates: gates ? gates.split(',') : [] }; });
 
 const SETUPS = [
   { label: 'Traditional', rules: { alpha: 1, visibility: { kind: 'finished-only' } } },
@@ -47,8 +57,41 @@ function worldOf(set: string): string {
   return file;
 }
 
+/** --alone: targets solved by one lab, by four apart, by four sharing and by one lab with half the money. */
+function againstOne(set: string): string[] {
+  const path = worldOf(set);
+  const plain = loadScenario('nt3-tree').agents.archetypes.plain;
+  const patch = { 'world.path': path, 'world.areas': 1, 'success.eta': eta, 'agents.archetypes.plain': plain, 'agents.mix.plain': 1 };
+  const probe = traceRun(loadScenario('nt3-tree', patch), 1).world;
+  const pass = Math.round(probe.p.reduce((a, p) => a + 1 / p, 0)), X = Math.round(money * pass);
+  const scenario = (labs: number, money: number) => loadScenario('nt3-tree', patch, { 'agents.mix.plain': labs, 'budget.X': money, 'budget.maxPerRound': null, 'budget.allocation': { kind: 'equal' }, rules: { alpha: 1, visibility: { kind: 'immediate' } } });
+  const solved = (labs: number, money: number, seed: number) => {
+    const { world, events } = traceRun(scenario(labs, money), seed);
+    return events.flatMap((e) => (e.k === 'attempt' && e.ok && world.isTarget[e.x] ? [e.x] : []));
+  };
+  const each = Array.from({ length: seeds }, (_, i) => i + 1);
+  const one = each.map((s) => new Set(solved(1, X, s)).size);
+  const halved = each.map((s) => new Set(solved(1, X / 2, s)).size);
+  // Four labs apart: four lone runs with seeds of their own.
+  const apart = each.map((s) => new Set([0, 1, 2, 3].flatMap((k) => solved(1, X / 4, seeds + 4 * s + k))).size);
+  const shared = each.map((s) => new Set(solved(4, X, s)).size);
+  // Runs of different setups are not paired.
+  const minus = (a: number[], b: number[]) => {
+    const d = mean(a) - mean(b), h = t975(seeds - 1) * Math.sqrt((sd(a) ** 2 + sd(b) ** 2) / seeds);
+    const n = (x: number) => x.toFixed(1).replace(/^-(?=0\.0$)/, '').replace('-', '−');
+    return `${Number(d.toFixed(1)) > 0 ? '+' : ''}${n(d)} (${n(d - h)} to ${n(d + h)})`;
+  };
+  const nTargets = probe.isTarget.filter(Boolean).length;
+  return [`## ${set}`, '', `${probe.n} results, ${nTargets} targets; identical labs; equal fixed budgets; money ${X} in all (${money === 1 ? 'one pass' : `${money} of one pass of ${pass}`}), half of it ${X / 2}; ${scenario(1, X).budget.rounds} rounds; p = 0.5 · ${eta}^(level − 1); ${seeds} runs a row, 95% ranges (Student t).`, '',
+    `| Setup | Targets solved of ${nTargets} |`, '| --- | --- |',
+    `| One lab, all the money | ${est(one)} |`, `| Four labs, nothing shared | ${est(apart)} |`, `| Four labs, everything public at once | ${est(shared)} |`, `| One lab, half the money | ${est(halved)} |`, '',
+    '| Difference | Targets |', '| --- | --- |',
+    `| Collective gain: four sharing minus one lab | ${minus(shared, one)} |`, `| Control: one lab minus one lab with half | ${minus(one, halved)} |`, `| What sharing adds: four sharing minus four apart | ${minus(shared, apart)} |`, ''];
+}
+
 const L: string[] = [];
 for (const { set, gates } of sets) {
+  if (alone) { L.push(...againstOne(set)); continue; }
   const path = worldOf(set);
   const plain = loadScenario('nt3-tree').agents.archetypes.plain;
   const patch = { 'world.path': path, 'world.areas': 1, 'success.eta': eta, 'agents.archetypes.strong': plain, 'agents.archetypes.weak': { ...plain, lemmaSkill: gap }, 'agents.mix.plain': 0, 'agents.mix.strong': 2, 'agents.mix.weak': 6 };
@@ -75,5 +118,5 @@ for (const { set, gates } of sets) {
   }
   L.push('');
 }
-L.push(`Command: \`node scripts/sim-bottlenecks.ts --seeds ${seeds} --eta ${eta} --gap ${gap} --sets ${sets.map((s) => `${s.set}:${s.gates.join(',')}`).join(' ')}\`.`);
+L.push(`Command: \`node scripts/sim-bottlenecks.ts${alone ? ' --alone' : ''}${alone && money !== 1 ? ` --money ${money}` : ''} --seeds ${seeds} --eta ${eta}${alone ? '' : ` --gap ${gap}`} --sets ${sets.map((s) => (s.gates.length ? `${s.set}:${s.gates.join(',')}` : s.set)).join(' ')}\`.`);
 console.log(L.join('\n'));

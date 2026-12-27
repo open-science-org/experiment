@@ -35,7 +35,7 @@ Labs of two strengths: strong (more effort and repairs) and weak. Money follows 
 
 **5. Earlier Lean runs: no clear gain from flow-back on top of sharing.** OSO α 0.2 got +0.4 targets a run against sharing only over 20 runs each (95% range −0.1 to +0.9); labs published nearly every lemma whatever α was.
 
-**Next:** not set yet. With this much spread between runs, 5 runs per setup could not tell a gap of about 9 targets from 0.
+**Next:** the [roadmap](docs/roadmap.md) says where this is going and which stage each piece of work serves. With this much spread between runs, 5 runs per setup could not tell a gap of about 9 targets from 0, so its first stage is a test that can tell designs apart, with one lab alone as the baseline.
 
 ### Simulations (model version 6, October 2026)
 
@@ -82,7 +82,7 @@ The [code guide](docs/simulator.md) covers configuration, plugins and tests.
 
 | Path | Contents |
 | --- | --- |
-| [docs/](docs/) | [How it works](docs/README.md), [Equations](docs/equations.md), [flow-back so far](docs/flow-back.md), [model versions](docs/model-versions.md), [design](docs/design.md), [code guide](docs/simulator.md) |
+| [docs/](docs/) | [Roadmap](docs/roadmap.md), [the map of results](docs/map.md), [scorecard of predictions](docs/scorecard.md), [How it works](docs/README.md), [Equations](docs/equations.md), [flow-back so far](docs/flow-back.md), [model versions](docs/model-versions.md), [design](docs/design.md), [code guide](docs/simulator.md) |
 | [config/](config/) | The default settings (each one documented) and every experiment |
 | [spaces/](spaces/) | Example presets of the idea graph generator, and the Lean problem set |
 | [results/](results/), [reports/](reports/) | Saved results, and one full report per preset |

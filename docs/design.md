@@ -57,6 +57,8 @@ The mixed corners separate the gain from sharing from the gain from credit. When
 
 ## Phases and open decisions
 
+**These phases are from 2026-10-25. The current plan is the [roadmap](roadmap.md).**
+
 1. **Simulation:** built; the simple model, the full model and scaling runs done.
 2. **Lean problem set:** built and verified.
 3. **AI-model tests:** first runs done with cheap models; to scale up. Results so far: [AI agents on the Lean problems](ai-agent-results.md).
