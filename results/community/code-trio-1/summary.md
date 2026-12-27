@@ -1,10 +1,10 @@
-# Three tools that share nothing (formulas, patterns, templates; 40 targets), each behind its own parser: traditional, shared library, OSO α 0.2, public when used (α 1), OSO α 0.2 public when used; 2 strong and 6 weak Claude Haiku labs, $0.75 a lab, f 0.5 in 4 epochs; 5 runs per setup, two repeats at a time (from Dec 26)
+# Three tools that share nothing (formulas, patterns, templates; 40 targets), each behind its own parser: traditional, shared library, OSO α 0.2, public when used (α 1), OSO α 0.2 public when used; 2 strong and 6 weak Claude Haiku labs, $0.75 a lab, f 0.5 in 4 epochs; 5 runs per setup (Dec 24 to 26)
 
 **Question:** For the same agents, checker and money, does a community prove more targets when value flows back (OSO) than when results are only shared, or kept private until a target is proved?
 
 **Answer:** OSO, α 0.2 (public at once · α 0.2 · m 0 · m_bit 0 · f 0.5 · money in 4 epochs) proved 22.40 (95% range 8.62 to 36.18) targets of 40 a run; Shared library (public at once · α 1 · m 0 · m_bit 0 · f 0.5 · money in 4 epochs) 23.20 (95% range 7.49 to 38.91). Difference: -0.80 (95% range -21.70 to 20.10). OSO, α 0.2, public when used (public when used in a solved target · α 0.2 · m 0 · m_bit 0 · f 0.5 · money in 4 epochs) proved 30.80 (95% range 21.60 to 40.00) targets of 40 a run; Shared library (public at once · α 1 · m 0 · m_bit 0 · f 0.5 · money in 4 epochs) 23.20 (95% range 7.49 to 38.91). Difference: 7.60 (95% range -10.60 to 25.80).
 
-![Three tools that share nothing (formulas, patterns, templates; 40 targets), each behind its own parser: traditional, shared library, OSO α 0.2, public when used (α 1), OSO α 0.2 public when used; 2 strong and 6 weak Claude Haiku labs, $0.75 a lab, f 0.5 in 4 epochs; 5 runs per setup, two repeats at a time (from Dec 26)](figures/progress.svg)
+![Three tools that share nothing (formulas, patterns, templates; 40 targets), each behind its own parser: traditional, shared library, OSO α 0.2, public when used (α 1), OSO α 0.2 public when used; 2 strong and 6 weak Claude Haiku labs, $0.75 a lab, f 0.5 in 4 epochs; 5 runs per setup (Dec 24 to 26)](figures/progress.svg)
 
 | society | targets proved | money to 2 targets | spent | lemmas proved | built on another lab | lemmas proved twice | targets proved twice | helpers written twice (same name, another lab) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |

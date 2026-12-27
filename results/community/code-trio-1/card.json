@@ -2,7 +2,7 @@
  "id": "code-trio-1",
  "kind": "race",
  "date": "2026-12-27",
- "title": "Three tools that share nothing (formulas, patterns, templates; 40 targets), each behind its own parser: traditional, shared library, OSO α 0.2, public when used (α 1), OSO α 0.2 public when used; 2 strong and 6 weak Claude Haiku labs, $0.75 a lab, f 0.5 in 4 epochs; 5 runs per setup, two repeats at a time (from Dec 26)",
+ "title": "Three tools that share nothing (formulas, patterns, templates; 40 targets), each behind its own parser: traditional, shared library, OSO α 0.2, public when used (α 1), OSO α 0.2 public when used; 2 strong and 6 weak Claude Haiku labs, $0.75 a lab, f 0.5 in 4 epochs; 5 runs per setup (Dec 24 to 26)",
  "ranAt": "2026-12-25T00:00:32.388Z",
  "design": {
   "question": "For the same agents, checker and money, does a community prove more targets when value flows back (OSO) than when results are only shared, or kept private until a target is proved?",

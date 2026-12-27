@@ -1,0 +1,9 @@
+{
+ "kind": "result",
+ "by": "himalayajung",
+ "at": "2026-12-26",
+ "question": "Q-trio-three-bottlenecks",
+ "where": "results/community/code-trio-1 (docs/ai-agent-results.md, section 4aq)",
+ "claim": "Five runs per setup, share of the 3 parser targets passed, means with 95% ranges (Student t, df 4): traditional 73% (55 to 92), sharing only 47% (10 to 84), OSO α 0.2 47% (10 to 84), public when used at α 1 53% (16 to 90), OSO α 0.2 public when used 67% (37 to 96); every planned comparison's range includes 0: flow-back +13 points (−34 to +61), public when used minus at once at α 0.2 +20 (−27 to +67), sharing only minus traditional −27 (−68 to +15), and the check, public when used at α 1 minus traditional, −20 (−61 to +21). Targets solved of 40: 30.0, 23.2, 22.4, 24.2 and 30.8, with every planned difference's range including 0. Five runs could only have seen a gap of 42 to 48 points.",
+ "buildsOn": ["R-code-sql40-confirm-1"]
+}

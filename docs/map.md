@@ -1,6 +1,6 @@
 # The map: what each structure did, under each condition tested
 
-**Status:** 2026-12-25. Stage 3 of the [roadmap](roadmap.md).
+**Status:** 2026-12-26. Stage 3 of the [roadmap](roadmap.md).
 
 This page puts the planned comparisons of the AI-agent experiments on one page, grouped by the rule that was varied. It adds no new result: every number is copied from [the write-ups](ai-agent-results.md), and the grades use the words of [Findings](findings.md), by the rule below. Simulations are not on it.
 
@@ -48,22 +48,22 @@ The first four count columns are Finding-grade rows only. The next three count t
 
 | Group | Findings that favour A | Favour B | Range includes 0 | Range not given | Leads | First looks | Not fair tests | Subjects of the Findings | Models of the Findings |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| A. Sharing: sharing only against traditional | 2 | 2 | 2 | 1 | 1 | 9 | 6 | proofs, code | Claude Haiku, DeepSeek V4.1 Flash |
-| B. Flow-back with results public at once | 0 | 1 | 9 | 0 | 2 | 10 | 8 | proofs, code | Claude Haiku, DeepSeek V4.1 Flash |
-| C. OSO against traditional | 0 | 1 | 2 | 3 | 2 | 10 | 9 | proofs, code | Claude Haiku, DeepSeek V4.1 Flash |
-| D. When results go public | 0 | 0 | 2 | 0 | 1 | 4 | 0 | code | Claude Haiku |
-| E. Flow-back with public when used | 0 | 0 | 1 | 0 | 1 | 4 | 0 | code | Claude Haiku |
+| A. Sharing: sharing only against traditional | 2 | 2 | 3 | 1 | 1 | 9 | 6 | proofs, code | Claude Haiku, DeepSeek V4.1 Flash |
+| B. Flow-back with results public at once | 0 | 1 | 9 | 0 | 3 | 10 | 8 | proofs, code | Claude Haiku, DeepSeek V4.1 Flash |
+| C. OSO against traditional | 0 | 1 | 2 | 3 | 3 | 10 | 9 | proofs, code | Claude Haiku, DeepSeek V4.1 Flash |
+| D. When results go public | 0 | 0 | 4 | 0 | 2 | 4 | 0 | code | Claude Haiku |
+| E. Flow-back with public when used | 0 | 0 | 2 | 0 | 2 | 4 | 0 | code | Claude Haiku |
 | F. Labs choose what to publish | 0 | 0 | 3 | 0 | 4 | 1 | 0 | proofs | DeepSeek V4.1 Flash |
 | G. Money | 1 | 0 | 0 | 2 | 2 | 0 | 0 | proofs | Claude Haiku |
 | H. A community against one lab, and one lab planning | 0 | 0 | 0 | 0 | 1 | 4 | 1 | none | none |
 | I. What labs are shown or told | 0 | 0 | 2 | 0 | 2 | 2 | 1 | proofs | DeepSeek V4.1 Flash |
 | J. Rewards for a new result | 0 | 0 | 0 | 0 | 3 | 0 | 0 | none | none |
 
-- **A.** With fixed budgets, sharing only was ahead on proofs with Claude Haiku labs (4ae, 4ag) but showed no clear difference with DeepSeek labs (4); with money following earnings, traditional was ahead on proofs (4ac) and on code (4aj), but the next run with the same labs and money and 5 runs per setup, with this comparison planned, showed no clear difference on code (4an: sharing only minus traditional +0.4, −25.5 to +26.3).
+- **A.** With fixed budgets, sharing only was ahead on proofs with Claude Haiku labs (4ae, 4ag) but showed no clear difference with DeepSeek labs (4); with money following earnings, traditional was ahead on proofs (4ac) and on code (4aj), but the next run with the same labs and money and 5 runs per setup, with this comparison planned, showed no clear difference on code (4an: sharing only minus traditional +0.4, −25.5 to +26.3), nor did the trio set (4aq: −27 points, −68 to +15, in the share of three parsers passed).
 - **B.** No Finding shows flow-back ahead of sharing only: most ranges include 0, and the one that does not (4ac, money following earnings) is against flow-back.
 - **C.** The only Finding with a range clear of 0 is against OSO (4ac, money following earnings); the others include 0 or give no range. One lead has a range clear of 0 in favour of OSO: 4ag, targets proved, +1.2 (+0.2 to +2.2), fixed budgets (targets were not that run’s fixed measure).
-- **D.** The two Findings (4an: code, strong and weak Claude Haiku labs, money following earnings) show no clear difference: public when used minus public at once at α 0.2, +8.8 (−8.2 to +25.8), and the check, public when used at α 1 minus traditional, +5.8 (−17.5 to +29.1). These ranges are 34.0 and 46.6 targets wide out of 40. The other rows are a lead and first looks.
-- **E.** The one Finding (4an: code, strong and weak Claude Haiku labs, money following earnings) shows no clear difference: public when used at α 0.2 minus α 1, +8.8 (−9.9 to +27.5), a range 37.4 targets wide out of 40. The other rows are a lead and first looks.
+- **D.** The two Findings (4an: code, strong and weak Claude Haiku labs, money following earnings) show no clear difference: public when used minus public at once at α 0.2, +8.8 (−8.2 to +25.8), and the check, public when used at α 1 minus traditional, +5.8 (−17.5 to +29.1). These ranges are 34.0 and 46.6 targets wide out of 40. On the trio set (4aq, same labs and money) the same two show no clear difference either: +20 points (−27 to +67) and −20 points (−61 to +21) in the share of three parsers passed. The other rows are leads and first looks.
+- **E.** The one Finding (4an: code, strong and weak Claude Haiku labs, money following earnings) shows no clear difference: public when used at α 0.2 minus α 1, +8.8 (−9.9 to +27.5), a range 37.4 targets wide out of 40. On the trio set (4aq, same labs and money) it shows none either: +13 points (−34 to +61) in the share of three parsers passed. The other rows are leads and first looks.
 - **F.** No Finding shows that α changed what share of lemmas labs published, and these Findings are all on proofs with DeepSeek labs.
 - **G.** For the shared library on proofs with Claude Haiku labs, fixed budgets beat money following earnings; for OSO and traditional no range is given. Two leads have ranges clear of 0 (4b against 4): labs that had to spend proved more targets than labs that might stop, with the shared library (may stop minus must spend −0.85, −1.6 to −0.1) and with OSO α 0.2 (−1.25, −1.9 to −0.6).
 - **H.** Nothing is established: there are only leads, first looks and unfair tests.
@@ -78,6 +78,7 @@ A is sharing only (public at once · α 1). B is traditional (public when a targ
 
 | Experiment | Subject | Labs | Money | Runs | Measure | A minus B (95% range) | Grade | Note |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| code-trio-1 [4aq](ai-agent-results.md#4aq-coding-trio-set-three-tools-that-share-nothing-getting-past-three-separate-parsers-design-fixed-in-advance-5-runs-per-setup-planned-2026-12-24) | code, trio set, 40 targets | 2 strong, 6 weak Claude Haiku | $0.75 a lab, f 0.5 in 4 epochs, may not stop | 5 | share of the 3 parsers passed | −27 points (−68 to +15); targets of 40 −6.8 (−23.1 to +9.5) | Finding | 2 |
 | code-sheet-mix-1 [4ao](ai-agent-results.md#4ao-coding-sheet-set-spreadsheet-engine-97-targets-sonnet-and-haiku-labs-four-setups-one-run-each-2026-12-22-to-23) | code, sheet set, 97 targets | 2 strong Claude Sonnet, 6 weak Claude Haiku | $1.50 a lab, f 0.5 in 4 epochs, may not stop | 1 | targets solved of 97 | 13 against 5; range not given | First look | 1 |
 | code-sql40-confirm-1 [4an](ai-agent-results.md#4an-coding-sql-set-medium-size-confirmation-of-4ak-design-fixed-in-advance-5-runs-per-setup-planned-2026-12-23) | code, sql set, 40 targets | 2 strong, 6 weak Claude Haiku | $0.75 a lab, f 0.5 in 4 epochs, may not stop | 5 | targets solved of 40 | +0.4 (−25.5 to +26.3) | Finding | 2 |
 | code-sql70-haiku-1 [4am](ai-agent-results.md#4am-coding-sql-set-large-size-five-setups-the-board-included-one-run-each-2026-12-21-to-22) | code, sql set, 70 targets | 2 strong, 6 weak Claude Haiku | $1.50 a lab, f 0.5 in 4 epochs, may not stop | 1 | targets solved of 70 | 47 against 58; range not given | First look |  |
@@ -131,6 +132,7 @@ A is OSO (public at once, α below 1). B is sharing only (α 1). Lemmas are not 
 
 | Experiment | Subject | Labs | Money | Runs | Measure | A minus B (95% range) | Grade | Note |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| code-trio-1 [4aq](ai-agent-results.md#4aq-coding-trio-set-three-tools-that-share-nothing-getting-past-three-separate-parsers-design-fixed-in-advance-5-runs-per-setup-planned-2026-12-24) | code, trio set, 40 targets | 2 strong, 6 weak Claude Haiku | $0.75 a lab, f 0.5 in 4 epochs, may not stop | 5 | share of the 3 parsers passed | α 0.2: 0 points (−52 to +52); targets of 40 −0.8 (−21.7 to +20.1) | Lead | 1 |
 | code-sheet-mix-1 [4ao](ai-agent-results.md#4ao-coding-sheet-set-spreadsheet-engine-97-targets-sonnet-and-haiku-labs-four-setups-one-run-each-2026-12-22-to-23) | code, sheet set, 97 targets | 2 strong Claude Sonnet, 6 weak Claude Haiku | $1.50 a lab, f 0.5 in 4 epochs, may not stop | 1 | targets solved of 97 | α 0.2: 9 against 13; range not given | First look |  |
 | code-sql40-confirm-1 [4an](ai-agent-results.md#4an-coding-sql-set-medium-size-confirmation-of-4ak-design-fixed-in-advance-5-runs-per-setup-planned-2026-12-23) | code, sql set, 40 targets | 2 strong, 6 weak Claude Haiku | $0.75 a lab, f 0.5 in 4 epochs, may not stop | 5 | targets solved of 40 | α 0.2: +5.4 (−16.7 to +27.5) | Lead | 1 |
 | code-sql70-haiku-1 [4am](ai-agent-results.md#4am-coding-sql-set-large-size-five-setups-the-board-included-one-run-each-2026-12-21-to-22) | code, sql set, 70 targets | 2 strong, 6 weak Claude Haiku | $1.50 a lab, f 0.5 in 4 epochs, may not stop | 1 | targets solved of 70 | α 0.2: 46 against 47; range not given | First look |  |
@@ -192,6 +194,7 @@ A is OSO (public at once, α 0.2 unless said). B is traditional. Both rules chan
 
 | Experiment | Subject | Labs | Money | Runs | Measure | A minus B (95% range) | Grade | Note |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| code-trio-1 [4aq](ai-agent-results.md#4aq-coding-trio-set-three-tools-that-share-nothing-getting-past-three-separate-parsers-design-fixed-in-advance-5-runs-per-setup-planned-2026-12-24) | code, trio set, 40 targets | 2 strong, 6 weak Claude Haiku | $0.75 a lab, f 0.5 in 4 epochs, may not stop | 5 | share of the 3 parsers passed | 47% against 73%; targets of 40 22.4 against 30.0; range not given | Lead | 1 |
 | code-sheet-mix-1 [4ao](ai-agent-results.md#4ao-coding-sheet-set-spreadsheet-engine-97-targets-sonnet-and-haiku-labs-four-setups-one-run-each-2026-12-22-to-23) | code, sheet set, 97 targets | 2 strong Claude Sonnet, 6 weak Claude Haiku | $1.50 a lab, f 0.5 in 4 epochs, may not stop | 1 | targets solved of 97 | 9 against 5; range not given | First look |  |
 | code-sql40-confirm-1 [4an](ai-agent-results.md#4an-coding-sql-set-medium-size-confirmation-of-4ak-design-fixed-in-advance-5-runs-per-setup-planned-2026-12-23) | code, sql set, 40 targets | 2 strong, 6 weak Claude Haiku | $0.75 a lab, f 0.5 in 4 epochs, may not stop | 5 | targets solved of 40 | 24.8 against 19.0; range not given | Lead | 1 |
 | code-sql70-haiku-1 [4am](ai-agent-results.md#4am-coding-sql-set-large-size-five-setups-the-board-included-one-run-each-2026-12-21-to-22) | code, sql set, 70 targets | 2 strong, 6 weak Claude Haiku | $1.50 a lab, f 0.5 in 4 epochs, may not stop | 1 | targets solved of 70 | 46 against 58; range not given | First look |  |
@@ -250,6 +253,9 @@ A is public when used (in a solved target). B is public at once, or traditional 
 
 | Experiment | Subject | Labs | Money | Runs | Measure | A minus B (95% range) | Grade | Note |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| code-trio-1 [4aq](ai-agent-results.md#4aq-coding-trio-set-three-tools-that-share-nothing-getting-past-three-separate-parsers-design-fixed-in-advance-5-runs-per-setup-planned-2026-12-24) | code, trio set, 40 targets | 2 strong, 6 weak Claude Haiku | $0.75 a lab, f 0.5 in 4 epochs, may not stop | 5 | share of the 3 parsers passed | α 0.2, used − at once: +20 points (−27 to +67); targets of 40 +8.4 (−8.2 to +25.0) | Finding | 1 |
+| code-trio-1 [4aq](ai-agent-results.md#4aq-coding-trio-set-three-tools-that-share-nothing-getting-past-three-separate-parsers-design-fixed-in-advance-5-runs-per-setup-planned-2026-12-24) | code, trio set, 40 targets | 2 strong, 6 weak Claude Haiku | $0.75 a lab, f 0.5 in 4 epochs, may not stop | 5 | share of the 3 parsers passed | α 1, used − at once: 53% against 47%; range not given | Lead | 2 |
+| code-trio-1 [4aq](ai-agent-results.md#4aq-coding-trio-set-three-tools-that-share-nothing-getting-past-three-separate-parsers-design-fixed-in-advance-5-runs-per-setup-planned-2026-12-24) | code, trio set, 40 targets | 2 strong, 6 weak Claude Haiku | $0.75 a lab, f 0.5 in 4 epochs, may not stop | 5 | share of the 3 parsers passed | check, used α 1 − traditional: −20 points (−61 to +21); targets of 40 −5.8 (−20.1 to +8.5) | Finding | 3 |
 | code-sheet-mix-1 [4ao](ai-agent-results.md#4ao-coding-sheet-set-spreadsheet-engine-97-targets-sonnet-and-haiku-labs-four-setups-one-run-each-2026-12-22-to-23) | code, sheet set, 97 targets | 2 strong Claude Sonnet, 6 weak Claude Haiku | $1.50 a lab, f 0.5 in 4 epochs, may not stop | 1 | targets solved of 97 | α 0.2, used − at once: 7 against 9; range not given | First look |  |
 | code-sql40-confirm-1 [4an](ai-agent-results.md#4an-coding-sql-set-medium-size-confirmation-of-4ak-design-fixed-in-advance-5-runs-per-setup-planned-2026-12-23) | code, sql set, 40 targets | 2 strong, 6 weak Claude Haiku | $0.75 a lab, f 0.5 in 4 epochs, may not stop | 5 | targets solved of 40 | α 0.2, used − at once: +8.8 (−8.2 to +25.8) | Finding | 1 |
 | code-sql40-confirm-1 [4an](ai-agent-results.md#4an-coding-sql-set-medium-size-confirmation-of-4ak-design-fixed-in-advance-5-runs-per-setup-planned-2026-12-23) | code, sql set, 40 targets | 2 strong, 6 weak Claude Haiku | $0.75 a lab, f 0.5 in 4 epochs, may not stop | 5 | targets solved of 40 | α 1, used − at once: 24.8 against 19.4; range not given | Lead | 2 |
@@ -272,6 +278,8 @@ A is public when used at α 0.2. B is public when used at α 1, or traditional w
 
 | Experiment | Subject | Labs | Money | Runs | Measure | A minus B (95% range) | Grade | Note |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| code-trio-1 [4aq](ai-agent-results.md#4aq-coding-trio-set-three-tools-that-share-nothing-getting-past-three-separate-parsers-design-fixed-in-advance-5-runs-per-setup-planned-2026-12-24) | code, trio set, 40 targets | 2 strong, 6 weak Claude Haiku | $0.75 a lab, f 0.5 in 4 epochs, may not stop | 5 | share of the 3 parsers passed | α 0.2 − α 1: +13 points (−34 to +61); targets of 40 +6.6 (−9.8 to +23.0) | Finding | 2 |
+| code-trio-1 [4aq](ai-agent-results.md#4aq-coding-trio-set-three-tools-that-share-nothing-getting-past-three-separate-parsers-design-fixed-in-advance-5-runs-per-setup-planned-2026-12-24) | code, trio set, 40 targets | 2 strong, 6 weak Claude Haiku | $0.75 a lab, f 0.5 in 4 epochs, may not stop | 5 | share of the 3 parsers passed | α 0.2 − traditional: 67% against 73%; range not given | Lead | 1 |
 | code-sheet-mix-1 [4ao](ai-agent-results.md#4ao-coding-sheet-set-spreadsheet-engine-97-targets-sonnet-and-haiku-labs-four-setups-one-run-each-2026-12-22-to-23) | code, sheet set, 97 targets | 2 strong Claude Sonnet, 6 weak Claude Haiku | $1.50 a lab, f 0.5 in 4 epochs, may not stop | 1 | targets solved of 97 | α 0.2 − traditional: 7 against 5; range not given | First look | 1 |
 | code-sql40-confirm-1 [4an](ai-agent-results.md#4an-coding-sql-set-medium-size-confirmation-of-4ak-design-fixed-in-advance-5-runs-per-setup-planned-2026-12-23) | code, sql set, 40 targets | 2 strong, 6 weak Claude Haiku | $0.75 a lab, f 0.5 in 4 epochs, may not stop | 5 | targets solved of 40 | α 0.2 − α 1: +8.8 (−9.9 to +27.5) | Finding | 2 |
 | code-sql40-confirm-1 [4an](ai-agent-results.md#4an-coding-sql-set-medium-size-confirmation-of-4ak-design-fixed-in-advance-5-runs-per-setup-planned-2026-12-23) | code, sql set, 40 targets | 2 strong, 6 weak Claude Haiku | $0.75 a lab, f 0.5 in 4 epochs, may not stop | 5 | targets solved of 40 | α 0.2 − traditional: 33.6 against 19.0; range not given | Lead | 1 |
@@ -401,7 +409,7 @@ Read from the tables above. A group with no Finding has every subject and lab mi
 | I | code | strong and weak | Claude Sonnet, GPT-6.2 Sol |
 | J | proofs, code | equal, strong and weak | Claude Haiku, Claude Sonnet, GPT-6.2 Sol |
 
-Across all groups, the only Findings on code, and the only ones with strong and weak labs, are from two experiments on the same sql set of 40 targets, with the same labs and money following earnings (4aj and 4an). So no Finding is on proofs with strong and weak labs, on code with equal labs, or on code with fixed budgets. None uses Claude Sonnet or GPT-6.2 Sol.
+Across all groups, the only Findings on code, and the only ones with strong and weak labs, are from three experiments with the same labs and money following earnings: two on the same sql set of 40 targets (4aj and 4an) and one on the trio set (4aq). So no Finding is on proofs with strong and weak labs, on code with equal labs, or on code with fixed budgets. None uses Claude Sonnet or GPT-6.2 Sol.
 
 These setups in [src/lean/societies.ts](../src/lean/societies.ts) have never had 5 runs per setup in a written-up experiment:
 
@@ -436,8 +444,8 @@ The roadmap proposes that a claim holds generally only when it has repeated on a
 | A | No. Traditional ahead with money following earnings appears on proofs and on code (with different lab mixes and release schedules), but only with Claude Haiku, and on code the next run with the same labs and money and 5 runs per setup did not repeat it (4an: +0.4, −25.5 to +26.3). Sharing only ahead with fixed budgets appears only on proofs with Claude Haiku. |
 | B | No advantage to repeat for flow-back. "No clear difference" appears on proofs and code and with two models, but a range that includes 0 does not show the two are equal, and some ranges are wide. The one Finding against flow-back is on one subject and one model. |
 | C | No. The one Finding with a range clear of 0 is on proofs with Claude Haiku. |
-| D | No. No difference to repeat: both Findings are from 4an, on code with Claude Haiku, and their ranges include 0 (34.0 and 46.6 targets wide out of 40). |
-| E | No. No difference to repeat: the one Finding is from 4an, on code with Claude Haiku, and its range includes 0 (37.4 targets wide out of 40). |
+| D | No. No difference to repeat: the Findings are from 4an and 4aq, on code with Claude Haiku, and their ranges include 0 (34.0 and 46.6 targets wide out of 40 in 4an; 94 and 82 points wide in 4aq). |
+| E | No. No difference to repeat: the Findings are from 4an and 4aq, on code with Claude Haiku, and their ranges include 0 (37.4 targets wide out of 40 in 4an; 95 points wide in 4aq). |
 | F | No. Proofs and DeepSeek only. |
 | G | No. Proofs and Claude Haiku only. |
 | H | No Finding. |
@@ -462,7 +470,6 @@ These sections of [the write-ups](ai-agent-results.md) add no row.
 | [4ah](ai-agent-results.md#4ah-before-the-nt3-runs-what-the-simulation-predicts-no-model-runs-2026-12-10) | Simulation, no model runs |
 | [4ai](ai-agent-results.md#4ai-coding-sql-set-medium-and-full-sizes-one-lab-alone-calibration-one-run-each-2026-12-10) | Calibration, one lab alone |
 | [4ap](ai-agent-results.md#4ap-coding-sql-set-medium-size-getting-past-the-expression-parser-by-setup-no-model-runs-2026-12-24) | Recount, no model runs |
-| [4aq](ai-agent-results.md#4aq-coding-trio-set-three-tools-that-share-nothing-getting-past-three-separate-parsers-design-fixed-in-advance-5-runs-per-setup-planned-2026-12-24) | Planned, no results yet |
 | [4ar](ai-agent-results.md#4ar-coding-db-set-one-lab-alone-against-four-labs-with-the-same-money-design-fixed-in-advance-6-to-20-runs-per-setup-planned-2026-12-25) | Planned, no results yet |
 | [5](ai-agent-results.md#5-is-the-test-setup-sound-harness-checks) | Harness checks |
 | [6](ai-agent-results.md#6-what-is-still-open) | Open questions |
