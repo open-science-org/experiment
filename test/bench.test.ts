@@ -5,7 +5,7 @@ import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { BENCH_DIR, bannedTactics, compile, extractTactics, indentProof } from '../src/bench/check.ts';
-import { SOCIETIES, osoParams, societyOptions, writeSocieties } from '../src/lean/societies.ts';
+import { SOCIETIES, checkerWords, osoParams, plannedAnswer, societyOptions, writeSocieties } from '../src/lean/societies.ts';
 import { Community, runCommunity, stats, referenceAgent, type CommunityOptions } from '../src/lean/community.ts';
 import { leanReady } from '../src/lean/tasks.ts';
 import { RESULTS_DIR } from '../src/paths.ts';
@@ -72,14 +72,36 @@ test('a summary with the half-money control says it has half, and draws the thre
     return { key, rep: 1, runId: key, result: { opts, actions: [], library: [], earnings: opts.agents.map(() => 0), spent: opts.agents.map(() => 0) } };
   };
   const index = join(RESULTS_DIR, 'README.md'), kept = readFileSync(index, 'utf8');
-  const effects = { measure: 'targetsSolved', name: 'targets solved', contrasts: [{ label: 'Collective gain', a: 'shared', b: 'single' }, { label: 'Control', a: 'single', b: 'single-half' }, { label: 'Sharing', a: 'shared', b: 'independent' }] };
+  const effects = { measure: 'targetsSolved', name: 'targets solved', contrasts: [{ label: 'Collective gain', a: 'shared', b: 'single' }, { label: 'Control', a: 'single', b: 'single-half', control: true }, { label: 'Sharing', a: 'shared', b: 'independent' }] };
   const dir = writeSocieties(`test-half-${process.pid}`, ['single', 'single-half', 'independent', 'shared'].map(run), 1, '', true, effects);
   const summary = readFileSync(join(dir, 'summary.md'), 'utf8');
+  assert.match(summary, /\*\*Answer:\*\* Not read yet\. Control: /); // the reading rule, not a winner
+  assert.doesNotMatch(summary, /Most targets proved/)
   assert.match(summary, /\$1\.20 in all in every setup but one \(Single agent, half the money has \$0\.60\)/);
   const chart = readFileSync(join(dir, 'figures', 'effects.svg'), 'utf8');
   for (const c of effects.contrasts) assert.ok(chart.includes(c.label), c.label);
   renameSync(dir, join(tmpdir(), `oso-test-half-${process.pid}`));
   writeFileSync(index, kept);
+});
+
+test('with a control in the plan, the answer follows the reading rule: control first, nothing read while its range includes 0', () => {
+  const contrasts = [{ label: 'Gain', a: 'shared', b: 'single' }, { label: 'Control', a: 'single', b: 'half', control: true }];
+  const clear: Record<string, number[]> = { single: [14, 16, 15, 13], half: [8, 9, 7, 8], shared: [10, 9, 11, 10] };
+  const read = plannedAnswer(contrasts, (k) => clear[k])!;
+  assert.match(read, /^Control: 6\.50 \(95% range .* to .*\), clear of 0, so the planned comparisons are read\. Gain: -4\.50 \(95% range/);
+  assert.doesNotMatch(read, /Most targets/);
+  const unclear: Record<string, number[]> = { single: [14, 2, 15, 6], half: [8, 12, 3, 9], shared: [10, 9, 11, 10] };
+  const not = plannedAnswer(contrasts, (k) => unclear[k])!;
+  assert.match(not, /^Not read yet\. Control: .*; its range includes 0, so by the plan the other comparisons are not read\.$/);
+  assert.doesNotMatch(not, /Gain/);
+  assert.equal(plannedAnswer([{ label: 'Gain', a: 'shared', b: 'single' }], (k) => clear[k]), null); // no control: as before
+});
+
+test('a code run is checked by its tests, not Lean, in the summary words', () => {
+  assert.equal(checkerWords('code').fixed, 'the tests check every function');
+  assert.match(checkerWords('code').repairs, /tests/);
+  assert.equal(checkerWords('lean').fixed, 'Lean checks every proof');
+  assert.equal(checkerWords(undefined).fixed, 'Lean checks every proof');
 });
 
 test('the planner reads `LAB n:` lines and charges lab 1; a reply without them is an unusable plan, not a failed attempt', async () => {

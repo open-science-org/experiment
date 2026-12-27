@@ -1,0 +1,9 @@
+{
+ "kind": "result",
+ "by": "himalayajung",
+ "at": "2026-12-26",
+ "question": "Q-db-group-vs-one-lab",
+ "where": "results/community/code-db-alone-1 (docs/ai-agent-results.md, section 4ar)",
+ "claim": "Fifteen runs per setup, targets solved of 16, means: one lab alone with $1.20 13.93, one lab with $0.60 8.67, four labs sharing nothing 6.20, four labs with a shared library 9.67. Differences with 95% ranges (Student t, runs not paired): the collective gain, shared minus single, −4.3 (−6.1 to −2.4); the control, single minus single-half, +5.3 (+3.1 to +7.4); what sharing adds, shared minus independent, +3.5 (+2.6 to +4.3). One lab alone solved more than four labs sharing with the same money.",
+ "buildsOn": []
+}
