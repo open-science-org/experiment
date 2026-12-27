@@ -1,0 +1,81 @@
+{
+ "id": "code-trio-1",
+ "kind": "race",
+ "date": "2026-12-27",
+ "title": "Three tools that share nothing (formulas, patterns, templates; 40 targets), each behind its own parser: traditional, shared library, OSO α 0.2, public when used (α 1), OSO α 0.2 public when used; 2 strong and 6 weak Claude Haiku labs, $0.75 a lab, f 0.5 in 4 epochs; 5 runs per setup, two repeats at a time (from Dec 26)",
+ "ranAt": "2026-12-25T00:00:32.388Z",
+ "design": {
+  "question": "For the same agents, checker and money, does a community prove more targets when value flows back (OSO) than when results are only shared, or kept private until a target is proved?",
+  "compare": "Traditional (public when a target is proved · α 1 · m 0 · m_bit 0 · f 0.5 · money in 4 epochs); Shared library (public at once · α 1 · m 0 · m_bit 0 · f 0.5 · money in 4 epochs); OSO, α 0.2 (public at once · α 0.2 · m 0 · m_bit 0 · f 0.5 · money in 4 epochs); Public when used (public when used in a solved target · α 1 · m 0 · m_bit 0 · f 0.5 · money in 4 epochs); OSO, α 0.2, public when used (public when used in a solved target · α 0.2 · m 0 · m_bit 0 · f 0.5 · money in 4 epochs)",
+  "fixed": "the same 8 agents (the single agent: the first, with all the money), $6.00 in all, Lean checks every proof",
+  "measure": "targets proved by the end of a run, of 40; money to reach 2 targets is shown beside it",
+  "better": "higher",
+  "runs": "5 runs per setup, not paired"
+ },
+ "answer": "OSO, α 0.2 (public at once · α 0.2 · m 0 · m_bit 0 · f 0.5 · money in 4 epochs) proved 22.40 (95% range 8.62 to 36.18) targets of 40 a run; Shared library (public at once · α 1 · m 0 · m_bit 0 · f 0.5 · money in 4 epochs) 23.20 (95% range 7.49 to 38.91). Difference: -0.80 (95% range -21.70 to 20.10). OSO, α 0.2, public when used (public when used in a solved target · α 0.2 · m 0 · m_bit 0 · f 0.5 · money in 4 epochs) proved 30.80 (95% range 21.60 to 40.00) targets of 40 a run; Shared library (public at once · α 1 · m 0 · m_bit 0 · f 0.5 · money in 4 epochs) 23.20 (95% range 7.49 to 38.91). Difference: 7.60 (95% range -10.60 to 25.80).",
+ "table": [
+  {
+   "society": "Traditional (public when a target is proved · α 1 · m 0 · m_bit 0 · f 0.5 · money in 4 epochs)",
+   "targets proved": "30.00 ± 3.46 of 40",
+   "money to 2 targets": "$0.06 (5 of 5 got there)",
+   "spent": "$6.00",
+   "lemmas proved": "372.40",
+   "built on another lab": "49.40",
+   "lemmas proved twice": "0.00",
+   "targets proved twice": "45.80",
+   "helpers written twice (same name, another lab)": "58.20"
+  },
+  {
+   "society": "Shared library (public at once · α 1 · m 0 · m_bit 0 · f 0.5 · money in 4 epochs)",
+   "targets proved": "23.20 ± 12.64 of 40",
+   "money to 2 targets": "$0.06 (5 of 5 got there)",
+   "spent": "$6.01",
+   "lemmas proved": "357.80",
+   "built on another lab": "123.00",
+   "lemmas proved twice": "0.20",
+   "targets proved twice": "50.00",
+   "helpers written twice (same name, another lab)": "25.60"
+  },
+  {
+   "society": "OSO, α 0.2 (public at once · α 0.2 · m 0 · m_bit 0 · f 0.5 · money in 4 epochs)",
+   "targets proved": "22.40 ± 11.08 of 40",
+   "money to 2 targets": "$0.05 (5 of 5 got there)",
+   "spent": "$6.01",
+   "lemmas proved": "237.80",
+   "built on another lab": "121.60",
+   "lemmas proved twice": "0.00",
+   "targets proved twice": "56.00",
+   "helpers written twice (same name, another lab)": "19.60"
+  },
+  {
+   "society": "Public when used (public when used in a solved target · α 1 · m 0 · m_bit 0 · f 0.5 · money in 4 epochs)",
+   "targets proved": "24.20 ± 10.96 of 40",
+   "money to 2 targets": "$0.06 (5 of 5 got there)",
+   "spent": "$5.99",
+   "lemmas proved": "529.20",
+   "built on another lab": "63.60",
+   "lemmas proved twice": "0.20",
+   "targets proved twice": "30.00",
+   "helpers written twice (same name, another lab)": "92.20"
+  },
+  {
+   "society": "OSO, α 0.2, public when used (public when used in a solved target · α 0.2 · m 0 · m_bit 0 · f 0.5 · money in 4 epochs)",
+   "targets proved": "30.80 ± 7.40 of 40",
+   "money to 2 targets": "$0.05 (5 of 5 got there)",
+   "spent": "$6.01",
+   "lemmas proved": "524.20",
+   "built on another lab": "50.60",
+   "lemmas proved twice": "0.60",
+   "targets proved twice": "22.60",
+   "helpers written twice (same name, another lab)": "102.80"
+  }
+ ],
+ "caveats": [
+  "Labs could not stop early: each worked until its money or the rounds ran out, so setups are compared at the same money spent.",
+  "Rewards differ from the current simulation model: code runs (since 2026-12-09): a function counts as used only if it ran while the work was checked, a wrapper passes its share to what it wraps, and a set may fold tiny functions into their users and pay every target the same bounty (code/README.md); the knowledge reward is off (the simulation pays 1 per new bit since v5): Lean has no agreed measure of a result's new knowledge yet, see docs/design.md; value flowing back is split by the lines each parent saves (its own proof's length in symbols), a stand-in for the work it saves (1/p) in the simulation; money follows earnings: the equal part of each epoch's money goes to the labs that have not passed, not to all labs as in the simulation; money in epochs: the same rule as the simulation's release 'epoch' (epochShares, src/engine/rules.ts), but a lab takes at most one turn a round, while a simulated agent spends all the money it has at once, so its attempts bunch at the start of each epoch; labs of different strength: a lab's strength here is its model, its reasoning effort and its repairs, and a stronger lab's turn costs more; in the simulation a weak lab's success chance on hidden lemmas is multiplied by one number (lemmaSkill, docs/equations.md section 4) and every attempt costs the same. Money and rewards follow the same rules on both sides; money follows earnings: since 2026-12-03 a lab finishes a turn it has started and may owe up to one turn's cost, then waits; in the simulation an agent makes only the attempts it can pay for.",
+  "Table values are mean ± standard deviation over runs. Above: means with 95% ranges (Student t), and differences between setups with their 95% ranges; runs are not paired."
+ ],
+ "cost": "$150.12 as charged",
+ "page": "results/community/code-trio-1/summary.md",
+ "chart": "results/community/code-trio-1/figures/progress.svg"
+}

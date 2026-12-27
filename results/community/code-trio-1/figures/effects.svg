@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="viz" viewBox="0 0 930 382" width="930" height="382" role="img" aria-label="The comparisons fixed in advance: share of the 3 bottlenecks passed">
+<style>
+  .viz { --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --grid: #e6e5e1;
+         --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --dead: #c9c7c0; }
+  @media (prefers-color-scheme: dark) {
+    .viz { --surface: #1a1a19; --ink: #ffffff; --ink-2: #c3c2b7; --grid: #34332f;
+           --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --dead: #4a4945; }
+  }
+  .bg { fill: var(--surface); }
+  text { fill: var(--ink); font-family: Helvetica, Arial, sans-serif; }
+  .title { font-size: 16px; font-weight: 700; }
+  .sub, .tick, .axis { fill: var(--ink-2); font-size: 12px; }
+  .grid { stroke: var(--grid); stroke-width: 1; }
+  .base { stroke: var(--ink-2); stroke-width: 1; }
+  .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .c1 { stroke: var(--s1); } .f1 { fill: var(--s1); }
+  .c2 { stroke: var(--s2); } .f2 { fill: var(--s2); }
+  .c3 { stroke: var(--s3); } .f3 { fill: var(--s3); }
+  .dot { stroke: var(--surface); stroke-width: 2; }
+  .label { font-size: 12px; font-weight: 700; }
+  .t1 { fill: var(--s1); } .t2 { fill: var(--s2); } .t3 { fill: var(--s3); }
+  .ce { stroke: var(--ink); } .fe { fill: var(--ink); }
+</style><rect class="bg" width="930" height="382" rx="8"/>
+<text class="title" x="20" y="30">The comparisons fixed in advance: share of the 3 bottlenecks passed</text>
+<text class="sub" x="20" y="50">Difference of means, a run each, with 95% ranges (Student t, runs not paired); 5 runs per setup.</text>
+<line class="grid" x1="446.34570706879936" x2="446.34570706879936" y1="74" y2="338"/>
+<text class="tick" x="446.34570706879936" y="354" text-anchor="middle">−0.5</text>
+<line class="base" x1="560.9830677460411" x2="560.9830677460411" y1="74" y2="338" style="stroke-width:1.5"/>
+<text class="tick" x="560.9830677460411" y="354" text-anchor="middle">0</text>
+<line class="grid" x1="675.6204284232829" x2="675.6204284232829" y1="74" y2="338"/>
+<text class="tick" x="675.6204284232829" y="354" text-anchor="middle">+0.5</text>
+<text class="axis" x="560" y="372" text-anchor="middle">Difference in share of the 3 bottlenecks passed a run</text>
+<text class="label" x="20" y="106">Flow-back (public when used, α 0.2 minus α 1): OSO, α 0.2, public when used minus Public when used</text>
+<text class="tick" x="20" y="122" style="font-size:11px">Changes: α 1 → α 0.2</text>
+<line class="line ce" x1="483.2" x2="699.9" y1="109" y2="109" style="stroke-width:2.5"/>
+<line class="line ce" x1="483.2" x2="483.2" y1="103" y2="115" style="stroke-width:2"/>
+<line class="line ce" x1="699.9" x2="699.9" y1="103" y2="115" style="stroke-width:2"/>
+<circle class="dot fe" cx="591.6" cy="109" r="6"><title>Flow-back (public when used, α 0.2 minus α 1): OSO, α 0.2, public when used minus Public when used: +0.1 (95% range −0.3 to +0.6)</title></circle>
+<text class="label" x="756" y="113">+0.1<tspan class="tick" style="font-weight:400"> (−0.3 to +0.6)</tspan></text>
+<text class="label" x="20" y="168">When helpers go public, α 0.2 (when used minus at once): OSO, α 0.2, public when used minus OSO, α 0.2</text>
+<text class="tick" x="20" y="184" style="font-size:11px">Changes: public at once → public when used in a solved</text>
+<text class="tick" x="20" y="197" style="font-size:11px">target</text>
+<line class="line ce" x1="498.5" x2="715.2" y1="171" y2="171" style="stroke-width:2.5"/>
+<line class="line ce" x1="498.5" x2="498.5" y1="165" y2="177" style="stroke-width:2"/>
+<line class="line ce" x1="715.2" x2="715.2" y1="165" y2="177" style="stroke-width:2"/>
+<circle class="dot fe" cx="606.8" cy="171" r="6"><title>When helpers go public, α 0.2 (when used minus at once): OSO, α 0.2, public when used minus OSO, α 0.2: +0.2 (95% range −0.3 to +0.7)</title></circle>
+<text class="label" x="756" y="175">+0.2<tspan class="tick" style="font-weight:400"> (−0.3 to +0.7)</tspan></text>
+<text class="label" x="20" y="230">When helpers go public, α 1 (at once minus traditional): Shared library minus Traditional</text>
+<text class="tick" x="20" y="246" style="font-size:11px">Changes: public when a target is proved → public at</text>
+<text class="tick" x="20" y="259" style="font-size:11px">once</text>
+<line class="line ce" x1="404.8" x2="594.9" y1="233" y2="233" style="stroke-width:2.5"/>
+<line class="line ce" x1="404.8" x2="404.8" y1="227" y2="239" style="stroke-width:2"/>
+<line class="line ce" x1="594.9" x2="594.9" y1="227" y2="239" style="stroke-width:2"/>
+<circle class="dot fe" cx="499.8" cy="233" r="6"><title>When helpers go public, α 1 (at once minus traditional): Shared library minus Traditional: −0.3 (95% range −0.7 to +0.1)</title></circle>
+<text class="label" x="756" y="237">−0.3<tspan class="tick" style="font-weight:400"> (−0.7 to +0.1)</tspan></text>
+<text class="label" x="20" y="292">Check, expected near 0 (public when used at α 1 minus traditional): Public when used minus Traditional</text>
+<text class="tick" x="20" y="308" style="font-size:11px">Changes: public when a target is proved → public when</text>
+<text class="tick" x="20" y="321" style="font-size:11px">used in a solved target</text>
+<line class="line ce" x1="420.1" x2="610.1" y1="295" y2="295" style="stroke-width:2.5"/>
+<line class="line ce" x1="420.1" x2="420.1" y1="289" y2="301" style="stroke-width:2"/>
+<line class="line ce" x1="610.1" x2="610.1" y1="289" y2="301" style="stroke-width:2"/>
+<circle class="dot fe" cx="515.1" cy="295" r="6"><title>Check, expected near 0 (public when used at α 1 minus traditional): Public when used minus Traditional: −0.2 (95% range −0.6 to +0.2)</title></circle>
+<text class="label" x="756" y="299">−0.2<tspan class="tick" style="font-weight:400"> (−0.6 to +0.2)</tspan></text>
+</svg>
