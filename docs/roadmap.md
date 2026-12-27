@@ -105,7 +105,7 @@ A comparison counts for this stage when, before it starts, its plan gives:
 
 **Done when:** someone other than the owner has taken a design through a cheap test that has passed stage 2 and through a small real run, and it is written up, including whether the cheap test called it.
 
-**Status:** the designer is in the local app only. A home page built on design, validate and run it together has been mocked up outside this repository. Issues #41 and #43 have had no comment since they were opened on 2026-12-02.
+**Status:** the designer is in the local app only. A home page built on design, validate and run it together has been mocked up outside this repository. Issue #41 has had no comment since it was opened on 2026-12-02; #43 had its first comment on 2026-12-26, with the results of that day.
 
 ### Stage 5. A real project, with credit that holds
 
@@ -152,9 +152,9 @@ Coordination is not a last stage: every stage above needs people other than the 
 | The bottleneck measure (4ap) | Stage 1 (the moonshot measure) | Counted afterwards so far; fixed in advance in 4aq. Its hard parts are named from a private reference |
 | Points for research (`research/`) | Throughout, stage 5 | No check posted yet |
 | The shared run | Throughout | Quiet since 2026-12-10 |
-| Site rebuild (done 2026-12-24), home page redesign (mocked up) | Stage 4, throughout | The public site still says every problem is maths in Lean |
+| Site rebuild (done 2026-12-26), home page redesign (mocked up) | Stage 4, throughout | The public site still says every problem is maths in Lean |
 | Issue #41 (rerun on your own subscription) | Stage 4 | Open, no comment |
-| Issue #43 (labs ignore the bounty rule) | Stage 1 | Open, no comment. A condition for any test of α with fixed budgets |
+| Issue #43 (labs ignore the bounty rule) | Stage 1 | Open; results of 2026-12-26 posted there. The check run is still to be run. A condition for any test of α with fixed budgets |
 
 **Built and not yet used:** the SWE-bench subject ([domains/swebench](../domains/swebench/README.md)) has not been run in an experiment. It is a candidate for the second subject.
 

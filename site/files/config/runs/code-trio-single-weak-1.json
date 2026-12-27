@@ -1,0 +1,13 @@
+{
+ "design": "2026-12-26, approved by the owner on 2026-12-26 (about $30 at the reference price, cap $35). A late arm of code-trio-1, added after its design was fixed and after code-trio-1 and code-trio-single-1 were seen, so a follow-up and not a confirmation (docs/ai-agent-results.md, section 4aq, second addendum). Set: trio (40 targets). Setup: single (one lab alone with all $6 = 8 × $0.75; never shared, α 1, m 0, m_bit 0, f 0.5 in 4 epochs; 3,200 rounds, one action a round, so money is its only limit). The lab is WEAK (effort low, 0 repairs): --labs starts with weak, and single keeps the first lab only. Labs may not stop, every target pays 100. 5 runs, --at-limit wait. Measure fixed in advance: the share of the 3 bottlenecks (T5, T17, T29) a run gets past, then targets solved of 40, and money spent when a run ends; each with the mean and its 95% range (Student t, df 4); no p-values. Gaps to the other trio runs are differences of means with 95% ranges, runs not paired. If one weak lab also finishes the set, the set is too easy to compare structures on at this money.",
+ "bottlenecks": [
+  "T5",
+  "T17",
+  "T29"
+ ],
+ "effects": {
+  "measure": "bottlenecksPassed",
+  "name": "share of the 3 bottlenecks passed",
+  "contrasts": []
+ }
+}
