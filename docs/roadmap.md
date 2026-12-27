@@ -152,7 +152,7 @@ Coordination is not a last stage: every stage above needs people other than the 
 | The bottleneck measure (4ap) | Stage 1 (the moonshot measure) | Counted afterwards so far; fixed in advance in 4aq. Its hard parts are named from a private reference |
 | Points for research (`research/`) | Throughout, stage 5 | No check posted yet |
 | The shared run | Throughout | Quiet since 2026-12-10 |
-| Site rebuild (done 2026-12-26), home page redesign (mocked up) | Stage 4, throughout | The public site still says every problem is maths in Lean |
+| Site rebuild (done 2026-12-27), home page redesign (mocked up) | Stage 4, throughout | The public site still says every problem is maths in Lean |
 | Issue #41 (rerun on your own subscription) | Stage 4 | Open, no comment |
 | Issue #43 (labs ignore the bounty rule) | Stage 1 | Open; results of 2026-12-26 posted there. The check run is still to be run. A condition for any test of α with fixed budgets |
 
