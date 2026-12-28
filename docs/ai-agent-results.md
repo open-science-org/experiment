@@ -1570,7 +1570,17 @@ The repo's method (`diffRange` in `src/lean/societies.ts`, used for the run page
 **Measures, fixed in advance.**
 
 1. Targets solved of 16 by the end of a run.
-2. The cheap goal: work in dollars to reach 8 targets, with how many runs reached 8. It is the run summary's "money to 8 targets" (`--k 8`), where a run that never got there counts at its setup's full money ($0.30 for the control), so it is read with the count. The config can carry planned differences for one measure only, so this one has none.
+2. The cheap goal: work in dollars to reach 4 targets, with how many runs reached 4. It is the run summary's "money to 4 targets" (`--k 4`), where a run that never got there counts at its setup's full money ($0.30 for the control), so it is read with the count. The config can carry planned differences for one measure only, so this one has none.
+
+**Why 4 targets.** 4ar used 8. At this money most group and control runs would not reach 8. The counts below are **rough**: the saved 4ar runs, each counted only up to the new money (the turn that crosses it included). Real labs are told how many turns their money pays for, so they may work differently with less.
+
+| 4ar runs, counted up to (rough) | Reached 4 | Reached 5 | Reached 8 |
+| --- | --- | --- | --- |
+| `single`, $0.60 | 13 of 15 | 13 of 15 | 13 of 15 |
+| `shared` (four labs), $0.60 | 14 of 15 | 14 of 15 | 4 of 15 |
+| `single-half`, $0.30 (stands for the control) | 10 of 15 | 6 of 15 | 0 of 15 |
+
+4 is the highest count that at least half the runs of all three reach.
 
 **Planned comparisons** on targets solved, each a difference of means with its 95% range (Student t, runs not paired), no p-values, read in this order:
 
@@ -1595,7 +1605,7 @@ There are five comparisons after the control and no correction for their number.
 
 ```sh
 base="node src/lean/cli.ts community --domain code --problems db --effort medium --repairs 2 --lookup yes \
-  --budget-turns yes --may-stop no --knowledge off --rounds 300 --k 8 --parallel --live yes"
+  --budget-turns yes --may-stop no --knowledge off --rounds 300 --k 4 --parallel --live yes"
 run="$base --config config/runs/code-db-alone-2.json --run code-db-alone-2 \
   --societies single,single-half,shared,planner-plain --agents code:haiku,code:haiku,code:haiku,code:haiku --budget 0.15"
 two="$base --config config/runs/code-db-alone-2-two.json --run code-db-alone-2-two \
@@ -1669,7 +1679,7 @@ The ranges show only the spread between simulated runs. In 4ar the same simulati
 | A positive control | `single` minus `single-half`: twice the money. |
 | The baseline: one lab alone with the same money | `single`, $0.60. |
 | Labs that act on the rule under test | For sharing, yes: 43.2 builds on another lab's function a run under the shared library in 4ar; reported again. For the planner, whether labs follow their assignments has not been measured. |
-| Both goal measures, once saved runs show they differ | Both named: targets solved, and work to reach 8 targets. The second has no planned difference, and the check on saved runs that the two rank setups differently is still not done. |
+| Both goal measures, once saved runs show they differ | Both named: targets solved, and work to reach 4 targets. The second has no planned difference, and the check on saved runs that the two rank setups differently is still not done. |
 
 ## 5. Is the test setup sound? (harness checks)
 
