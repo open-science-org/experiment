@@ -1,0 +1,9 @@
+{
+ "kind": "lemma",
+ "statement": "(p k : ℕ) (hp : p.Prime) (hk : 0 < k) : properUnitaryDivisors (p ^ k) = {1}",
+ "proof": ":= by\n  have h17 := OSO.L17 (p ^ k) (pow_pos hp.pos k)\n  rw [OSO.L26 p k hp hk] at h17\n  have hne : (1 : ℕ) ≠ p ^ k := OSO.L16 p k hp hk\n  have hnot := OSO.L13 (p ^ k)\n  ext d\n  simp only [Finset.mem_singleton]\n  constructor\n  · intro hd\n    have hmem : d ∈ insert (p ^ k) (properUnitaryDivisors (p ^ k)) := Finset.mem_insert_of_mem hd\n    rw [← h17] at hmem\n    simp only [Finset.mem_insert, Finset.mem_singleton] at hmem\n    rcases hmem with h | h\n    · exact h\n    · exact absurd (h ▸ hd) hnot\n  · rintro rfl\n    have hmem : (1 : ℕ) ∈ insert (p ^ k) (properUnitaryDivisors (p ^ k)) := by rw [← h17]; simp\n    rcases Finset.mem_insert.mp hmem with h | h\n    · exact absurd h hne\n    · exact h",
+ "open": [
+  "Erdos1052"
+ ],
+ "note": "Stress test (lab A of two labs run by one owner). A prime power has one proper unitary divisor, 1."
+}
