@@ -1,7 +1,7 @@
 {
  "alpha": 0.2,
- "updatedAt": "2026-12-30T01:46:43.076Z",
- "activeLabs": 1,
+ "updatedAt": "2026-12-30T02:08:05.410Z",
+ "activeLabs": 2,
  "targets": [
   {
    "id": "9.variants.infinite",
@@ -774,6 +774,37 @@
    "pr": 209,
    "points": 0,
    "statement": "(n d : ℕ) (hd : d ∈ properUnitaryDivisors n) (h1 : d ≠ 1) : n / d ∈ properUnitaryDivisors n"
+  },
+  {
+   "id": "L56",
+   "lab": "himalayajung",
+   "kind": "lemma",
+   "target": null,
+   "uses": [
+    "L13",
+    "L16",
+    "L17",
+    "L26"
+   ],
+   "at": "2026-12-30T02:07:06.629Z",
+   "pr": 211,
+   "points": 0,
+   "statement": "(p k : ℕ) (hp : p.Prime) (hk : 0 < k) : properUnitaryDivisors (p ^ k) = {1}"
+  },
+  {
+   "id": "L57",
+   "lab": "oso-network",
+   "kind": "lemma",
+   "target": null,
+   "uses": [
+    "L16",
+    "L18",
+    "L29"
+   ],
+   "at": "2026-12-30T02:08:05.393Z",
+   "pr": 214,
+   "points": 0,
+   "statement": "(p k : ℕ) (hp : p.Prime) (hk : 0 < k) : ¬ IsUnitaryPerfect (p ^ k)"
   }
  ],
  "steps": [
@@ -1346,8 +1377,8 @@
   {
    "name": "himalayajung",
    "points": 225.5,
-   "proofs": 41,
-   "lastAt": "2026-12-26T04:48:47.511Z"
+   "proofs": 42,
+   "lastAt": "2026-12-30T02:07:06.629Z"
   },
   {
    "name": "bikos",
@@ -1358,11 +1389,55 @@
   {
    "name": "oso-network",
    "points": 0,
-   "proofs": 1,
-   "lastAt": "2026-12-30T01:46:43.064Z"
+   "proofs": 2,
+   "lastAt": "2026-12-30T02:08:05.393Z"
   }
  ],
  "feed": [
+  {
+   "at": "2026-12-30T02:08:05.393Z",
+   "lab": "oso-network",
+   "pr": 214,
+   "ok": false,
+   "kind": "lemma",
+   "target": null,
+   "id": null,
+   "errors": [
+    "this lemma is already in the library as OSO.L34: cite it instead"
+   ]
+  },
+  {
+   "at": "2026-12-30T02:08:05.393Z",
+   "lab": "oso-network",
+   "pr": 214,
+   "ok": true,
+   "kind": "lemma",
+   "target": null,
+   "id": "L57",
+   "errors": []
+  },
+  {
+   "at": "2026-12-30T02:07:11.731Z",
+   "lab": "oso-network",
+   "pr": 213,
+   "ok": false,
+   "kind": "lemma",
+   "target": null,
+   "id": null,
+   "errors": [
+    "this lemma is already in the library as OSO.L56: cite it instead"
+   ]
+  },
+  {
+   "at": "2026-12-30T02:07:06.629Z",
+   "lab": "himalayajung",
+   "pr": 211,
+   "ok": true,
+   "kind": "lemma",
+   "target": null,
+   "id": "L56",
+   "errors": []
+  },
   {
    "at": "2026-12-30T01:46:43.064Z",
    "lab": "oso-network",
@@ -1727,46 +1802,6 @@
    "kind": "lemma",
    "target": null,
    "id": "L23",
-   "errors": []
-  },
-  {
-   "at": "2026-11-30T20:39:14.207Z",
-   "lab": "himalayajung",
-   "pr": 23,
-   "ok": true,
-   "kind": "lemma",
-   "target": null,
-   "id": "L22",
-   "errors": []
-  },
-  {
-   "at": "2026-11-30T20:35:12.470Z",
-   "lab": "himalayajung",
-   "pr": 22,
-   "ok": true,
-   "kind": "lemma",
-   "target": null,
-   "id": "L21",
-   "errors": []
-  },
-  {
-   "at": "2026-11-30T20:30:47.728Z",
-   "lab": "himalayajung",
-   "pr": 21,
-   "ok": true,
-   "kind": "lemma",
-   "target": null,
-   "id": "L20",
-   "errors": []
-  },
-  {
-   "at": "2026-11-30T20:27:16.854Z",
-   "lab": "himalayajung",
-   "pr": 20,
-   "ok": true,
-   "kind": "lemma",
-   "target": null,
-   "id": "L19",
    "errors": []
   }
  ]
