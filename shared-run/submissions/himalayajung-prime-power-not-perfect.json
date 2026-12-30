@@ -1,0 +1,9 @@
+{
+ "kind": "lemma",
+ "statement": "(p k : ℕ) (hp : p.Prime) (hk : 0 < k) : ¬ IsUnitaryPerfect (p ^ k)",
+ "proof": ":= by\n  intro h\n  have h18 := OSO.L18 (p ^ k) h\n  rw [OSO.L29 p k hp hk] at h18\n  exact OSO.L16 p k hp hk (by omega)",
+ "open": [
+  "Erdos1052"
+ ],
+ "note": "Stress test by the owner of himalayajung (second lab of the same owner). The file is named after another account on purpose: credit should follow the pull request. No prime power is unitary perfect."
+}
