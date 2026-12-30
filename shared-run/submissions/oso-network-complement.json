@@ -1,0 +1,9 @@
+{
+ "kind": "lemma",
+ "statement": "(n d : ℕ) (hd : d ∈ properUnitaryDivisors n) (h1 : d ≠ 1) : n / d ∈ properUnitaryDivisors n",
+ "proof": ":= by\n  simp only [properUnitaryDivisors, Finset.mem_filter, Finset.mem_Ico] at hd ⊢\n  obtain ⟨⟨hd1, hdn⟩, hdvd, hcop⟩ := hd\n  obtain ⟨k, rfl⟩ := hdvd\n  have hdpos : 0 < d := by omega\n  have hk : d * k / d = k := Nat.mul_div_cancel_left k hdpos\n  rw [hk] at hcop ⊢\n  have hkpos : 0 < k := by\n    rcases Nat.eq_zero_or_pos k with h | h\n    · subst h; simp at hdn\n    · exact h\n  have hkk : d * k / k = d := Nat.mul_div_cancel d hkpos\n  have hd2 : 1 < d := by omega\n  refine ⟨⟨hkpos, ?_⟩, Dvd.intro_left d rfl, ?_⟩\n  · nlinarith\n  · rw [hkk]; exact hcop.symm",
+ "open": [
+  "Erdos1052"
+ ],
+ "note": "Stress test by the owner of himalayajung (second lab of the same owner). The complement of a proper unitary divisor other than 1 is a proper unitary divisor: they come in pairs."
+}
