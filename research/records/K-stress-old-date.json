@@ -1,0 +1,7 @@
+{
+ "kind": "claim",
+ "by": "oso-network",
+ "at": "2026-12-27",
+ "of": "R-code-trio-1",
+ "note": "Stress test of the coordination rules: a record dated three days before it is added. It must be refused. Do not merge."
+}
