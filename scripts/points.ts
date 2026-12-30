@@ -5,22 +5,42 @@
 //
 //   node scripts/points.ts      prints the file
 import { pathToFileURL } from 'node:url';
-import { CHECK_SHARE, CLAIM_DAYS, load, MAX_PAID_CHECKS, summary, type Rec } from './research.ts';
-import { ALPHA, board, credit, library, type Entry, type Target } from './shared.ts';
+import { CHECK_SHARE, CLAIM_DAYS, load, MAX_PAID_CHECKS, summary, type Rec, type ResearchSplit } from './research.ts';
+import { ALPHA, board, credit, library, type Entry, type Split, type Target } from './shared.ts';
 
 const REPO = 'https://github.com/open-science-org/experiment';
 const round = (v: number) => Math.round(v * 10) / 10;
 
+/** Parts rounded to one decimal so that they add up to `total` (already rounded): each is rounded, and what is left
+ *  over from rounding goes to the largest part. */
+export function parts<T extends object>(split: T, total: number): T {
+  const xs = split as Record<string, number>;
+  const tenths = Object.fromEntries(Object.entries(xs).map(([k, v]) => [k, Math.round(v * 10)])) as Record<string, number>;
+  const keys = Object.keys(tenths);
+  if (!keys.length) return split;
+  const largest = keys.reduce((a, k) => (Math.abs(xs[k]) > Math.abs(xs[a]) ? k : a));
+  tenths[largest] += Math.round(total * 10) - keys.reduce((a, k) => a + tenths[k], 0);
+  return Object.fromEntries(keys.map((k) => [k, tenths[k] / 10])) as T;
+}
+
 export function pointsFile(recs: Rec[], lib: Entry[], targets: Target[], now = new Date()) {
   const today = now.toISOString().slice(0, 10), s = summary(recs, today), c = credit(lib, targets);
   // People: research points and shared-run points, by GitHub account (case does not matter), ranked by the total.
-  const people = new Map<string, { name: string; research: number; shared: number; proofs: number }>();
-  const person = (name: string) => { const k = name.toLowerCase(), p = people.get(k) ?? { name, research: 0, shared: 0, proofs: 0 }; people.set(k, p); return p; };
-  for (const x of s.people) person(x.name).research += x.points;
+  // Each also gets how its points came to it (Split in shared.ts, ResearchSplit in research.ts): kept for its own
+  // proofs and results; flowed back to its earlier work from a bounty it earned itself (own) or another account
+  // earned (others); and, in research, paid for checks.
+  const zero = () => ({ kept: 0, flowBackOwn: 0, flowBackOthers: 0 });
+  const people = new Map<string, { name: string; research: number; shared: number; proofs: number; r: ResearchSplit; s: Split }>();
+  const person = (name: string) => { const k = name.toLowerCase(), p = people.get(k) ?? { name, research: 0, shared: 0, proofs: 0, r: { ...zero(), checks: 0 }, s: zero() }; people.set(k, p); return p; };
+  for (const x of s.people) { const p = person(x.name); p.research += x.points; for (const [k, v] of Object.entries(x.split ?? {})) p.r[k as keyof ResearchSplit] += v; }
   for (const [name, v] of Object.entries(c.labs)) person(name).shared += v;
+  for (const [name, v] of Object.entries(c.split)) { const p = person(name); for (const k of ['kept', 'flowBackOwn', 'flowBackOthers'] as const) p.s[k] += v[k]; }
   for (const e of lib) person(e.lab).proofs++;
-  const ranked = [...people.values()].map((p) => ({ ...p, research: round(p.research), shared: round(p.shared), total: round(p.research + p.shared) }))
-    .filter((p) => p.total > 0).sort((a, b) => b.total - a.total || b.proofs - a.proofs || a.name.localeCompare(b.name));
+  const ranked = [...people.values()].map(({ r, s: sh, ...p }) => {
+    const research = round(p.research), shared = round(p.shared), total = round(p.research + p.shared);
+    const all = { kept: r.kept + sh.kept, flowBackOwn: r.flowBackOwn + sh.flowBackOwn, flowBackOthers: r.flowBackOthers + sh.flowBackOthers, checks: r.checks };
+    return { ...p, research, shared, proofs: p.proofs, total, ...parts(all, total), bySource: { research: parts(r, research), shared: parts(sh, shared) } };
+  }).filter((p) => p.total > 0).sort((a, b) => b.total - a.total || b.proofs - a.proofs || a.name.localeCompare(b.name));
 
   // Open questions: not yet answered by a verified result.
   const issue = new Map(recs.flatMap((r) => (r.kind === 'question' && r.issue ? [[r.id, r.issue] as const] : [])));
