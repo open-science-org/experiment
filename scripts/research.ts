@@ -142,19 +142,31 @@ export function statusOf(result: Result, recs: Rec[]): Status {
   return against && against >= verdicts.length - against ? 'contested' : 'verified';
 }
 
+/** How an account's research points came to it, as in the shared run (scripts/shared.ts, Split): `kept` is its
+ *  own share of a bounty its verified result earned; `flowBackOwn` and `flowBackOthers` reached its earlier results
+ *  and checks through buildsOn, from a bounty its own result earned (own) or another account's (others), whatever
+ *  records the value passed through; `checks` is what its first checks earned. Not rounded; they add up to its points. */
+export interface ResearchSplit { kept: number; flowBackOwn: number; flowBackOthers: number; checks: number }
+
 /** Everyone's points. A result is paid when it is the first verified answer to its question; a contested result
  *  is paid nothing, and neither is what it builds on, until a later result puts it right. A result that was contested
  *  and then verified again counts from the day it was verified again, so it cannot take the bounty back from a
  *  result that stood verified in between. */
 export function points(recs: Rec[]) {
   const byId = new Map(recs.map((r) => [r.id, r]));
-  const earned = new Map<string, number>(), people = new Map<string, number>();
-  const give = (id: string, by: string, v: number) => { earned.set(id, (earned.get(id) ?? 0) + v); people.set(by, (people.get(by) ?? 0) + v); };
-  const pay = (id: string, v: number, seen: Set<string>) => {
+  const earned = new Map<string, number>(), people = new Map<string, number>(), split = new Map<string, ResearchSplit>();
+  const give = (id: string, by: string, v: number, part: keyof ResearchSplit) => {
+    earned.set(id, (earned.get(id) ?? 0) + v); people.set(by, (people.get(by) ?? 0) + v);
+    const sp = split.get(by) ?? { kept: 0, flowBackOwn: 0, flowBackOthers: 0, checks: 0 };
+    split.set(by, sp); sp[part] += v;
+  };
+  // `from`: the account whose verified result earned the bounty this value is part of; `seen` is empty only for
+  // that result itself.
+  const pay = (id: string, v: number, seen: Set<string>, from: string) => {
     const r = byId.get(id)!;
     const parents = r.kind === 'result' ? r.buildsOn.filter((b) => byId.has(b) && !seen.has(b)) : [];
-    give(id, r.by, parents.length ? ALPHA * v : v);
-    for (const p of parents) pay(p, ((1 - ALPHA) * v) / parents.length, new Set([...seen, id]));
+    give(id, r.by, parents.length ? ALPHA * v : v, !seen.size ? 'kept' : same(r.by, from) ? 'flowBackOwn' : 'flowBackOthers');
+    for (const p of parents) pay(p, ((1 - ALPHA) * v) / parents.length, new Set([...seen, id]), from);
   };
   const results = recs.filter((r): r is Result => r.kind === 'result'), answered = new Map<string, string>();
   // Since when a result has stood verified: replay its checks in order and take the check that last turned its
@@ -173,7 +185,7 @@ export function points(recs: Rec[]) {
     const q = byId.get(r.question);
     if (q?.kind !== 'question' || answered.has(q.id)) continue;
     answered.set(q.id, r.id);
-    pay(r.id, q.bounty, new Set());
+    pay(r.id, q.bounty, new Set(), r.by);
   }
   // The first check of each result, whatever it found: the earliest MAX_PAID_CHECKS of them for each question.
   const firsts = results.flatMap((r) => { const first = inOrder(recs.filter((c): c is Check => c.kind === 'check' && c.of === r.id))[0]; return first ? [first] : []; });
@@ -182,10 +194,10 @@ export function points(recs: Rec[]) {
     const q = byId.get((byId.get(first.of) as Result).question);
     if (q?.kind !== 'question' || (paidChecks.get(q.id) ?? 0) >= MAX_PAID_CHECKS) continue;
     paidChecks.set(q.id, (paidChecks.get(q.id) ?? 0) + 1);
-    give(first.id, first.by, CHECK_SHARE * q.bounty);
+    give(first.id, first.by, CHECK_SHARE * q.bounty, 'checks');
   }
   const round = (m: Map<string, number>) => Object.fromEntries([...m].map(([k, v]) => [k, Math.round(v * 10) / 10]));
-  return { records: round(earned), people: round(people), answered: Object.fromEntries(answered) };
+  return { records: round(earned), people: round(people), split: Object.fromEntries(split), answered: Object.fromEntries(answered) };
 }
 
 /** What the command prints: open questions, each result's status, and the points. */
@@ -196,7 +208,7 @@ export function summary(recs: Rec[], today = new Date().toISOString().slice(0, 1
     questions: recs.filter((r): r is Question => r.kind === 'question').map((q) => ({ id: q.id, grade: q.grade, bounty: q.bounty, answeredBy: p.answered[q.id] ?? null, text: q.text })),
     results: results.map((r) => { const k0 = heldBy(r.id, today, recs), k = k0 && !recs.some((c) => c.kind === 'check' && c.of === r.id && same(c.by, k0.by)) ? k0 : undefined; return { id: r.id, by: r.by, question: r.question, status: statusOf(r, recs), claimedBy: k?.by ?? null, claimedUntil: k ? claimEnds(k) : null, buildsOn: r.buildsOn, points: p.records[r.id] ?? 0, where: r.where }; }),
     checks: recs.filter((r): r is Check => r.kind === 'check').map((c) => ({ id: c.id, by: c.by, of: c.of, verdict: c.verdict, points: p.records[c.id] ?? 0 })),
-    people: Object.entries(p.people).sort((a, b) => b[1] - a[1]).map(([name, pts]) => ({ name, points: pts })),
+    people: Object.entries(p.people).sort((a, b) => b[1] - a[1]).map(([name, pts]) => ({ name, points: pts, split: p.split[name] })),
   };
 }
 
