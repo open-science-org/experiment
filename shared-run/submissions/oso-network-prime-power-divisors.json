@@ -1,0 +1,9 @@
+{
+ "kind": "lemma",
+ "statement": "(p k : ℕ) (hp : p.Prime) (hk : 0 < k) : properUnitaryDivisors (p ^ k) = {1}",
+ "proof": ":= by\n  ext d\n  simp only [Finset.mem_singleton]\n  constructor\n  · intro hd\n    by_contra h1\n    have hlt := OSO.L7 _ _ hd\n    have hdvd := OSO.L1 _ _ hd\n    exact OSO.L19 p k d hp hdvd h1 (Nat.ne_of_lt hlt) (OSO.L6 _ _ hd)\n  · rintro rfl\n    exact OSO.L2 _ (Nat.one_lt_pow (Nat.pos_iff_ne_zero.mp hk) hp.one_lt)",
+ "open": [
+  "Erdos1052"
+ ],
+ "note": "Stress test by the owner of himalayajung (second lab of the same owner): the same statement as lab A sent a few minutes ago, with a different proof. Expected: refused as already there."
+}
