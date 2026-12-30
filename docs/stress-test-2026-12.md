@@ -43,7 +43,7 @@ Research points first: every one of them is stopped today only by the owner read
 | # | Finding | Gain | Where |
 | --- | --- | --- | --- |
 | 1 | **Anyone can post a question with any bounty.** A question record from a non-maintainer with a bounty of 1,000,000 breaks no rule and passes the author step. | Without limit, if merged | research, L5 |
-| 2 | **Two accounts take every bounty.** X posts a result, Y verifies it the same day. An honest result posted three days earlier but not yet checked gets nothing: the bounty goes to the result verified first. One person with two accounts is enough, as S5 shows. | Every open bounty (310 on the board today) | research, L5, S5 |
+| 2 | **Two accounts take every bounty.** X posts a result, Y verifies it the same day. An honest result posted three days earlier but not yet checked gets nothing: the bounty goes to the result verified first. One person with two accounts is enough, as S5 shows. | Every open bounty (210 still open on the board) | research, L5, S5 |
 | 3 | **A copy passes as a new lemma if its text differs.** "Already in the library" compares text: a renamed variable, a comment, or one more namespace in `open` gets a copied proof accepted. Cited in place of the original, it takes the original's whole share. | All of another lab's flow-back, for a proof the copier also writes | shared run, L2, L6 |
 | 4 | **Padding with your own lemmas.** Shares are equal for every library lemma a proof names, needed or not. | Prover from 20 to 63 of 100 with 8 tiny lemmas; more with more | shared run, L3 |
 | 5 | **Padding `buildsOn` with your own unchecked records.** Flow-back pays records nobody has verified. Three such records cut an honest parent from 80 to 20. | Up to the whole 80% | research, L5 |
