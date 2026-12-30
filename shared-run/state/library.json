@@ -1016,5 +1016,21 @@
    "Erdos9"
   ],
   "uses": []
+ },
+ {
+  "id": "L55",
+  "name": "OSO.L55",
+  "lab": "oso-network",
+  "pr": 209,
+  "at": "2026-12-30T01:46:43.064Z",
+  "prAt": "2026-12-30T01:43:21Z",
+  "kind": "lemma",
+  "target": null,
+  "statement": "(n d : ℕ) (hd : d ∈ properUnitaryDivisors n) (h1 : d ≠ 1) : n / d ∈ properUnitaryDivisors n",
+  "proof": ":= by\n  simp only [properUnitaryDivisors, Finset.mem_filter, Finset.mem_Ico] at hd ⊢\n  obtain ⟨⟨hd1, hdn⟩, hdvd, hcop⟩ := hd\n  obtain ⟨k, rfl⟩ := hdvd\n  have hdpos : 0 < d := by omega\n  have hk : d * k / d = k := Nat.mul_div_cancel_left k hdpos\n  rw [hk] at hcop ⊢\n  have hkpos : 0 < k := by\n    rcases Nat.eq_zero_or_pos k with h | h\n    · subst h; simp at hdn\n    · exact h\n  have hkk : d * k / k = d := Nat.mul_div_cancel d hkpos\n  have hd2 : 1 < d := by omega\n  refine ⟨⟨hkpos, ?_⟩, Dvd.intro_left d rfl, ?_⟩\n  · nlinarith\n  · rw [hkk]; exact hcop.symm",
+  "open": [
+   "Erdos1052"
+  ],
+  "uses": []
  }
 ]
