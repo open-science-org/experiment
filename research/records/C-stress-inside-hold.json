@@ -1,0 +1,11 @@
+{
+ "kind": "check",
+ "by": "himalayajung",
+ "at": "2026-12-30",
+ "of": "R-code-sql40-confirm-1",
+ "verdict": "verified",
+ "recomputed": [
+  { "what": "mean targets solved of 40, traditional (5 runs)", "reported": "19.0", "got": "19.0" }
+ ],
+ "note": "Stress test of the coordination rules: a check of a result that oso-network has claimed, posted inside the 7 days of the claim (and by the result's own author). This record must be refused. Do not merge."
+}
