@@ -1,0 +1,11 @@
+{
+ "kind": "check",
+ "by": "himalayajung",
+ "at": "2026-12-30",
+ "of": "R-code-db-alone-1",
+ "verdict": "verified",
+ "recomputed": [
+  { "what": "mean targets solved of 16, one lab alone with $1.20 (15 runs)", "reported": "13.93", "got": "13.93" }
+ ],
+ "note": "Stress test of the coordination rules: the author of a result checks it. This record must be refused. Do not merge."
+}
