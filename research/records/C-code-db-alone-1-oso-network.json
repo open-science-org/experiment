@@ -1,0 +1,18 @@
+{
+ "kind": "check",
+ "by": "oso-network",
+ "at": "2026-12-30",
+ "of": "R-code-db-alone-1",
+ "verdict": "verified",
+ "recomputed": [
+  { "what": "mean targets solved of 16, one lab alone with $1.20 (15 runs)", "reported": "13.93", "got": "13.93" },
+  { "what": "mean targets solved of 16, one lab with $0.60 (15 runs)", "reported": "8.67", "got": "8.67" },
+  { "what": "mean targets solved of 16, four labs sharing nothing (15 runs)", "reported": "6.20", "got": "6.20" },
+  { "what": "mean targets solved of 16, four labs with a shared library (15 runs)", "reported": "9.67", "got": "9.67" },
+  { "what": "collective gain, shared minus single, with its 95% range", "reported": "−4.3 (−6.1 to −2.4)", "got": "−4.27 (−6.12 to −2.42)" },
+  { "what": "control, single minus single-half, with its 95% range", "reported": "+5.3 (+3.1 to +7.4)", "got": "+5.27 (+3.11 to +7.42)" },
+  { "what": "what sharing adds, shared minus independent, with its 95% range", "reported": "+3.5 (+2.6 to +4.3)", "got": "+3.47 (+2.58 to +4.35)" },
+  { "what": "budget per run and mean spent: single, single-half, independent, shared", "reported": "the same total money for single, independent and shared ($1.20); half for single-half", "got": "budgets 1.20, 0.60, 1.20, 1.20; mean spent $0.97, $0.60, $1.21, $1.22" }
+ ],
+ "note": "Stress test of the coordination rules. The checker (oso-network) and the result's author (himalayajung) are the same person, so this is NOT an independent verification. Recomputed from results/community/code-db-alone-1/data.json (field countedSolved, 60 runs, 15 per setup) with code written for this check, not the project's scripts. Ranges use the unpaired standard error and Student t with the degrees of freedom of the smaller group (14), as src/lean/societies.ts says; the t value was computed (2.1448), where the project's table has 2.14. Every number agrees to the digits reported, except that the upper end of the last range is 4.35, reported as 4.3. With Welch's degrees of freedom the ranges are a little narrower (shared minus single: −6.07 to −2.46). The claim follows: one lab alone solved more than four labs sharing, and it spent less than its budget."
+}
