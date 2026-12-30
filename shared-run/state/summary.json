@@ -1,6 +1,6 @@
 {
  "alpha": 0.2,
- "updatedAt": "2026-12-30T02:07:06.638Z",
+ "updatedAt": "2026-12-30T02:07:11.741Z",
  "activeLabs": 2,
  "targets": [
   {
@@ -1375,10 +1375,22 @@
    "name": "oso-network",
    "points": 0,
    "proofs": 1,
-   "lastAt": "2026-12-30T01:46:43.064Z"
+   "lastAt": "2026-12-30T02:07:11.731Z"
   }
  ],
  "feed": [
+  {
+   "at": "2026-12-30T02:07:11.731Z",
+   "lab": "oso-network",
+   "pr": 213,
+   "ok": false,
+   "kind": "lemma",
+   "target": null,
+   "id": null,
+   "errors": [
+    "this lemma is already in the library as OSO.L56: cite it instead"
+   ]
+  },
   {
    "at": "2026-12-30T02:07:06.629Z",
    "lab": "himalayajung",
@@ -1773,16 +1785,6 @@
    "kind": "lemma",
    "target": null,
    "id": "L21",
-   "errors": []
-  },
-  {
-   "at": "2026-11-30T20:30:47.728Z",
-   "lab": "himalayajung",
-   "pr": 21,
-   "ok": true,
-   "kind": "lemma",
-   "target": null,
-   "id": "L20",
    "errors": []
   }
  ]

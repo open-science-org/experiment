@@ -606,5 +606,17 @@
   "target": null,
   "id": "L56",
   "errors": []
+ },
+ {
+  "at": "2026-12-30T02:07:11.731Z",
+  "lab": "oso-network",
+  "pr": 213,
+  "ok": false,
+  "kind": "lemma",
+  "target": null,
+  "id": null,
+  "errors": [
+   "this lemma is already in the library as OSO.L56: cite it instead"
+  ]
  }
 ]
