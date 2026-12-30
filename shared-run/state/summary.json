@@ -1,6 +1,6 @@
 {
  "alpha": 0.2,
- "updatedAt": "2026-12-30T02:07:11.741Z",
+ "updatedAt": "2026-12-30T02:08:05.410Z",
  "activeLabs": 2,
  "targets": [
   {
@@ -790,6 +790,21 @@
    "pr": 211,
    "points": 0,
    "statement": "(p k : ℕ) (hp : p.Prime) (hk : 0 < k) : properUnitaryDivisors (p ^ k) = {1}"
+  },
+  {
+   "id": "L57",
+   "lab": "oso-network",
+   "kind": "lemma",
+   "target": null,
+   "uses": [
+    "L16",
+    "L18",
+    "L29"
+   ],
+   "at": "2026-12-30T02:08:05.393Z",
+   "pr": 214,
+   "points": 0,
+   "statement": "(p k : ℕ) (hp : p.Prime) (hk : 0 < k) : ¬ IsUnitaryPerfect (p ^ k)"
   }
  ],
  "steps": [
@@ -1374,11 +1389,33 @@
   {
    "name": "oso-network",
    "points": 0,
-   "proofs": 1,
-   "lastAt": "2026-12-30T02:07:11.731Z"
+   "proofs": 2,
+   "lastAt": "2026-12-30T02:08:05.393Z"
   }
  ],
  "feed": [
+  {
+   "at": "2026-12-30T02:08:05.393Z",
+   "lab": "oso-network",
+   "pr": 214,
+   "ok": false,
+   "kind": "lemma",
+   "target": null,
+   "id": null,
+   "errors": [
+    "this lemma is already in the library as OSO.L34: cite it instead"
+   ]
+  },
+  {
+   "at": "2026-12-30T02:08:05.393Z",
+   "lab": "oso-network",
+   "pr": 214,
+   "ok": true,
+   "kind": "lemma",
+   "target": null,
+   "id": "L57",
+   "errors": []
+  },
   {
    "at": "2026-12-30T02:07:11.731Z",
    "lab": "oso-network",
@@ -1765,26 +1802,6 @@
    "kind": "lemma",
    "target": null,
    "id": "L23",
-   "errors": []
-  },
-  {
-   "at": "2026-11-30T20:39:14.207Z",
-   "lab": "himalayajung",
-   "pr": 23,
-   "ok": true,
-   "kind": "lemma",
-   "target": null,
-   "id": "L22",
-   "errors": []
-  },
-  {
-   "at": "2026-11-30T20:35:12.470Z",
-   "lab": "himalayajung",
-   "pr": 22,
-   "ok": true,
-   "kind": "lemma",
-   "target": null,
-   "id": "L21",
    "errors": []
   }
  ]

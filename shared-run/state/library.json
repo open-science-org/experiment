@@ -1053,5 +1053,25 @@
    "L17",
    "L26"
   ]
+ },
+ {
+  "id": "L57",
+  "name": "OSO.L57",
+  "lab": "oso-network",
+  "pr": 214,
+  "at": "2026-12-30T02:08:05.393Z",
+  "prAt": "2026-12-30T02:04:58Z",
+  "kind": "lemma",
+  "target": null,
+  "statement": "(p k : ℕ) (hp : p.Prime) (hk : 0 < k) : ¬ IsUnitaryPerfect (p ^ k)",
+  "proof": ":= by\n  intro h\n  have h18 := OSO.L18 (p ^ k) h\n  rw [OSO.L29 p k hp hk] at h18\n  exact OSO.L16 p k hp hk (by omega)",
+  "open": [
+   "Erdos1052"
+  ],
+  "uses": [
+   "L16",
+   "L18",
+   "L29"
+  ]
  }
 ]
