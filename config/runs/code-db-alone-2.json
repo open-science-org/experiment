@@ -1,0 +1,30 @@
+{
+ "design": "2026-12-28, proposed in issue #206 (step 1: $16.20 at the reference price; at most $40.50; hard cap $45). Design fixed in advance (docs/ai-agent-results.md, section 4au). Set: db (a small SQL database, 16 targets). Claude Haiku labs through Claude Code, effort medium, 2 repairs, library lookup on, budgets shown in turns, labs may not stop, fixed budgets (f 0), m 0, m_bit 0, knowledge reward off, 300 rounds. Revised before any run on 2026-12-28 by the owner's choice: $0.60 a run in place of $0.80, no ceiling check, and two labs sharing a library in place of OSO flow-back. $0.60 a run at the reference price. Setups in this run id: one lab alone (single), as a control one lab alone with half the money, $0.30 (single-half), four labs with a shared library at $0.15 each (shared, public at once, α 1) and four labs with a plain planner at $0.15 each (planner-plain, lab 1 assigns and writes no code, 3 work). Setup in run id code-db-alone-2-two, run in the same batches: two labs with a shared library at $0.30 each (shared). Measures fixed in advance: (1) targets solved of 16 by the end of a run; (2) work in dollars to reach 4 targets, with how many runs reached 4 (reported from the run summaries, no planned difference). Planned comparisons on targets solved, as differences of means with 95% ranges, read in this order: single minus single-half (the control; if its range includes 0 the others are not read); shared minus single; two labs minus single; planner-plain minus single; two labs minus shared and planner-plain minus shared (what each adds to a group of four). The two comparisons with two labs cross the run ids and are computed with the command in section 4au. Gap the runs are meant to see: 3 targets. Step 1: 6 runs per setup (30 runs, $16.20). Then the standard deviation of targets solved, pooled over the single and four-lab shared runs, sets the runs per setup: 15.7 × (spread ÷ 3)², rounded up, plus 1. At 6 or less there is no step 2; above 15 the runs stop after step 1 and report; otherwise repeats up to that number. A run cut by the usage limit is run again from the start and the cut run is not counted, its cost counted in the cap; payout audits must balance.",
+ "effects": {
+  "measure": "targetsSolved",
+  "name": "targets solved",
+  "contrasts": [
+   {
+    "label": "Control, expected above 0 (one lab alone minus one lab with half)",
+    "a": "single",
+    "b": "single-half",
+    "control": true
+   },
+   {
+    "label": "Four labs with a shared library minus one lab alone",
+    "a": "shared",
+    "b": "single"
+   },
+   {
+    "label": "Plain planner minus one lab alone",
+    "a": "planner-plain",
+    "b": "single"
+   },
+   {
+    "label": "What a planner adds to a group of four (plain planner minus shared library)",
+    "a": "planner-plain",
+    "b": "shared"
+   }
+  ]
+ }
+}

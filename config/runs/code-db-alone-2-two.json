@@ -1,0 +1,8 @@
+{
+ "design": "2026-12-28, proposed in issue #206 (part of the $45 cap). Design fixed in advance (docs/ai-agent-results.md, section 4au). This id is one setup of code-db-alone-2: two labs with a shared library, $0.30 each, $0.60 a run (shared, public at once, α 1). It has its own id because the society key shared is also used by the four-lab setup in code-db-alone-2. Set: db (a small SQL database, 16 targets). Claude Haiku labs through Claude Code, effort medium, 2 repairs, library lookup on, budgets shown in turns, labs may not stop, fixed budgets (f 0), m 0, m_bit 0, knowledge reward off, 300 rounds. Revised before any run on 2026-12-28 by the owner's choice: $0.60 a run in place of $0.80, no ceiling check, and two labs sharing a library in place of OSO flow-back. Run in the same batches as code-db-alone-2, the same number of repeats. Comparisons (two labs minus one lab alone; two labs minus four labs sharing) are computed across the two run ids with the command in section 4au.",
+ "effects": {
+  "measure": "targetsSolved",
+  "name": "targets solved",
+  "contrasts": []
+ }
+}

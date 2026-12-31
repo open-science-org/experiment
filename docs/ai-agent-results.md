@@ -1547,6 +1547,140 @@ The repo's method (`diffRange` in `src/lean/societies.ts`, used for the run page
 - OSO α 0.2 does better: the first clear gain for flow-back.
 - Nothing moves by about 5 targets: none of these is the main cost on this set; the next test is a task one lab cannot hold.
 
+## 4au. Coding, db set: can any group of labs match one lab alone? Design fixed in advance (planned 2026-12-28)
+
+**Why.** In [4ar](#4ar-coding-db-set-one-lab-alone-against-four-labs-with-the-same-money-design-fixed-in-advance-6-to-20-runs-per-setup-planned-2026-12-25) one lab with $1.20 solved 13.93 of 16 targets and four labs sharing with $0.30 each solved 9.67 (shared minus single −4.3, −6.1 to −2.4). The one lab solved all 16 in 9 of 15 runs, so the true gap may be larger. Recounted for this plan from the raw runs of 4ar (`lean/runs/`, not in the repository): the sharing group spent 25% of its money on turns not accepted (one lab: 19%) and 6% on solutions to targets another lab had already solved, and it never solved T12, T13, T15 or T16. [4at](#4at-coding-trio-set-why-does-a-group-fall-short-of-one-lab-design-fixed-in-advance-5-runs-per-setup-planned-2026-12-27) asks what costs a group its targets on the trio set, which is private and uses strong labs. This run is its counterpart on the public db set, with the 4ar settings and half the money. One lab with $0.60 is already measured in 4ar (`single-half`: 8.67 of 16, never above 12 in 15 runs), so no setup is expected to reach the ceiling and no ceiling check is made. It was proposed in [issue #206](https://github.com/open-science-org/experiment/issues/206).
+
+**Question:** With the same total money, does any way of organising a group of labs match one lab alone, on a public set anyone can rerun?
+
+**Plan, fixed before the run** (run `code-db-alone-2`, with the two-lab setup under `code-db-alone-2-two`; design and comparisons in [config/runs/code-db-alone-2.json](../config/runs/code-db-alone-2.json) and [code-db-alone-2-two.json](../config/runs/code-db-alone-2-two.json)). The set is the db set ([code/README.md](../code/README.md)): a small SQL database, public, 16 targets. Every lab is Claude Haiku through Claude Code (`code:haiku`), effort medium, 2 repairs, library lookup on, budgets shown in turns, labs may not stop, fixed budgets (no `--follow`), knowledge reward off, 300 rounds. These are the settings of 4ar; only the money and the setups differ. A lab alone gets as many rounds as four labs have turns (1,200), so money is its limit. Money is at the reference price.
+
+| Setup | Run id | Key | public-when | α | m | m_bit | f | Labs | Money a run |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| One lab alone | `code-db-alone-2` | `single` | never shared | 1 | 0 | 0 | 0 | 1 | $0.60 |
+| Control: one lab alone, half the money | `code-db-alone-2` | `single-half` | never shared | 1 | 0 | 0 | 0 | 1 | $0.30 |
+| Four labs, shared library | `code-db-alone-2` | `shared` | at once | 1 | 0 | 0 | 0 | 4 | $0.15 each |
+| Four labs, plain planner | `code-db-alone-2` | `planner-plain` | at once | 1 | 0 | 0 | 0 | 4 (1 plans, 3 work) | $0.15 each |
+| Two labs, shared library | `code-db-alone-2-two` | `shared` | at once | 1 | 0 | 0 | 0 | 2 | $0.30 each |
+
+- **Two labs** tests whether splitting the money thinner is what costs the group. It has its own run id because it uses the key `shared`, which the four-lab setup already uses; 4at does the same.
+- **No flow-back setup.** With fixed budgets flow-back moves no money, so it would test only the wording of the rules; flow-back with money following earnings is in 4at.
+- **The plain planner.** Lab 1 assigns targets each round and writes no code. It has the same information as the labs: no strategy advice and no report of what failed last round. Its planning calls are charged to its own $0.15. What it does not spend is not passed to the other three, so this setup may spend less than $0.60. Money spent is reported.
+
+**Measures, fixed in advance.**
+
+1. Targets solved of 16 by the end of a run.
+2. The cheap goal: work in dollars to reach 4 targets, with how many runs reached 4. It is the run summary's "money to 4 targets" (`--k 4`), where a run that never got there counts at its setup's full money ($0.30 for the control), so it is read with the count. The config can carry planned differences for one measure only, so this one has none.
+
+**Why 4 targets.** 4ar used 8. At this money most group and control runs would not reach 8. The counts below are **rough**: the saved 4ar runs, each counted only up to the new money (the turn that crosses it included). Real labs are told how many turns their money pays for, so they may work differently with less.
+
+| 4ar runs, counted up to (rough) | Reached 4 | Reached 5 | Reached 8 |
+| --- | --- | --- | --- |
+| `single`, $0.60 | 13 of 15 | 13 of 15 | 13 of 15 |
+| `shared` (four labs), $0.60 | 14 of 15 | 14 of 15 | 4 of 15 |
+| `single-half`, $0.30 (stands for the control) | 10 of 15 | 6 of 15 | 0 of 15 |
+
+4 is the highest count that at least half the runs of all three reach.
+
+**Planned comparisons** on targets solved, each a difference of means with its 95% range (Student t, runs not paired), no p-values, read in this order:
+
+1. **Control,** expected clearly above 0: `single` minus `single-half`. If its range includes 0, the others are not read.
+2. `shared` (four labs) minus `single`: does the 4ar result repeat without a ceiling?
+3. Two labs minus `single`.
+4. `planner-plain` minus `single`.
+5. What each adds to a group of four: two labs minus `shared`, and `planner-plain` minus `shared`.
+
+There are five comparisons after the control and no correction for their number.
+
+**The gap the runs are meant to see:** 3 targets of 16.
+
+**Runs, in two steps fixed in advance:**
+
+- **Step 1:** 6 runs per setup, 30 runs, $16.20 (6 × $2.70: $0.60 + $0.30 + 3 × $0.60).
+- **Then the rule of 4ar.** The spread is the standard deviation of targets solved, pooled over the `single` and four-lab `shared` runs of step 1. The runs per setup are 15.7 × (spread ÷ 3)², rounded up, plus 1. Only the spread is used, whatever the means show. The number holds for every setup, two labs included.
+- **Step 2:** at 6 or less there is no step 2. Above 15 the runs stop after step 1, report, and give the smallest gap they could have seen. Otherwise repeats up to that number.
+- **Money:** at 15 runs per setup the whole is $40.50 (15 × $2.70). **Hard cap $45,** cut runs included. If the cap stops step 2 early, the report gives what ran and the smallest gap it could have seen.
+
+**Commands.** Commit first, so every run uses one version. The code sandbox needs macOS `sandbox-exec`, Docker or bubblewrap. Add `--dry-run` to see what a command would do without calling a model; the line it prints is for one repeat ($2.10 for `$run`, $0.60 for `$two`).
+
+```sh
+base="node src/lean/cli.ts community --domain code --problems db --effort medium --repairs 2 --lookup yes \
+  --budget-turns yes --may-stop no --knowledge off --rounds 300 --k 4 --parallel --live yes"
+run="$base --config config/runs/code-db-alone-2.json --run code-db-alone-2 \
+  --societies single,single-half,shared,planner-plain --agents code:haiku,code:haiku,code:haiku,code:haiku --budget 0.15"
+two="$base --config config/runs/code-db-alone-2-two.json --run code-db-alone-2-two \
+  --societies shared --agents code:haiku,code:haiku --budget 0.30"
+$run --repeats 2 & $two --repeats 2; wait                                  # step 1, batch 1
+$run --repeats 4 --from-rep 3 & $two --repeats 4 --from-rep 3; wait        # batch 2
+$run --repeats 6 --from-rep 5 & $two --repeats 6 --from-rep 5; wait        # batch 3
+node scripts/audit-runs.ts code-db-alone-2                                 # both run ids
+node scripts/runs-needed.ts --run code-db-alone-2 --a shared --b single --gap 3
+```
+
+**The comparisons across the two run ids.** `runs-needed` and the run page each read one run id. The two comparisons with two labs are computed from both runs' `data.json` with the harness's own formula (`diffRange` in `src/lean/societies.ts`: Student t, runs not paired, degrees of freedom from the smaller group), so they are read the same way as the others:
+
+```sh
+node --input-type=module -e "
+import { readFileSync } from 'node:fs';
+import { diffRange } from './src/lean/societies.ts';
+const got = (id, key) => JSON.parse(readFileSync('results/community/' + id + '/data.json')).runs.filter((r) => r.society === key).map((r) => r.stats.targetsSolved);
+const two = got('code-db-alone-2-two', 'shared');
+for (const [label, key] of [['two labs minus single', 'single'], ['two labs minus shared', 'shared']]) console.log(label, two.length, diffRange(two, got('code-db-alone-2', key)));
+"
+```
+
+- **How it runs.** In the proposer's cloud container, as 4ar did (bubblewrap sandbox), in batches of two repeats, back to back across usage windows, streamed to the Live page from the first turn. The two commands of a batch run side by side, so every setup meets the same window. It starts only after this design is merged to master. A batch of two repeats is 10 runs at once; if that is too many for the container (4 CPUs), batches of one repeat are used.
+- **A cut run** has a `stopped.json` in its folder. Move the folder to `lean/runs/cut-<its name>` (add a number if that exists), then give that command again with `--from-rep` one above its `--repeats` (for batch 1: `--repeats 2 --from-rep 3`). Only the missing run is run. A cut run is not counted; its cost is counted in the cap.
+- **Step 2's number** is the last line of `runs-needed`. Go on in the same way, at most 2 repeats a batch, up to that number (`--repeats 8 --from-rep 7`, and so on).
+- **The hard cap** is kept by hand, since the command line has no cap across commands. Before each batch, add up what has been spent, and do not start the batch if that plus the batch ($2.70 a repeat, and a little for library searches the harness pays) would pass $45:
+
+```sh
+node -e "const fs=require('fs');import('./scripts/funding-timing-measures.ts').then(m=>{let t=0;for(const d of fs.readdirSync('lean/runs'))if(/^(cut-)?code-db-alone-2(-two)?-r/.test(d)&&fs.existsSync('lean/runs/'+d+'/actions.jsonl'))t+=m.costOfLines(fs.readFileSync('lean/runs/'+d+'/actions.jsonl','utf8'));console.log(t.toFixed(2))})"
+```
+
+**How it relates to [4at](#4at-coding-trio-set-why-does-a-group-fall-short-of-one-lab-design-fixed-in-advance-5-runs-per-setup-planned-2026-12-27).** The same question, there on the private trio set with strong labs, here on the public db set with the 4ar labs. 4at changes one thing at a time from a group of 8 whose money follows earnings. Here budgets are fixed, so "money at the start" is already the base. "Fewer labs" is in both: 8 to 2 there, 4 to 2 here. Flow-back is tested there, where it moves money, and not here.
+
+**What each outcome would mean, fixed in advance.** A setup **matches** one lab only if the range of its difference from `single` lies wholly above −3. It **falls short** if the range lies wholly below 0. A range that includes 0 and reaches −3 is not settled.
+
+- The control's range includes 0: the test cannot see the difference between more and less money here, and nothing else is read.
+- `shared` falls short again: the 4ar result repeats without a ceiling. If `shared` matches, the 4ar result depended on the money level or the ceiling.
+- Two labs above four: splitting the money thinner is part of what costs the group. A range of two labs minus four that includes 0 does not settle it.
+- Two labs or the planner match where four sharing do not: a way of organising a group seen to keep up with one lab. Next: repeat it on a second set and model.
+- `planner-plain` above `shared`: assigning targets saves more than the planner costs.
+- No group matches: none of these three is as good as one lab on this set.
+
+**What the proposer expects (written before any run; a stated expectation, not the simulation).** Written by Claude Code for the owner.
+
+- (a) Control: `single` solves at least 3 more targets than `single-half`.
+- (b) Four labs sharing minus `single`: −2 or lower.
+- (c) Two labs minus four labs sharing: above 0 and at most +4.
+- (d) `planner-plain` minus `shared`: between −3 and +1.
+
+**What the simulation predicts (free, no model runs).** The same simulation and the same fitted money as 4ar, mapped in proportion: 0.15 of one pass of the graph stood for $1.20, so 0.075 (363 units) stands for $0.60, and half of it (181.5) for the control. Command: `node scripts/sim-bottlenecks.ts --alone --money 0.075 --seeds 20000 --eta 0.6 --sets db`. Its `--alone` mode has one lab and four labs only, with no planner, so it predicts nothing for two labs or for the planner.
+
+| Setup | Targets solved of 16 (95% range) |
+| --- | --- |
+| One lab, all the money | 6.1 (6.0 to 6.1) |
+| Four labs, everything public at once | 6.0 (6.0 to 6.0) |
+| One lab, half the money | 2.6 (2.6 to 2.7) |
+
+| Planned difference | Targets (95% range) |
+| --- | --- |
+| Control: `single` minus `single-half` | +3.4 (3.4 to 3.4) |
+| `shared` minus `single` | 0.0 (0.0 to 0.0) |
+
+The ranges show only the spread between simulated runs. In 4ar the same simulation missed the collective gain (0.0 predicted, −4.3 seen).
+
+**How the run meets [stage 1](roadmap.md#stage-1-a-test-that-can-tell-designs-apart)'s five conditions.**
+
+| Condition | In this plan |
+| --- | --- |
+| The gap, with its runs and money, from the test bed's known spread | 3 targets of 16. 4ar's pooled spread was 2.36 at 15 runs; step 1's spread sets the number, at most 15 (cap $45). |
+| A positive control | `single` minus `single-half`: twice the money. |
+| The baseline: one lab alone with the same money | `single`, $0.60. |
+| Labs that act on the rule under test | For sharing, yes: 43.2 builds on another lab's function a run under the shared library in 4ar; reported again. For the planner, whether labs follow their assignments has not been measured. |
+| Both goal measures, once saved runs show they differ | Both named: targets solved, and work to reach 4 targets. The second has no planned difference, and the check on saved runs that the two rank setups differently is still not done. |
+
 ## 5. Is the test setup sound? (harness checks)
 
 | Check | Result |
