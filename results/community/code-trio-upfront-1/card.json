@@ -1,0 +1,37 @@
+{
+ "id": "code-trio-upfront-1",
+ "kind": "race",
+ "date": "2026-12-30",
+ "title": "Why does a group fall short of one lab? Trio set (40 targets), 8 strong Claude Haiku labs with $0.75 each, sharing only, all money at the start (f 0); 5 runs (planned Dec 27)",
+ "ranAt": "2026-12-27T23:14:51.658Z",
+ "design": {
+  "question": "On the trio set, does giving all the money at the start do better than money that follows earnings, for 8 strong labs? Measure fixed in advance: targets solved of 40; then the share of the 3 parser targets (T5, T17, T29) a run solves.",
+  "compare": "Shared library (public at once · α 1 · m 0 · m_bit 0 · f 0)",
+  "fixed": "the same 8 agents (the single agent: the first, with all the money), $6.00 in all, the tests check every function",
+  "measure": "targets proved by the end of a run, of 40; money to reach 2 targets is shown beside it",
+  "better": "higher",
+  "runs": "5 runs per setup, not paired"
+ },
+ "answer": "8 strong labs, Shared library with all the money at the start (public at once · α 1 · m 0 · m_bit 0 · f 0), solved 34.80 (95% range 34.24 to 35.36) targets of 40 a run, passed 2 of the 3 parsers in every run (never T29), and spent all $6 by round 49 to 59. Minus 8 strong labs with $0.75 each, sharing only with money following earnings (code-trio-strong-1, run Dec 26 to 27, so not side by side): 3.80 (95% range 0.70 to 6.90). Minus one strong lab alone with $6 (code-trio-single-1, run Dec 26, 40 of 40 in every run for about $1.60): -5.20 (95% range -5.76 to -4.64).",
+ "table": [
+  {
+   "society": "Shared library (public at once · α 1 · m 0 · m_bit 0 · f 0)",
+   "targets proved": "34.80 ± 0.45 of 40",
+   "money to 2 targets": "$0.12 (5 of 5 got there)",
+   "spent": "$6.04",
+   "lemmas proved": "191.00",
+   "built on another lab": "123.20",
+   "lemmas proved twice": "0.00",
+   "targets proved twice": "115.60",
+   "helpers written twice (same name, another lab)": "24.60"
+  }
+ ],
+ "caveats": [
+  "Labs could not stop early: each worked until its money or the rounds ran out, so setups are compared at the same money spent.",
+  "Rewards differ from the current simulation model: code runs (since 2026-12-09): a function counts as used only if it ran while the work was checked, a wrapper passes its share to what it wraps, and a set may fold tiny functions into their users and pay every target the same bounty (code/README.md); the knowledge reward is off (the simulation pays 1 per new bit since v5): Lean has no agreed measure of a result's new knowledge yet, see docs/design.md; value flowing back is split by the lines each parent saves (its own proof's length in symbols), a stand-in for the work it saves (1/p) in the simulation; labs of different strength: a lab's strength here is its model, its reasoning effort and its repairs, and a stronger lab's turn costs more; in the simulation a weak lab's success chance on hidden lemmas is multiplied by one number (lemmaSkill, docs/equations.md section 4) and every attempt costs the same. Money and rewards follow the same rules on both sides.",
+  "Table values are mean ± standard deviation over runs. Above: means with 95% ranges (Student t), and differences between setups with their 95% ranges; runs are not paired."
+ ],
+ "cost": "$30.19 as charged",
+ "page": "results/community/code-trio-upfront-1/summary.md",
+ "chart": "results/community/code-trio-upfront-1/figures/progress.svg"
+}
