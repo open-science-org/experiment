@@ -241,17 +241,30 @@ export async function checkOne(file: string, before?: Entry[]): Promise<Verdict>
   return { file, ok: errors.length === 0, errors, uses: lib.filter((e) => uses.includes(e.name)).map((e) => e.id), submission: sub, ...(mine !== null ? { stated: mine } : {}) };
 }
 
+/** How an account's points came to it. `kept`: its own share (α, or all of it when the proof used nothing) of
+ *  a bounty it earned itself, by proving the target. `flowBackOwn` and `flowBackOthers`: value that flowed back to
+ *  its earlier lemmas because a later proof used them, split by who earned the bounty the value started from: its
+ *  own target proofs (own), or another account's (others), whatever lemmas the value passed through on the way.
+ *  Accounts are compared without regard to case. The three add up to the account's credit. */
+export interface Split { kept: number; flowBackOwn: number; flowBackOthers: number }
+
 /** Everyone's credit: each target's bounty, paid once, flowing back through the library under α. */
 export function credit(lib: Entry[], targets: Target[]) {
   const byId = new Map(lib.map((e) => [e.id, e]));
-  const earned = new Map<string, number>(), lab = new Map<string, number>();
-  const pay = (id: string, v: number) => {
+  const earned = new Map<string, number>(), lab = new Map<string, number>(), split = new Map<string, Split>();
+  // `from`: the lab that proved the target this value is part of the bounty of; `top`: this is that proof itself.
+  const pay = (id: string, v: number, from: string, top = false) => {
     const e = byId.get(id)!;
     const parents = e.uses.filter((u) => byId.has(u));
     const keep = parents.length ? ALPHA * v : v;
     earned.set(id, (earned.get(id) ?? 0) + keep);
     lab.set(e.lab, (lab.get(e.lab) ?? 0) + keep);
-    for (const p of parents) pay(p, ((1 - ALPHA) * v) / parents.length);
+    const sp = split.get(e.lab) ?? { kept: 0, flowBackOwn: 0, flowBackOthers: 0 };
+    split.set(e.lab, sp);
+    if (top) sp.kept += keep;
+    else if (e.lab.toLowerCase() === from.toLowerCase()) sp.flowBackOwn += keep;
+    else sp.flowBackOthers += keep;
+    for (const p of parents) pay(p, ((1 - ALPHA) * v) / parents.length, from);
   };
   const paid = new Set<string>();
   // A proof copied from an open pull request can finish its check first; the bounty goes to the one opened first.
@@ -261,9 +274,9 @@ export function credit(lib: Entry[], targets: Target[]) {
     const t = targets.find((x) => x.id === e.target);
     if (!t) continue;
     paid.add(e.target);
-    pay(e.id, t.bounty);
+    pay(e.id, t.bounty, e.lab, true);
   }
-  return { entries: Object.fromEntries(earned), labs: Object.fromEntries(lab), solved: [...paid] };
+  return { entries: Object.fromEntries(earned), labs: Object.fromEntries(lab), split: Object.fromEntries(split), solved: [...paid] };
 }
 
 /** The public summary the site reads: board, labs, latest verdicts, solved targets. */

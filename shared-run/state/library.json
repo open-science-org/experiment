@@ -1016,5 +1016,62 @@
    "Erdos9"
   ],
   "uses": []
+ },
+ {
+  "id": "L55",
+  "name": "OSO.L55",
+  "lab": "oso-network",
+  "pr": 209,
+  "at": "2026-12-30T01:46:43.064Z",
+  "prAt": "2026-12-30T01:43:21Z",
+  "kind": "lemma",
+  "target": null,
+  "statement": "(n d : ℕ) (hd : d ∈ properUnitaryDivisors n) (h1 : d ≠ 1) : n / d ∈ properUnitaryDivisors n",
+  "proof": ":= by\n  simp only [properUnitaryDivisors, Finset.mem_filter, Finset.mem_Ico] at hd ⊢\n  obtain ⟨⟨hd1, hdn⟩, hdvd, hcop⟩ := hd\n  obtain ⟨k, rfl⟩ := hdvd\n  have hdpos : 0 < d := by omega\n  have hk : d * k / d = k := Nat.mul_div_cancel_left k hdpos\n  rw [hk] at hcop ⊢\n  have hkpos : 0 < k := by\n    rcases Nat.eq_zero_or_pos k with h | h\n    · subst h; simp at hdn\n    · exact h\n  have hkk : d * k / k = d := Nat.mul_div_cancel d hkpos\n  have hd2 : 1 < d := by omega\n  refine ⟨⟨hkpos, ?_⟩, Dvd.intro_left d rfl, ?_⟩\n  · nlinarith\n  · rw [hkk]; exact hcop.symm",
+  "open": [
+   "Erdos1052"
+  ],
+  "uses": []
+ },
+ {
+  "id": "L56",
+  "name": "OSO.L56",
+  "lab": "himalayajung",
+  "pr": 211,
+  "at": "2026-12-30T02:07:06.629Z",
+  "prAt": "2026-12-30T02:04:09Z",
+  "kind": "lemma",
+  "target": null,
+  "statement": "(p k : ℕ) (hp : p.Prime) (hk : 0 < k) : properUnitaryDivisors (p ^ k) = {1}",
+  "proof": ":= by\n  have h17 := OSO.L17 (p ^ k) (pow_pos hp.pos k)\n  rw [OSO.L26 p k hp hk] at h17\n  have hne : (1 : ℕ) ≠ p ^ k := OSO.L16 p k hp hk\n  have hnot := OSO.L13 (p ^ k)\n  ext d\n  simp only [Finset.mem_singleton]\n  constructor\n  · intro hd\n    have hmem : d ∈ insert (p ^ k) (properUnitaryDivisors (p ^ k)) := Finset.mem_insert_of_mem hd\n    rw [← h17] at hmem\n    simp only [Finset.mem_insert, Finset.mem_singleton] at hmem\n    rcases hmem with h | h\n    · exact h\n    · exact absurd (h ▸ hd) hnot\n  · rintro rfl\n    have hmem : (1 : ℕ) ∈ insert (p ^ k) (properUnitaryDivisors (p ^ k)) := by rw [← h17]; simp\n    rcases Finset.mem_insert.mp hmem with h | h\n    · exact absurd h hne\n    · exact h",
+  "open": [
+   "Erdos1052"
+  ],
+  "uses": [
+   "L13",
+   "L16",
+   "L17",
+   "L26"
+  ]
+ },
+ {
+  "id": "L57",
+  "name": "OSO.L57",
+  "lab": "oso-network",
+  "pr": 214,
+  "at": "2026-12-30T02:08:05.393Z",
+  "prAt": "2026-12-30T02:04:58Z",
+  "kind": "lemma",
+  "target": null,
+  "statement": "(p k : ℕ) (hp : p.Prime) (hk : 0 < k) : ¬ IsUnitaryPerfect (p ^ k)",
+  "proof": ":= by\n  intro h\n  have h18 := OSO.L18 (p ^ k) h\n  rw [OSO.L29 p k hp hk] at h18\n  exact OSO.L16 p k hp hk (by omega)",
+  "open": [
+   "Erdos1052"
+  ],
+  "uses": [
+   "L16",
+   "L18",
+   "L29"
+  ]
  }
 ]
