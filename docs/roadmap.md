@@ -1,6 +1,6 @@
 # Roadmap
 
-**Status:** proposed, 2026-12-25, updated 2026-12-26 with the results of `code-db-alone-1`, `code-trio-1` and its late arm `code-trio-single-1`, and `qrm3-timing-1`, and on 2026-12-27 with the two later trio arms `code-trio-single-weak-1` and `code-trio-strong-1`, for the owner to confirm or change. Revised the same day after an independent review, which found that the first version's stages could all be met without answering the question. Numbers marked *proposed* are suggestions, not decisions.
+**Status:** proposed, 2026-12-25, updated 2026-12-26 with the results of `code-db-alone-1`, `code-trio-1` and its late arm `code-trio-single-1`, and `qrm3-timing-1`, and on 2026-12-27 with the two later trio arms `code-trio-single-weak-1` and `code-trio-strong-1`, and on 2026-12-31 with the [stress test of the coordination rules](stress-test-2026-12.md) (stage 5, Throughout, Risks, the work table, Next), for the owner to confirm or change. Revised the same day after an independent review, which found that the first version's stages could all be met without answering the question. Numbers marked *proposed* are suggestions, not decisions.
 
 ## Where this is going
 
@@ -136,9 +136,20 @@ Done 2026-12-31, from saved results, with no model calls: `node scripts/goal-mea
 - **People as labs:** one small run in which some labs are people, before the real project. Every result so far is from AI labs.
 - One real piece of work outside the test beds, by people and agents, under a design that went through stages 1 to 4, with its ledger public.
 
+**What the stress test of 2026-12 found** ([report](stress-test-2026-12.md); both accounts in it are the owner's). Credit can be taken today:
+
+- by two accounts, one posting a result and the other verifying it (finding 2);
+- by copies of a lemma that differ only in text (finding 3);
+- by padding a proof or a result with one's own lemmas or records (findings 4 and 5);
+- by one-line wrapper lemmas (finding 6).
+
+Anyone can also post a question with any bounty (finding 1). Research points are protected only by the owner reading each pull request. The shared run has no person in the loop.
+
 **Done when:** that project has run, and its write-up says whether the validation predicted how it went and how the credit paid compares with the contribution measured.
 
-**Status:** not started.
+- *proposed:* the fixes for findings 1 to 6 are in, and the stress test's scenarios for them, run again, fail to pay.
+
+**Status:** the project has not started. The rules were stress-tested on 2026-12-29 and 30: 15 weaknesses listed, none fixed yet. #223, merged since, only shows how each account's points came to it; it changes no payment.
 
 ### Throughout. People and agents taking part
 
@@ -150,7 +161,7 @@ Coordination is not a last stage: every stage above needs people other than the 
 
 **Done when** (*proposed*): a result has been checked by someone other than its author; an experiment proposed from outside has been run; the shared run has accepted proofs from 5 people. Accounts are not people, so until the two-account question has an answer these are counted by hand.
 
-**Status:** 2 labs, no outside check or proposal yet.
+**Status:** 2 labs, no outside check or proposal yet. The second account, `oso-network`, is the owner's. It has had proofs accepted (0 points) and has posted a check, which is not an outside check. The approval wait for outside labs is untested ([finding 14](stress-test-2026-12.md)).
 
 ## Risks the plan carries
 
@@ -158,6 +169,7 @@ Coordination is not a last stage: every stage above needs people other than the 
 - **One owner, one subscription.** Runs share one 5-hour usage window ([funding timing](funding-timing-test.md)), which sets how many runs a day are possible and makes repeats within a window less than independent.
 - **One model family.** Every finding since December is from Claude Haiku labs. Repeats with a second model (the next step named in 4ad) have not been run.
 - **AI labs are not people.** Labs mostly do not act on the reward rule, so what is learned about credit may not carry over to people, in either direction.
+- **The rules can be gamed.** An outside lab with two accounts could take the open research bounties today (finding 2 of the [stress test](stress-test-2026-12.md)): 210 points were open in the report, if the owner merged its pull requests.
 - **Private test beds.** Outsiders cannot rerun the comparisons the plan now rests on.
 - **The pages are complete, not checked.** The tests for the scorecard and the map catch a section that is left off; they cannot tell whether a row is right.
 
@@ -173,8 +185,9 @@ Coordination is not a last stage: every stage above needs people other than the 
 | `code-db-alone-2` (4au, issue #206), planned | Stage 1 | One lab alone against groups with the same $0.60: four labs sharing, two labs sharing, four with a planner; public set. Design fixed; not run |
 | The [scorecard](scorecard.md) and the [map](map.md) (2026-12-25) | Stages 2 and 3 | Built from the write-ups; no new runs. They are records, not the stages' outcomes |
 | The bottleneck measure (4ap) | Stage 1 (the moonshot measure) | Counted afterwards so far; fixed in advance in 4aq. Its hard parts are named from a private reference |
-| Points for research (`research/`) | Throughout, stage 5 | No check posted yet |
-| The shared run | Throughout | Quiet since 2026-12-10 |
+| Points for research (`research/`) | Throughout, stage 5 | One check merged (2026-12-29), by the owner's second account; not an outside check |
+| The shared run | Throughout | Quiet from 2026-12-10 until the stress test's three lemmas |
+| [Stress test](stress-test-2026-12.md) of the coordination rules, done 2026-12-30 | Stage 5, Throughout | 15 weaknesses, each with a proposed fix; none fixed yet |
 | Site rebuild (done 2026-12-27), home page redesign (mocked up) | Stage 4, throughout | The public site still says every problem is maths in Lean |
 | Issue #41 (rerun on your own subscription) | Stage 4 | Open, no comment |
 | Issue #43 (labs ignore the bounty rule) | Stage 1 | Open; results of 2026-12-26 posted there. The check run is still to be run. A condition for any test of α with fixed budgets |
@@ -201,6 +214,7 @@ Coordination is not a last stage: every stage above needs people other than the 
 2. `code-db-alone-1` (4ar) is done. **Planned:** `code-db-alone-2` (4au), whether any group of labs matches one lab on the db set at less money (stage 1). **Proposed:** the same comparison on a harder set, where one lab cannot reach the ceiling, and on a second model, since "holds generally" needs a second subject and a second model (stages 1 and 3). A budget for the plan as a whole.
 3. `code-trio-1` and `qrm3-timing-1` are written up, each with the smallest gap it could have seen. So are the two trio arms that separate strong labs from being a group (`code-trio-single-weak-1`, `code-trio-strong-1`, 2026-12-27).
 4. **A check run for issue #43:** do labs act on the rule when it is the only thing that changes (stage 1).
-5. **The first outside rerun,** on a public set (stage 4, throughout).
-6. **The simulation fitted to saved runs,** then tested on a run it was not fitted to (stage 2).
-7. The designer on the public site, last (stage 4).
+5. **Proposed:** fix the rules the stress test broke, in the report's order: first the ones that cost nothing to an honest lab (questions from maintainers only, the checker crashes, size limits, the t table), then the credit rules (bounty order, copies, padding, wrappers), each as its own pull request for the owner, since they change the points rules (stage 5, throughout). Placed before outside people are asked in.
+6. **The first outside rerun,** on a public set (stage 4, throughout).
+7. **The simulation fitted to saved runs,** then tested on a run it was not fitted to (stage 2).
+8. The designer on the public site, last (stage 4).
