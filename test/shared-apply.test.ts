@@ -198,3 +198,21 @@ test('a pull request whose check has not passed is left alone', () => {
   assert.equal(lib.length, 1);
   assert.equal(prs.find((p) => p.number === a)!.state, 'OPEN');
 });
+
+test('owner and lab: the record keeps each lab, the summary counts them, and a bad label is not accepted', () => {
+  const w = world();
+  w.submit('alice', [lemma(1)]);
+  w.submit('alice', [{ ...lemma(2), lab: 'mac', agent: 'some model' }]);
+  w.submit('alice', [{ ...lemma(3), lab: 'cloud' }]);
+  const bad = w.submit('bob', [{ ...lemma(4), lab: 'Not A Name' }]); // as if the check had let it through
+  w.settle();
+  const { lib, log, prs } = w.sound();
+  const named = (xs: unknown[]) => (xs as { labName?: string; agent?: string }[]).map((x) => [x.labName, x.agent]);
+  assert.deepEqual(named(lib), [[undefined, undefined], ['mac', 'some model'], ['cloud', undefined]]);
+  assert.deepEqual(named(log), [[undefined, undefined], ['mac', 'some model'], ['cloud', undefined], [undefined, undefined]]);
+  assert.ok(lib.every((e) => e.lab === 'alice'));
+  assert.match(prs.find((p) => p.number === bad)!.comments[0], /`lab` is a short name/);
+  const s = w.master<{ people: number; labCount: number; activeLabs: number; activeLabCount: number; labs: { name: string; proofs: number; byLab: { name: string }[] }[] }>('summary.json');
+  assert.deepEqual([s.people, s.labCount, s.activeLabs, s.activeLabCount], [2, 4, 2, 4]);
+  assert.deepEqual(s.labs.map((l) => [l.name, l.proofs, l.byLab.map((x) => x.name).sort()]), [['alice', 3, ['cloud', 'mac', 'main']], ['bob', 0, ['main']]]);
+});

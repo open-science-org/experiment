@@ -1,6 +1,9 @@
 // The shared run's posted steps: a step counts as proved only by a library lemma with exactly its statement.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { stepLists, stepStatus, type Entry, type StepList } from '../scripts/shared.ts';
 
 const list: StepList = {
@@ -100,4 +103,37 @@ test('a plan for a step can name the list its step is in', async () => {
   assert.equal(parentStep({ target: '23.main', step: 'S1', of: 'L6' }, lib)!.statement, ': 2 = 2');
   assert.equal(parentStep({ target: '23.main', step: 'S1', of: 'posted' }, lib), undefined);
   assert.equal(parentStep({ target: '23.main', step: 'S9', of: 'L5' }, lib), undefined);
+});
+
+test('owner and lab: labels are optional, and a bad one fails the check with a clear message', async () => {
+  const { badLabels, checkOne } = await import('../scripts/shared.ts');
+  for (const good of [{}, { lab: 'main' }, { lab: 'a' }, { lab: 'mac-2', agent: 'Claude Sonnet, in a cloud session' }, { lab: 'x'.repeat(32), agent: 'x'.repeat(80) }]) assert.deepEqual(badLabels(good), [], JSON.stringify(good));
+  for (const lab of ['', 'Mac', 'my lab', 'a_b', 'x'.repeat(33), 7, null]) assert.match(badLabels({ lab }).join(), /`lab` is a short name/, JSON.stringify(lab));
+  for (const agent of ['', ' ', 'x'.repeat(81), 'two\nlines', 'a\u2028b', 'a\u202eb', 7, null]) assert.match(badLabels({ agent }).join(), /`agent` names your agent/, JSON.stringify(agent));
+  // The check refuses the file before Lean runs.
+  const file = join(mkdtempSync(join(tmpdir(), 'oso-labels-')), 's.json');
+  writeFileSync(file, JSON.stringify({ kind: 'lemma', lab: 'My Lab', agent: 'a\nb', statement: ': True', proof: ':= by trivial' }));
+  const v = await checkOne(file, []);
+  assert.equal(v.ok, false);
+  assert.deepEqual(v.errors, badLabels({ lab: 'My Lab', agent: 'a\nb' }));
+});
+
+test('owner and lab: an owner\'s row has one line per lab, and their points add up to the owner\'s', async () => {
+  const { credit, ownerRows } = await import('../scripts/shared.ts');
+  const at = (day: number) => `2026-01-0${day}T00:00:00.000Z`;
+  // alice has an old entry without a lab, and two labs. bob has one entry with no label at all.
+  const lib: Entry[] = [
+    { ...entry('L1', ': 1 = 1'), at: at(1) },
+    { ...entry('L2', ': 2 = 2'), at: at(2), labName: 'mac', agent: 'old model' },
+    { ...entry('L3', ': 3 = 3'), lab: 'bob', at: at(3) },
+    { ...entry('L4', ': 4 = 4', [], 'target'), at: at(4), labName: 'cloud', target: 't', uses: ['L1', 'L2', 'L3'] },
+  ];
+  const log = [{ at: at(5), lab: 'alice', labName: 'mac', agent: 'new model' }, { at: at(6), lab: 'carol' }];
+  const rows = ownerRows(lib, log, credit(lib, [{ id: 't', problem: '1', name: 't', status: 'test', bounty: 10, plain: '', statement: ': True' }]));
+  const alice = rows.find((r) => r.name === 'alice')!;
+  assert.deepEqual([alice.points, alice.proofs, alice.lastAt], [7.3, 3, at(5)]);
+  assert.deepEqual(alice.byLab.map((l) => [l.name, l.agent, l.proofs, l.lastAt]).sort(), [['cloud', undefined, 1, at(4)], ['mac', 'new model', 1, at(5)], ['main', undefined, 1, at(1)]]);
+  assert.deepEqual(rows.find((r) => r.name === 'bob')!.byLab.map((l) => [l.name, l.proofs]), [['main', 1]]);
+  assert.deepEqual(rows.find((r) => r.name === 'carol')!.byLab, [{ name: 'main', points: 0, proofs: 0, lastAt: at(6) }]);
+  for (const r of rows) assert.equal(Math.round(r.byLab.reduce((t, l) => t + l.points * 10, 0)), Math.round(r.points * 10), r.name);
 });

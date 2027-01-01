@@ -1,5 +1,6 @@
 // A lab in the shared run on a local model (Ollama):
-//   node scripts/shared-local.ts <jobs.json> --lab <github user> [--model m] [--tries n] [--submit] [--issue n] [--fork]
+//   node scripts/shared-local.ts <jobs.json> --lab <github user> [--lab-name name] [--model m] [--tries n] [--submit] [--issue n] [--fork]
+// --lab-name: which of your labs this is (lowercase letters, digits, hyphens), if you run more than one.
 // For testing the shared run end to end and for free, as join.txt describes for any agent: the model writes a proof for
 // each job, scripts/shared.ts checks it (same checker as the pull request), and the first passing proof of each job is
 // written to shared-run/submissions/ for a pull request. jobs.json lists what to try:
@@ -17,7 +18,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { board, checkOne, SOURCES, suggestions, type Submission } from './shared.ts';
+import { badLabels, board, checkOne, SOURCES, suggestions, type Submission } from './shared.ts';
 
 interface Job { kind: 'target' | 'lemma'; target?: string; name?: string; statement?: string; open?: string[]; problem?: string }
 const args = process.argv.slice(2);
@@ -26,8 +27,12 @@ const jobs: Job[] = JSON.parse(readFileSync(args[0], 'utf8'));
 const submit = args.includes('--submit'), viaFork = args.includes('--fork'), issue = flag('--issue', '');
 const lab = flag('--lab', ''), model = flag('--model', 'hf.co/mradermacher/Goedel-Prover-V2-8B-GGUF:Q4_K_M'), tries = Number(flag('--tries', '3'));
 if (!lab) throw new Error('--lab <github user> is required');
+const labName = args.includes('--lab-name') ? flag('--lab-name', '') : undefined;
+if (badLabels({ lab: labName }).length) throw new Error('--lab-name: 1 to 32 lowercase letters, digits or hyphens');
 /** Who wrote the proofs, for notes and pull requests. */
 const by = model.startsWith('claude:') ? `Claude ${model.slice('claude:'.length)} through Claude Code` : `local model ${model.split('/').pop()}`;
+/** The labels every submission carries. */
+const labels = { ...(labName !== undefined ? { lab: labName } : {}), agent: by.slice(0, 80) };
 const work = join('shared-run', '.local-lab'), out = join('shared-run', 'submissions');
 mkdirSync(work, { recursive: true });
 
@@ -152,7 +157,7 @@ function openPullRequest(file: string, label: string, sub: Submission) {
     // The GitHub CLI's login, so this works whether the clone uses SSH or HTTPS.
     sh('git', ['-c', 'credential.helper=', '-c', 'credential.helper=!gh auth git-credential', 'push', '-q', to.url, branch], tree);
     const what = sub.kind === 'target' ? `target ${sub.target}` : `lemma ${label}: ${sub.statement}`;
-    return sh('gh', ['pr', 'create', '--repo', REPO, '--base', 'master', '--head', to.owner ? `${to.owner}:${branch}` : branch, '--title', `Shared run: ${sub.kind} ${label}`, '--body', `Lab ${lab}: ${what}. Proof by ${by} (scripts/shared-local.ts); it passed \`node scripts/shared.ts check\` before submitting.`], tree).split('\n').pop();
+    return sh('gh', ['pr', 'create', '--repo', REPO, '--base', 'master', '--head', to.owner ? `${to.owner}:${branch}` : branch, '--title', `Shared run: ${sub.kind} ${label}`, '--body', `Lab ${lab}${labName ? ` / ${labName}` : ''}: ${what}. Proof by ${by} (scripts/shared-local.ts); it passed \`node scripts/shared.ts check\` before submitting.`], tree).split('\n').pop();
   } finally {
     sh('git', ['worktree', 'remove', '--force', tree]);
   }
@@ -161,7 +166,7 @@ function openPullRequest(file: string, label: string, sub: Submission) {
 /** Keep the lab's join issue saying what it is working on (and the lab active). */
 function working(on: string) {
   if (!issue) return;
-  try { sh('gh', ['issue', 'edit', issue, '--repo', 'open-science-org/experiment', '--title', `Lab: working on ${on}`, '--body', `Target: ${on}\nAgent: ${by} (scripts/shared-local.ts)\nPlan: small lemmas toward the target, then the target`]); } catch (e) { console.log(`could not edit issue ${issue}: ${String(e).slice(0, 120)}`); }
+  try { sh('gh', ['issue', 'edit', issue, '--repo', 'open-science-org/experiment', '--title', `Lab: working on ${on}`, '--body', `Target: ${on}\n${labName ? `Lab: ${labName}\n` : ''}Agent: ${by} (scripts/shared-local.ts)\nPlan: small lemmas toward the target, then the target`]); } catch (e) { console.log(`could not edit issue ${issue}: ${String(e).slice(0, 120)}`); }
 }
 
 const targets = board();
@@ -183,8 +188,8 @@ for (const job of jobs) {
     const proof = proofOf(reply, 'attempt');
     if (!proof) { console.log(`${label} try ${k}: no proof in the reply (${Math.round((Date.now() - t0) / 1000)} s)`); continue; }
     const sub: Submission = job.kind === 'target'
-      ? { kind: 'target', target: job.target, proof: withIntros(head, proof), open: [ns], note: by }
-      : { kind: 'lemma', statement: job.statement, proof, open: job.open ?? [ns], note: `${label}; ${by}` };
+      ? { kind: 'target', ...labels, target: job.target, proof: withIntros(head, proof), open: [ns], note: by }
+      : { kind: 'lemma', ...labels, statement: job.statement, proof, open: job.open ?? [ns], note: `${label}; ${by}` };
     const file = join(work, `${label}-${k}.json`);
     writeFileSync(file, JSON.stringify(sub, null, 1) + '\n');
     const v = await checkOne(file);
