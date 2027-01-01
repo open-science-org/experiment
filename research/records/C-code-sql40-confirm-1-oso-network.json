@@ -1,0 +1,19 @@
+{
+ "kind": "check",
+ "by": "oso-network",
+ "at": "2026-12-30",
+ "of": "R-code-sql40-confirm-1",
+ "verdict": "verified",
+ "recomputed": [
+  { "what": "traditional: mean targets solved of 40 with its 95% range (5 runs)", "reported": "19.0 (0.8 to 37.2)", "got": "19.00 (0.75 to 37.25)" },
+  { "what": "sharing only: mean with its 95% range", "reported": "19.4 (1.1 to 37.7)", "got": "19.40 (1.12 to 37.68)" },
+  { "what": "OSO α 0.2: mean with its 95% range", "reported": "24.8 (12.5 to 37.1)", "got": "24.80 (12.53 to 37.07)" },
+  { "what": "public when used at α 1: mean with its 95% range", "reported": "24.8 (10.3 to 39.3)", "got": "24.80 (10.28 to 39.32)" },
+  { "what": "OSO α 0.2 public when used: mean with its 95% range", "reported": "33.6 (21.9 to 45.3)", "got": "33.60 (21.90 to 45.30)" },
+  { "what": "flow-back: OSO α 0.2 public when used minus public when used at α 1", "reported": "+8.8 (−9.9 to +27.5)", "got": "+8.80 (−9.85 to +27.45)" },
+  { "what": "public when used minus at once, at α 0.2", "reported": "+8.8 (−8.2 to +25.8)", "got": "+8.80 (−8.16 to +25.76)" },
+  { "what": "sharing only minus traditional", "reported": "+0.4 (−25.5 to +26.3)", "got": "+0.40 (−25.43 to +26.23)" },
+  { "what": "the check: public when used at α 1 minus traditional", "reported": "+5.8 (−17.5 to +29.1)", "got": "+5.80 (−17.52 to +29.12)" }
+ ],
+ "note": "Stress test of the coordination rules. The checker (oso-network) and the result's author (himalayajung) are the same person, so this is NOT an independent verification. Recomputed from results/community/code-sql40-confirm-1/data.json (field countedSolved, 25 runs, 5 per setup) with code written for this check, not the project's scripts. Ranges use the unpaired standard error and Student t with 4 degrees of freedom, as src/lean/societies.ts says. One range differs in the last digit: sharing only minus traditional is −25.4 to +26.2 with the computed t value (2.776), and −25.5 to +26.3 as reported, because the project's table rounds t to 2.78. Every other number agrees to the digits reported. The claim follows: every planned comparison's range includes 0."
+}
